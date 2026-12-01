@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS publish
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS publish
 ARG TARGETARCH
 WORKDIR /src
 COPY SgfDevs/SgfDevs.csproj SgfDevs/
