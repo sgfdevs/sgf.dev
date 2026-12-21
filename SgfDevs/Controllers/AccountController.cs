@@ -163,7 +163,7 @@ public class AccountController : SurfaceController
         if (!ModelState.IsValid)
             return CurrentUmbracoPage();
 
-        if (_emailSender.CanSendRequiredEmail() == false)
+        if (_emailSender.IsEmailConfigured() == false)
         {
             ModelState.AddModelError(string.Empty, "Password reset is unavailable right now.");
             return CurrentUmbracoPage();
