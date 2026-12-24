@@ -102,5 +102,17 @@
     "Group": "4a4a2792-88dd-4f6e-8289-e67918875597",
     "Tag": "0aeb3399-119d-43b7-8878-579655cc6b36",
     "Skill": "d4b18627-7f25-4fcc-a220-2d20e14afa74"
+  },
+  {
+    "Key": "29e4debc-a7e3-486f-b343-2e3c9e904206",
+    "Username": "russ",
+    "FirstName": "Russ",
+    "LastName": "Hanneman",
+    "JobTitle": "Investor and founder of Tres Comas",
+    "About": "I put radio on the internet. Now I invest in startups, make tequila and drive a car with doors that go up.",
+    "Image": "21b50cab-b128-4e17-b282-3362ce6fa36b",
+    "Group": "66b9d4e5-a41a-41f0-8667-e53537b0ccc3",
+    "Tag": "02a5f082-87e4-4fe4-870e-38d8194b97b1",
+    "Skill": "6bd63c07-f7d1-4662-b33a-f7bc785820e9"
   }
 ]
