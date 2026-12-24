@@ -22,7 +22,7 @@ To stop the site, press `Ctrl+C`, then run `docker compose down`. Your changes a
 
 | Account | Sign in at | Username | Password |
 | --- | --- | --- | --- |
-| Member | `/login/` | `piedpiper`, `hooli` or `middleout` | `LocalMember!123` |
+| Member | `/login/` | `richard`, `dinesh` or `gilfoyle` | `LocalMember!123` |
 | Umbraco admin | `/umbraco/` | `admin@example.test` | `LocalAdmin!123` |
 
 Mailpit catches emails from the local site, including password resets. Open your inbox at [localhost:18025](http://localhost:18025/).
