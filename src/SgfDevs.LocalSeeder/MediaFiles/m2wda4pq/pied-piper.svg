@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="460" viewBox="0 0 640 460">
-  <title>Pied Piper</title>
-  <path fill="#063c32" d="M0 0h640v460H0z"/>
-  <g transform="translate(265 109) skewX(-14)" fill="none" stroke-width="22">
-    <path stroke="#fff" d="M18 129V15h68a35 35 0 0 1 0 70H62"/>
-    <path stroke="#46e69a" d="M62 156V52h68a35 35 0 0 1 0 70h-28"/>
-  </g>
-  <text x="320" y="336" fill="#fff" font-family="Arial, sans-serif" font-size="68" font-weight="700" letter-spacing="-3" text-anchor="middle">Pied Piper</text>
-</svg>

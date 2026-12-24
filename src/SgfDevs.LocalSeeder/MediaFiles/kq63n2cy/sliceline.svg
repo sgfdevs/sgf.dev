@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="460" viewBox="0 0 640 460">
+  <title>Sliceline</title>
+  <path fill="#f6b531" d="M0 0h640v460H0z"/>
+  <g transform="translate(320 153)">
+    <circle r="93" fill="#ab2636"/>
+    <circle r="81" fill="#fff"/>
+    <path fill="#b76b31" d="M0 0 65-38a75 75 0 1 0 4 68Z"/>
+    <path fill="#f6b531" d="M0 0 56-33a65 65 0 1 0 4 59Z"/>
+    <path fill="#ab2636" d="M-26-43a8 8 0 1 0 16 0 8 8 0 1 0-16 0m35 1a8 8 0 1 0 16 0 8 8 0 1 0-16 0m-63 27a8 8 0 1 0 16 0 8 8 0 1 0-16 0m32 6a8 8 0 1 0 16 0 8 8 0 1 0-16 0m-21 35a8 8 0 1 0 16 0 8 8 0 1 0-16 0m31 19a8 8 0 1 0 16 0 8 8 0 1 0-16 0m30-14a8 8 0 1 0 16 0 8 8 0 1 0-16 0"/>
+  </g>
+  <g text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="bold">
+    <text x="320" y="330" font-size="101" letter-spacing="-5" fill="#fff">sliceline</text>
+    <text x="320" y="373" font-size="34" fill="#a82636">low prices, hot slices</text>
+  </g>
+</svg>
