@@ -1,5 +1,16 @@
 {
   "profiles": {
+    "Local": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Local",
+        "ASPNETCORE_ENVIRONMENT": "Local",
+        "AWS_ACCESS_KEY_ID": "sgf-fixtures",
+        "AWS_SECRET_ACCESS_KEY": "sgf-fixtures-local-only",
+        "AWS_SESSION_TOKEN": "",
+        "AWS_EC2_METADATA_DISABLED": "true"
+      }
+    },
     "IIS Express": {
       "commandName": "IISExpress",
       "launchBrowser": true,

@@ -28,3 +28,6 @@ SgfDevs.Tests
 SgfDevs.slnx
 SgfDevs/Umbraco/Logs
 SgfDevs/Umbraco/Data
+SgfDevs/umbraco/Logs
+SgfDevs/umbraco/Data
+LocalDevelopment

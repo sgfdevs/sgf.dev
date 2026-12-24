@@ -1,17 +1,21 @@
-name: sgf-dev-local
-
 services:
   seaweedfs:
     image: chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d
     command: [mini, -dir=/data]
     environment:
-      AWS_ACCESS_KEY_ID: sgf-dev-local
-      AWS_SECRET_ACCESS_KEY: sgf-dev-local-password
-      S3_BUCKET: sgf-dev-local
+      AWS_ACCESS_KEY_ID: sgf-fixtures
+      AWS_SECRET_ACCESS_KEY: sgf-fixtures-local-only
+      S3_BUCKET: sgf-fixtures
     ports:
-      - "127.0.0.1:8333:8333"
+      - "127.0.0.1:${SGF_MEDIA_PORT:-18333}:8333"
     volumes:
       - seaweedfs-data:/data
+
+  mailpit:
+    image: axllent/mailpit:v1.29.7@sha256:757f22b56c1da03570afdb3d259effe5091018008a81bbedc8158cee7e16fdbc
+    ports:
+      - "127.0.0.1:${SGF_SMTP_PORT:-11025}:1025"
+      - "127.0.0.1:${SGF_INBOX_PORT:-18025}:8025"
 
 volumes:
   seaweedfs-data:
