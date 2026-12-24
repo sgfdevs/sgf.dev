@@ -17,6 +17,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SgfDevs\SgfDevs.csproj" />
+    <ProjectReference Include="../../src/SgfDevs.Web/SgfDevs.Web.csproj" />
   </ItemGroup>
 </Project>

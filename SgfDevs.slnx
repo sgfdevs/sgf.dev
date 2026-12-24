@@ -5,6 +5,13 @@
     <File Path="Dockerfile" />
     <File Path="README.md" />
   </Folder>
-  <Project Path="SgfDevs.Tests/SgfDevs.Tests.csproj" />
-  <Project Path="SgfDevs/SgfDevs.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/SgfDevs.LocalDevelopment/SgfDevs.LocalDevelopment.csproj">
+      <Build Solution="Release|*" Project="false" />
+    </Project>
+    <Project Path="src/SgfDevs.Web/SgfDevs.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SgfDevs.Tests/SgfDevs.Tests.csproj" />
+  </Folder>
 </Solution>

@@ -1,12 +1,11 @@
 using System;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Umbraco.Cms.Core.IO;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Security;
@@ -15,47 +14,11 @@ using Umbraco.Cms.Core.Web;
 using Umbraco.Extensions;
 using File = System.IO.File;
 
-namespace SgfDevs.Dev;
+namespace SgfDevs.LocalDevelopment;
 
-internal static class LocalSite
+internal sealed class LocalSeeder(IServiceProvider services, IConfiguration configuration) : IHostedService
 {
-    private const string Fixtures = "../LocalDevelopment";
-
-    public static bool Configure(WebApplicationBuilder builder)
-    {
-        var config = builder.Configuration;
-        config.Sources.Clear();
-        config.AddJsonFile(Path.GetFullPath($"{Fixtures}/settings.json"));
-        if (Environment.GetEnvironmentVariable("AWS_ACCESS_KEY_ID") != "sgf-fixtures" ||
-            Environment.GetEnvironmentVariable("AWS_SECRET_ACCESS_KEY") != "sgf-fixtures-local-only")
-            throw new InvalidOperationException("Run with --launch-profile Local to use the isolated media service.");
-
-        var url = $"http://127.0.0.1:{Port("SGF_SITE_PORT", 15084)}";
-        builder.WebHost.UseUrls(url).UseStaticWebAssets();
-        config["Umbraco:CMS:WebRouting:UmbracoApplicationUrl"] = url;
-        config["Umbraco:CMS:Imaging:HMACSecretKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
-        config["Umbraco:CMS:Global:Smtp:Port"] = Port("SGF_SMTP_PORT", 11025).ToString();
-        config["AWS:ServiceURL"] = $"http://127.0.0.1:{Port("SGF_MEDIA_PORT", 18333)}";
-        if (Environment.GetEnvironmentVariable("CI") == "true")
-        {
-            config["uSync:Settings:ExportOnSave"] = "None";
-        }
-        else
-        {
-            var secrets = new ConfigurationBuilder().AddUserSecrets("sgf-fixtures").Build();
-            if (secrets["AdminPassword"] is string admin)
-                config["Umbraco:CMS:Unattended:UnattendedUserPassword"] = admin;
-            if (secrets["MemberPassword"] is string member)
-                config["MemberPassword"] = member;
-        }
-
-        return !File.Exists("umbraco/Data/Umbraco.sqlite.db");
-    }
-
-    private static int Port(string name, int fallback) =>
-        Environment.GetEnvironmentVariable(name) is string value ? int.Parse(value) : fallback;
-
-    public static async Task FinishInstallationAsync(IServiceProvider services, string password)
+    public async Task StartAsync(CancellationToken cancellationToken)
     {
         using var scope = services.CreateScope();
         var provider = scope.ServiceProvider;
@@ -66,7 +29,7 @@ internal static class LocalSite
             throw new InvalidOperationException("uSync did not publish the local Dev Night. Check the first boot import log.");
 
         var storage = provider.GetRequiredService<MediaFileManager>().FileSystem;
-        var media = $"{Fixtures}/MediaFiles";
+        var media = $"{LocalDevelopmentExtensions.Fixtures}/MediaFiles";
         foreach (var path in Directory.EnumerateFiles(media, "*.png", SearchOption.AllDirectories))
         {
             using var stream = File.OpenRead(path);
@@ -80,7 +43,9 @@ internal static class LocalSite
 
         var members = provider.GetRequiredService<IMemberService>();
         var manager = provider.GetRequiredService<IMemberManager>();
-        var profiles = JsonSerializer.Deserialize<Profile[]>(await File.ReadAllTextAsync($"{Fixtures}/members.json"));
+        var password = configuration["MemberPassword"];
+        var profiles = JsonSerializer.Deserialize<Profile[]>(
+            await File.ReadAllTextAsync($"{LocalDevelopmentExtensions.Fixtures}/members.json", cancellationToken));
         foreach (var profile in profiles)
         {
             var member = members.CreateMember(profile.Username, $"{profile.Username}@example.test",
@@ -114,6 +79,8 @@ internal static class LocalSite
         if (!content.Publish(night, ["*"]).Success)
             throw new InvalidOperationException("Could not publish the upcoming Dev Night.");
     }
+
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     private sealed record Profile(Guid Key, string Username, string FirstName, string LastName,
         string JobTitle, string About, Guid Image, Guid Group, Guid Tag, Guid Skill);

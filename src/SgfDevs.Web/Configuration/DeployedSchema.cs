@@ -12,7 +12,7 @@ using uSync.BackOffice.Services;
 using uSync.BackOffice.SyncHandlers.Models;
 using static Umbraco.Cms.Core.Constants.Permissions.Entities;
 
-namespace SgfDevs.Dev;
+namespace SgfDevs.Configuration;
 
 internal sealed class DeployedSchema : IEnvironmentPermissionsConfigurator
 {

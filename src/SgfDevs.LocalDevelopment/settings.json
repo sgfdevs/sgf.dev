@@ -62,7 +62,7 @@
       }
     },
     "Settings": {
-      "Folders": [ "../LocalDevelopment/uSync", "uSync/v18" ],
+      "Folders": [ "../SgfDevs.LocalDevelopment/uSync", "uSync/v18" ],
       "KeyConflict": "Map",
       "ImportOnFirstBoot": true,
       "FirstBootGroup": "All",

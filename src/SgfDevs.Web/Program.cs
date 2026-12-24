@@ -11,11 +11,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using SGFDevs.Controllers;
+using SgfDevs.Configuration;
 using SgfDevs.Dev;
 using SgfDevs.Dev.EventSync;
 using SgfDevs.Dev.EventSync.Meetup;
 using SgfDevs.Dev.EventSync.Sessionize;
 using SgfDevs.HealthChecks;
+#if DEBUG
+using SgfDevs.LocalDevelopment;
+#endif
 using SGFDevs.Dev;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Core.Sync;
@@ -25,10 +29,13 @@ using Umbraco.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var installLocal = false;
 if (builder.Environment.IsEnvironment("Local"))
 {
-    installLocal = LocalSite.Configure(builder);
+#if DEBUG
+    builder.AddLocalDevelopment();
+#else
+    throw new InvalidOperationException("The Local launch profile requires a Debug build.");
+#endif
 }
 else
 {
@@ -98,11 +105,6 @@ await app.BootUmbracoAsync();
 if (deploySchema)
 {
     await DeployedSchema.ImportAsync(app.Services);
-}
-
-if (installLocal)
-{
-    await LocalSite.FinishInstallationAsync(app.Services, builder.Configuration["MemberPassword"]);
 }
 
 var healthCheckOptions = new HealthCheckOptions
