@@ -12,7 +12,7 @@ dotnet run --project src/SgfDevs.LocalSeeder
 dotnet run --project src/SgfDevs.Web
 ```
 
-The seeder sets up Umbraco with sample pages, images and member accounts. Run it once, with the website stopped. You don't need a database backup or private credentials.
+The seeder sets up Umbraco with sample pages, images and member accounts. Run it once, with the website stopped.
 
 Once the site starts, open [localhost:15084](http://localhost:15084/). You can skip the seeder on future runs.
 
