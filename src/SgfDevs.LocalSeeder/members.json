@@ -6,6 +6,8 @@
     "LastName": "Hendricks",
     "JobTitle": "Founder and CEO at Pied Piper",
     "About": "I started out building a music search app and ended up inventing middle-out compression.",
+    "OfficerTitle": "President",
+    "OfficerBio": "Richard started Dev Night to find someone who could explain why his music app was so good at compressing files. He now hosts the monthly demo and still writes his slides the night before.",
     "Image": "a83ec831-c08e-402d-82dd-db0e5cf345df",
     "Group": "66b9d4e5-a41a-41f0-8667-e53537b0ccc3",
     "Tag": "02a5f082-87e4-4fe4-870e-38d8194b97b1",
@@ -34,5 +36,59 @@
     "Group": "4a4a2792-88dd-4f6e-8289-e67918875597",
     "Tag": "0aeb3399-119d-43b7-8878-579655cc6b36",
     "Skill": "cf80f85a-6e22-496e-922f-18be2e038721"
+  },
+  {
+    "Key": "228e041f-ee1e-489e-b923-a5e7f40f7194",
+    "Username": "jared",
+    "FirstName": "Jared",
+    "LastName": "Dunn",
+    "JobTitle": "Head of business development at Pied Piper",
+    "About": "I left Hooli to help Richard run Pied Piper. My legal name is Donald, but Gavin already had a Donald.",
+    "OfficerTitle": "Secretary",
+    "OfficerBio": "Jared pairs first-time speakers with mentors and keeps Dev Night running on time. His backup plan for a projector failure includes a second venue.",
+    "Image": "a51f9fcc-33e2-4b9d-9537-3132b321f551",
+    "Group": "66b9d4e5-a41a-41f0-8667-e53537b0ccc3",
+    "Tag": "02a5f082-87e4-4fe4-870e-38d8194b97b1",
+    "Skill": "6bd63c07-f7d1-4662-b33a-f7bc785820e9"
+  },
+  {
+    "Key": "97b5dba9-2630-4cf1-a598-ad8921a42886",
+    "Username": "monica",
+    "FirstName": "Monica",
+    "LastName": "Hall",
+    "JobTitle": "Partner at Raviga Capital",
+    "About": "I was the first person at Raviga to see what Richard had built. I still have the original pitch deck.",
+    "OfficerTitle": "Treasurer",
+    "OfficerBio": "Monica manages the Dev Night budget and works with sponsors. She negotiated the first Hooli sponsorship without giving Gavin a speaking slot.",
+    "Image": "a345b9d0-c119-4b07-b398-949db3f5ce30",
+    "Group": "66b9d4e5-a41a-41f0-8667-e53537b0ccc3",
+    "Tag": "02a5f082-87e4-4fe4-870e-38d8194b97b1",
+    "Skill": "6bd63c07-f7d1-4662-b33a-f7bc785820e9"
+  },
+  {
+    "Key": "b84bf66f-199c-4aa4-920d-2a0515ff46d8",
+    "Username": "erlich",
+    "FirstName": "Erlich",
+    "LastName": "Bachman",
+    "JobTitle": "Founder of the Hacker Hostel",
+    "About": "I sold Aviato and turned my house into an incubator. If you need a place to build your startup, we should talk equity.",
+    "OfficerTitle": "Founding President",
+    "Image": "e849dac2-96c9-4d90-89d0-d210f92b7416",
+    "Group": "4a4a2792-88dd-4f6e-8289-e67918875597",
+    "Tag": "02a5f082-87e4-4fe4-870e-38d8194b97b1",
+    "Skill": "6bd63c07-f7d1-4662-b33a-f7bc785820e9"
+  },
+  {
+    "Key": "9c645225-6ced-45d5-a2e7-52c967f24c40",
+    "Username": "bighead",
+    "FirstName": "Nelson",
+    "LastName": "Bighetti",
+    "JobTitle": "Co-founder of Bachmanity",
+    "About": "Everyone calls me Big Head. I used to work at Hooli. For a while my whole team was on the roof.",
+    "OfficerTitle": "Vice President",
+    "Image": "f5df8d3f-46dd-41ef-b128-0d0187650ae7",
+    "Group": "4a4a2792-88dd-4f6e-8289-e67918875597",
+    "Tag": "0aeb3399-119d-43b7-8878-579655cc6b36",
+    "Skill": "d4b18627-7f25-4fcc-a220-2d20e14afa74"
   }
 ]

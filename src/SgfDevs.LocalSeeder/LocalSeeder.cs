@@ -77,6 +77,8 @@ internal static class LocalSeeder
             member.SetValue("state", "MO");
             member.SetValue("jobTitle", profile.JobTitle);
             member.SetValue("aboutText", profile.About);
+            member.SetValue("officerTitle", profile.OfficerTitle);
+            member.SetValue("officerBio", profile.OfficerBio);
             member.SetValue("groups", $"umb://document/{profile.Group:N}");
             member.SetValue("skillsTags", $"umb://document/{profile.Skill:N}");
             member.SetValue("memberTags", $"umb://document/{profile.Tag:N}");
@@ -106,5 +108,6 @@ internal static class LocalSeeder
     }
 
     private sealed record Profile(Guid Key, string Username, string FirstName, string LastName,
-        string JobTitle, string About, Guid Image, Guid Group, Guid Tag, Guid Skill);
+        string JobTitle, string About, Guid Image, Guid Group, Guid Tag, Guid Skill,
+        string OfficerTitle = null, string OfficerBio = null);
 }
