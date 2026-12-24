@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -43,6 +44,12 @@ var umbracoBuilder = builder.CreateUmbracoBuilder()
 if (!string.IsNullOrEmpty(builder.Configuration["Umbraco:Storage:Cdn:Url"]))
 {
     umbracoBuilder.AddCdnMediaUrlProvider();
+}
+
+var deploySchema = builder.Configuration.GetValue<bool>("SGFDevs:DeploySchema");
+if (deploySchema)
+{
+    DeployedSchema.Register(umbracoBuilder);
 }
 
 var serverRoleName = builder.Configuration["SGFDevs:ServerRole"] ?? nameof(ServerRole.Single);
@@ -87,6 +94,11 @@ if (builder.Environment.IsDevelopment())
 }
 
 await app.BootUmbracoAsync();
+
+if (deploySchema)
+{
+    await DeployedSchema.ImportAsync(app.Services);
+}
 
 if (installLocal)
 {
