@@ -24,7 +24,15 @@ using Umbraco.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.UseSentry();
+var installLocal = false;
+if (builder.Environment.IsEnvironment("Local"))
+{
+    installLocal = LocalSite.Configure(builder);
+}
+else
+{
+    builder.WebHost.UseSentry();
+}
 
 var umbracoBuilder = builder.CreateUmbracoBuilder()
     .AddBackOffice()
@@ -79,6 +87,11 @@ if (builder.Environment.IsDevelopment())
 }
 
 await app.BootUmbracoAsync();
+
+if (installLocal)
+{
+    await LocalSite.FinishInstallationAsync(app.Services, builder.Configuration["MemberPassword"]);
+}
 
 var healthCheckOptions = new HealthCheckOptions
 {
