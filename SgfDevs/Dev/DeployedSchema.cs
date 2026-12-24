@@ -53,6 +53,7 @@ internal sealed class DeployedSchema : IEnvironmentPermissionsConfigurator
             set.HandlerDefaults.Enabled = false;
             foreach (var type in SchemaTypes)
                 set.Handlers[$"{type}Handler"] = new HandlerSettings();
+            set.Handlers["TemplateHandler"].Settings["UsingRazorViews"] = true;
         });
     }
 
@@ -74,8 +75,9 @@ internal sealed class DeployedSchema : IEnvironmentPermissionsConfigurator
             new SyncHandlerOptions(SchemaSet))).ToList();
 
         var missing = SchemaTypes.Where(type => !results.Any(item => item.HandlerAlias == $"{type}Handler")).ToList();
-        if (missing.Count > 0 || results.ContainsErrors())
-            throw new InvalidOperationException(
-                $"Git schema import failed with {results.CountErrors()} errors. Missing handlers: {string.Join(", ", missing)}.");
+        if (missing.Count > 0)
+            throw new InvalidOperationException($"No schema results for: {string.Join(", ", missing)}.");
+        if (results.ContainsErrors())
+            throw new InvalidOperationException($"Git schema import failed with {results.CountErrors()} errors.");
     }
 }
