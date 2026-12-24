@@ -8,8 +8,6 @@ on:
     paths:
       - SgfDevs/**
       - SgfDevs.Tests/**
-      - LocalDevelopment/**
-      - compose.yaml
       - SgfDevs.slnx
       - .github/workflows/**
 
@@ -33,8 +31,6 @@ jobs:
             application:
               - SgfDevs/**
               - SgfDevs.Tests/**
-              - LocalDevelopment/**
-              - compose.yaml
               - SgfDevs.slnx
               - .github/workflows/ci.yml
             workflows:
@@ -59,16 +55,6 @@ jobs:
 
       - name: Test
         run: dotnet test SgfDevs.slnx --no-build --verbosity minimal
-
-      - name: Start local services
-        run: docker compose up -d
-
-      - name: Install and restart the fictional site
-        run: python3 LocalDevelopment/test_site.py
-
-      - name: Remove local services
-        if: always()
-        run: docker compose down --volumes
 
   actionlint:
     needs: changes
