@@ -114,5 +114,29 @@
     "Group": "66b9d4e5-a41a-41f0-8667-e53537b0ccc3",
     "Tag": "02a5f082-87e4-4fe4-870e-38d8194b97b1",
     "Skill": "6bd63c07-f7d1-4662-b33a-f7bc785820e9"
+  },
+  {
+    "Key": "f05fccd8-1b54-4083-b0e4-451559818c6b",
+    "Username": "gavin",
+    "FirstName": "Gavin",
+    "LastName": "Belson",
+    "JobTitle": "Founder and CEO of Hooli",
+    "About": "I founded Hooli to make the world a better place. My talks often involve live animals. Please check with the venue before booking me.",
+    "Image": "a4bebd8a-aab8-41f2-95eb-0931e0a5c178",
+    "Group": "66b9d4e5-a41a-41f0-8667-e53537b0ccc3",
+    "Tag": "02a5f082-87e4-4fe4-870e-38d8194b97b1",
+    "Skill": "6bd63c07-f7d1-4662-b33a-f7bc785820e9"
+  },
+  {
+    "Key": "ed9f4400-65c5-46b6-8225-ee529191d1db",
+    "Username": "laurie",
+    "FirstName": "Laurie",
+    "LastName": "Bream",
+    "JobTitle": "Managing partner at Raviga Capital",
+    "About": "I took over Raviga after Peter Gregory. If you are pitching me, please send the financials first. I can read them faster than you can present them.",
+    "Image": "e41819f3-0ccb-4bf1-bda9-3ef7bca06d81",
+    "Group": "66b9d4e5-a41a-41f0-8667-e53537b0ccc3",
+    "Tag": "02a5f082-87e4-4fe4-870e-38d8194b97b1",
+    "Skill": "6bd63c07-f7d1-4662-b33a-f7bc785820e9"
   }
 ]
