@@ -13,7 +13,6 @@
 @inject EventDisplayService _eventDisplayService;
 
 @{
-    Layout = "_Layout";
     var now = _eventDisplayService.GetCurrentTime();
     //var mapper = AutoMapperConfig.Configure();
     var visibleDevNights = _eventDisplayService.GetCurrentAndUpcomingEvents(Model.Descendants<Event>(), d => d.Date, now);
