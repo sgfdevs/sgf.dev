@@ -24,10 +24,9 @@
 **/values.dev.yaml
 LICENSE
 README.md
-SgfDevs.Tests
+tests
 SgfDevs.slnx
-SgfDevs/Umbraco/Logs
-SgfDevs/Umbraco/Data
-SgfDevs/umbraco/Logs
-SgfDevs/umbraco/Data
-LocalDevelopment
+src/SgfDevs.Web/[Uu]mbraco/Logs
+src/SgfDevs.Web/[Uu]mbraco/Data
+src/SgfDevs.Web/wwwroot/media
+src/SgfDevs.LocalDevelopment

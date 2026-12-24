@@ -8,7 +8,7 @@ Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and
 
 ```sh
 docker compose up -d
-dotnet run --project SgfDevs
+dotnet run --project src/SgfDevs.Web
 ```
 
 The first run sets up Umbraco with sample pages, images and member accounts. You don't need a database backup or any private credentials.
@@ -30,7 +30,7 @@ Mailpit catches emails from the local site, including password resets. Open your
 
 We use [uSync](https://docs.jumoo.co.uk/usync/) to keep the Umbraco schema in Git. For example, adding a field to the Event document type changes the schema. Filling in that field for a specific event changes the content.
 
-Make schema changes in your local backoffice. When you save, uSync writes the changes to [`uSync/v18`](SgfDevs/uSync/v18). Review and commit those files with your code. After pulling changes, restart the site to import the latest schema.
+Make schema changes in your local backoffice. When you save, uSync writes the changes to [`uSync/v18`](src/SgfDevs.Web/uSync/v18). Review and commit those files with your code. After pulling changes, restart the site to import the latest schema.
 
 On every startup, staging and production validate and import the schema bundled with the release before serving requests. If either step fails, the site won't start. Both environments restrict schema edits in the backoffice.
 
@@ -47,14 +47,14 @@ dotnet test
 You only need [Node.js](https://nodejs.org/) if you're editing styles. To recompile CSS whenever you save an SCSS file, run:
 
 ```sh
-cd SgfDevs
+cd src/SgfDevs.Web
 npm ci
 npm run css
 ```
 
 ## Resetting your local site
 
-To start over, stop the site, delete `SgfDevs/umbraco/Data` and run `docker compose down --volumes` from the repository root. This removes your local database and uploaded media.
+To start over, stop the site, delete `src/SgfDevs.Web/umbraco/Data` and run `docker compose down --volumes` from the repository root. This removes your local database and uploaded media.
 
 Run the [startup commands](#run-the-site-locally) again to create a fresh site.
 
