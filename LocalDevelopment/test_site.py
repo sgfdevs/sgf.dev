@@ -1,5 +1,3 @@
-"""Exercise the Local launch profile on an empty checkout with Compose running."""
-
 import html
 import http.cookiejar
 import json
