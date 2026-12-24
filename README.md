@@ -8,12 +8,13 @@ Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and
 
 ```sh
 docker compose up -d
+dotnet run --project src/SgfDevs.LocalSeeder
 dotnet run --project src/SgfDevs.Web
 ```
 
-The first run sets up Umbraco with sample pages, images and member accounts. You don't need a database backup or any private credentials.
+The seeder sets up Umbraco with sample pages, images and member accounts. Run it once, with the website stopped. You don't need a database backup or private credentials.
 
-Once the site starts, open [localhost:15084](http://localhost:15084/).
+Once the site starts, open [localhost:15084](http://localhost:15084/). You can skip the seeder on future runs.
 
 To stop the site, press `Ctrl+C`, then run `docker compose down`. Your changes and uploads will still be there next time.
 
