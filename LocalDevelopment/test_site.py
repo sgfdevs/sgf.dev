@@ -93,7 +93,7 @@ if __name__ == "__main__":
     if database.exists():
         raise SystemExit("Use a clean checkout for this test.")
 
-    local = ["dotnet", "run", "--no-build", "--project", "SgfDevs", "--launch-profile", "Local"]
+    local = ["dotnet", "run", "--no-build", "--project", "SgfDevs"]
     env = {**os.environ, "CI": "true"}
     with running_site(local, env=env):
         home = get("/")
@@ -103,7 +103,7 @@ if __name__ == "__main__":
         assert b"Offline trail maps" in get("/groups/trail-web-club/")
         assert b"Map Designer" in get("/jobs/")
         assert b"Help us keep Dev Night free" in get("/about/sponsorship/")
-        assert b"River Park" in get("/member/river")
+        assert b"River Park" in get("/member/piedpiper")
         assert b"Directory" in get("/directory/")
         assert len(json.loads(get("/api/directory/search"))) == 3
         skill = next(s for s in json.loads(get("/api/directory/filters/skills")) if s["name"] == "C#")
@@ -114,8 +114,8 @@ if __name__ == "__main__":
         for image in Path("LocalDevelopment/MediaFiles").glob("*/*.png"):
             assert get(f"/media/{image.parent.name}/{image.name}") == image.read_bytes()
 
-        assert b'href="/account"' in submit("/login/", Username="river", Password="LocalMember!123")
-        submit("/forgotten-password/", Email="river@example.test")
+        assert b'href="/account"' in submit("/login/", Username="piedpiper", Password="LocalMember!123")
+        submit("/forgotten-password/", Email="piedpiper@example.test")
         with urllib.request.urlopen(inbox + "/api/v1/messages", timeout=10) as response:
             assert json.load(response)["total"] == 1
         before = versions()
