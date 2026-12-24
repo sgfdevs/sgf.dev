@@ -15,7 +15,7 @@
     "WriteTo": [ { "Name": "Console" } ]
   },
   "ConnectionStrings": {
-    "umbracoDbDSN": "Data Source=|DataDirectory|/sgf-local.db;Foreign Keys=True",
+    "umbracoDbDSN": "Data Source=|DataDirectory|/Umbraco.sqlite.db;Foreign Keys=True",
     "umbracoDbDSN_ProviderName": "Microsoft.Data.Sqlite"
   },
   "AWS": {

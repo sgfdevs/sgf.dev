@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -21,8 +20,6 @@ namespace SgfDevs.Dev;
 internal static class LocalSite
 {
     private const string Fixtures = "../LocalDevelopment";
-    private const string Data = "umbraco/Data";
-    private const string Installing = Data + "/sgf-local.installing";
 
     public static bool Configure(WebApplicationBuilder builder)
     {
@@ -52,20 +49,7 @@ internal static class LocalSite
                 config["MemberPassword"] = member;
         }
 
-        Directory.CreateDirectory(Data);
-        if (File.Exists(Installing))
-            throw new InvalidOperationException("Local installation did not finish. See the local reset steps in README.md.");
-        if (Directory.EnumerateFiles(Data, "*.db").Any(path => Path.GetFileName(path) != "sgf-local.db"))
-            throw new InvalidOperationException("Use a clean checkout. This checkout already has another Umbraco database.");
-        if (File.Exists($"{Data}/sgf-local.db"))
-        {
-            config["uSync:Settings:ImportOnFirstBoot"] = "false";
-            config["Umbraco:CMS:Unattended:InstallUnattended"] = "false";
-            return false;
-        }
-
-        File.Open(Installing, FileMode.CreateNew).Dispose();
-        return true;
+        return !File.Exists("umbraco/Data/Umbraco.sqlite.db");
     }
 
     private static int Port(string name, int fallback) =>
@@ -129,7 +113,6 @@ internal static class LocalSite
         content.Save(night);
         if (!content.Publish(night, ["*"]).Success)
             throw new InvalidOperationException("Could not publish the upcoming Dev Night.");
-        File.Delete(Installing);
     }
 
     private sealed record Profile(Guid Key, string Username, string FirstName, string LastName,

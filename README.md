@@ -54,12 +54,9 @@ npm run css
 
 ## Resetting your local site
 
-If setup was interrupted or you want to start over, stop the site first. **A reset deletes your local media.**
+To start over, stop the site, delete `SgfDevs/umbraco/Data` and run `docker compose down --volumes` from the repository root. This removes your local database and uploaded media.
 
-1. Check `SgfDevs/umbraco/Data`. If you see a database other than `sgf-local.db`, stop. Otherwise, move the folder outside the repository.
-2. From the repository root, run `docker compose ps -a`. Only continue if you're sure the services belong to this clone.
-3. Run `docker compose down --volumes`.
-4. Run the [startup commands](#run-the-site-locally) again.
+Run the [startup commands](#run-the-site-locally) again to create a fresh site.
 
 ## Contributing
 

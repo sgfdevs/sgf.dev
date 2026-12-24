@@ -16,7 +16,7 @@ from contextlib import contextmanager
 
 site = "http://127.0.0.1:" + os.getenv("SGF_SITE_PORT", "15084")
 inbox = "http://127.0.0.1:" + os.getenv("SGF_INBOX_PORT", "18025")
-database = Path("SgfDevs/umbraco/Data/sgf-local.db")
+database = Path("SgfDevs/umbraco/Data/Umbraco.sqlite.db")
 
 
 def get(path):
@@ -66,7 +66,7 @@ def check_deployment(root):
     (root / "Views").mkdir()
 
     with running_site(command, cwd=root, env=env):
-        with sqlite3.connect(root / "umbraco/Data/sgf-local.db") as db:
+        with sqlite3.connect(root / "umbraco/Data/Umbraco.sqlite.db") as db:
             templates = list((schema / "Templates").glob("*.config"))
             assert db.execute("SELECT count(*) FROM cmsTemplate").fetchone()[0] == len(templates)
             assert db.execute("SELECT count(*) FROM umbracoDocument").fetchone()[0] == 0
