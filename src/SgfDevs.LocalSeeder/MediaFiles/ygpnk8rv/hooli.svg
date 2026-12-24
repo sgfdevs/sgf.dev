@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="460" viewBox="0 0 640 460">
+  <title>Hooli</title>
+  <path fill="#f3f7ff" d="M0 0h640v460H0z"/>
+  <g fill="none" stroke="#2964ce" stroke-width="23" stroke-linecap="round">
+    <path d="M142 161v126m0-53a36 36 0 0 1 72 0v53"/>
+    <circle cx="288" cy="244" r="43"/>
+    <circle cx="404" cy="244" r="43"/>
+    <path d="M480 161v126m42-81v81"/>
+  </g>
+  <circle fill="#f05849" cx="522" cy="161" r="14"/>
+</svg>

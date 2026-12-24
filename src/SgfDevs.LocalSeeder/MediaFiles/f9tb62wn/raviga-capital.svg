@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="460" viewBox="0 0 640 460">
+  <title>Raviga Capital</title>
+  <path fill="#291c3d" d="M0 0h640v460H0z"/>
+  <path fill="#f2c17f" d="m320 89 75 129h-36l-39-68-39 68h-36z"/>
+  <path fill="#de7885" d="m320 175 25 43h-50z"/>
+  <g text-anchor="middle" fill="#fff">
+    <text x="324" y="302" font-family="Georgia, serif" font-size="71" letter-spacing="8">RAVIGA</text>
+    <text x="327" y="353" font-family="Arial, sans-serif" font-size="28" letter-spacing="14">CAPITAL</text>
+  </g>
+</svg>
