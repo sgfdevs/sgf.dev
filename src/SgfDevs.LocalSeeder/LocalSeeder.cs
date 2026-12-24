@@ -45,7 +45,7 @@ internal static class LocalSeeder
     {
         var storage = mediaFiles.FileSystem;
         const string media = "MediaFiles";
-        foreach (var path in Directory.EnumerateFiles(media, "*.png", SearchOption.AllDirectories))
+        foreach (var path in Directory.EnumerateFiles(media, "*.svg", SearchOption.AllDirectories))
         {
             using var stream = File.OpenRead(path);
             storage.AddFile(Path.GetRelativePath(media, path).Replace('\\', '/'), stream, false);
