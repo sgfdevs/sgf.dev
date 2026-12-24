@@ -37,6 +37,8 @@ internal sealed class DeployedSchema : IEnvironmentPermissionsConfigurator
         builder.Services.PostConfigure<uSyncSettings>(settings =>
         {
             settings.Folders = ["umbraco/Data/TEMP/Editorial"];
+            // Umbraco assigns installation-specific keys to built-in media and member properties.
+            settings.KeyConflict = SyncKeyConflictMode.Map;
             settings.ImportAtStartup = "None";
             settings.ImportOnFirstBoot = false;
             settings.ExportAtStartup = "None";

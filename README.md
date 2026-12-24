@@ -50,7 +50,7 @@ Keep picker targets stable, including the keys of Companies, Groups and the four
 
 ## Deployment and editorial transfers
 
-With `SGFDevs__DeploySchema=true`, the app validates and imports the bundled schema before serving requests on **every startup**, including pod replacements. The import uses only the seven schema handlers. A failed validation or import blocks startup. Umbraco environment permissions deny ordinary changes to document types, data types, media types, member types, templates and languages, including for administrators.
+With `SGFDevs__DeploySchema=true`, the app validates and imports the bundled schema before serving requests on **every startup**, including pod replacements. The import uses only the seven schema handlers. uSync maps installation-specific keys on built-in Umbraco properties. A failed validation or import blocks startup. Umbraco environment permissions deny ordinary changes to document types, data types, media types, member types, templates and languages, including for administrators.
 
 Review existing schema differences and rehearse the release in staging before promoting the production image. Plan any destructive changes and verify a database recovery point first. The deployment uses one replica with Recreate, so a failure can mean downtime. Reverting an image does not restore deleted data.
 
@@ -66,7 +66,7 @@ The default deployed uSync dashboard handles content and media only. Its tempora
 dotnet test SgfDevs.slnx
 ```
 
-CI also runs `python3 LocalDevelopment/test_site.py` after building the solution and starting Compose. Use a fresh disposable checkout and empty Compose project for that test. It installs and restarts the real site, checks pages, member login, directory search, media and mail delivery, and leaves its local data in place.
+CI also runs `python3 LocalDevelopment/test_site.py` after building the solution and starting Compose. Use a fresh disposable checkout and empty Compose project for that test. It installs and restarts the real site, checks pages, member login, directory search, media and mail delivery, and leaves its local data in place. A separate temporary installation checks that the deployment registers compiled templates, leaves content empty and refuses malformed schema.
 
 ## Building CSS
 
