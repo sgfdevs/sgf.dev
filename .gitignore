@@ -12,4 +12,6 @@ riderModule.iml
 **/wwwroot/media/
 **/uSync/v18/Content/
 **/uSync/v18/Media/
+/src/SgfDevs.LocalSeeder/appsettings-schema*.json
+/src/SgfDevs.LocalSeeder/umbraco-package-schema.json
 SgfDevs.sln.DotSettings.user

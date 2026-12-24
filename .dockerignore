@@ -29,4 +29,5 @@ SgfDevs.slnx
 src/SgfDevs.Web/[Uu]mbraco/Logs
 src/SgfDevs.Web/[Uu]mbraco/Data
 src/SgfDevs.Web/wwwroot/media
-src/SgfDevs.LocalDevelopment
+src/SgfDevs.LocalSeeder
+src/SgfDevs.Web/appsettings.Local.json

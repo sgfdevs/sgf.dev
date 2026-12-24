@@ -1,41 +1,59 @@
-using System;
-using System.IO;
 using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Umbraco.Cms.Core.IO;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Security;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Core.Web;
 using Umbraco.Extensions;
+using uSync.BackOffice;
+using uSync.BackOffice.SyncHandlers.Models;
 using File = System.IO.File;
 
-namespace SgfDevs.LocalDevelopment;
+namespace SgfDevs.LocalSeeder;
 
-internal sealed class LocalSeeder(IServiceProvider services, IConfiguration configuration) : IHostedService
+internal static class LocalSeeder
 {
-    public async Task StartAsync(CancellationToken cancellationToken)
+    public static async Task SeedAsync(IServiceProvider provider)
     {
-        using var scope = services.CreateScope();
-        var provider = scope.ServiceProvider;
         using var context = provider.GetRequiredService<IUmbracoContextFactory>().EnsureUmbracoContext();
         var content = provider.GetRequiredService<IContentService>();
-        var night = content.GetById(Guid.Parse("a53df819-a5b6-45d7-bde1-df67c760a258"));
-        if (night?.Published != true)
-            throw new InvalidOperationException("uSync did not publish the local Dev Night. Check the first boot import log.");
+        if (content.GetRootContent().Any())
+        {
+            Console.WriteLine("The site already contains content. Nothing was seeded.");
+            return;
+        }
 
-        var storage = provider.GetRequiredService<MediaFileManager>().FileSystem;
-        var media = $"{LocalDevelopmentExtensions.Fixtures}/MediaFiles";
+        await ImportContentAsync(provider.GetRequiredService<ISyncService>());
+        UploadMedia(provider.GetRequiredService<MediaFileManager>());
+        await CreateMembersAsync(provider);
+        ScheduleDevNight(content);
+
+        Console.WriteLine("Sample site created. Start the website with: dotnet run --project src/SgfDevs.Web");
+    }
+
+    private static async Task ImportContentAsync(ISyncService sync)
+    {
+        var results = await sync.StartupImportAsync([Path.GetFullPath("uSync")], false,
+            new SyncHandlerOptions { Group = "Content" });
+        if (results.ContainsErrors())
+            throw new InvalidOperationException($"Sample import failed with {results.CountErrors()} errors.");
+    }
+
+    private static void UploadMedia(MediaFileManager mediaFiles)
+    {
+        var storage = mediaFiles.FileSystem;
+        const string media = "MediaFiles";
         foreach (var path in Directory.EnumerateFiles(media, "*.png", SearchOption.AllDirectories))
         {
             using var stream = File.OpenRead(path);
             storage.AddFile(Path.GetRelativePath(media, path).Replace('\\', '/'), stream, false);
         }
+    }
 
+    private static async Task CreateMembersAsync(IServiceProvider provider)
+    {
         var roles = provider.GetRequiredService<IMemberGroupService>();
         var group = await roles.CreateAsync(new MemberGroup { Name = "SGF Devs" });
         if (!group.Success)
@@ -43,9 +61,9 @@ internal sealed class LocalSeeder(IServiceProvider services, IConfiguration conf
 
         var members = provider.GetRequiredService<IMemberService>();
         var manager = provider.GetRequiredService<IMemberManager>();
-        var password = configuration["MemberPassword"];
-        var profiles = JsonSerializer.Deserialize<Profile[]>(
-            await File.ReadAllTextAsync($"{LocalDevelopmentExtensions.Fixtures}/members.json", cancellationToken));
+        var secrets = new ConfigurationBuilder().AddUserSecrets("sgf-fixtures").Build();
+        var password = secrets["MemberPassword"] ?? "LocalMember!123";
+        var profiles = JsonSerializer.Deserialize<Profile[]>(await File.ReadAllTextAsync("members.json"));
         foreach (var profile in profiles)
         {
             var member = members.CreateMember(profile.Username, $"{profile.Username}@example.test",
@@ -73,14 +91,19 @@ internal sealed class LocalSeeder(IServiceProvider services, IConfiguration conf
                 !(await manager.AddToRolesAsync(identity, ["SGF Devs"])).Succeeded)
                 throw new InvalidOperationException($"Could not provision local member {profile.Username}. Check the password policy.");
         }
+    }
+
+    private static void ScheduleDevNight(IContentService content)
+    {
+        var night = content.GetById(Guid.Parse("a53df819-a5b6-45d7-bde1-df67c760a258"));
+        if (night?.Published != true)
+            throw new InvalidOperationException("uSync did not publish the local Dev Night. Check the import log.");
 
         night.SetValue("date", DateTime.Today.AddDays(14).AddHours(18).AddMinutes(30));
         content.Save(night);
         if (!content.Publish(night, ["*"]).Success)
             throw new InvalidOperationException("Could not publish the upcoming Dev Night.");
     }
-
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     private sealed record Profile(Guid Key, string Username, string FirstName, string LastName,
         string JobTitle, string About, Guid Image, Guid Group, Guid Tag, Guid Skill);

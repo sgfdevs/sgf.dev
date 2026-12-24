@@ -2,7 +2,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS publish
 ARG TARGETARCH
 WORKDIR /src
 COPY src/SgfDevs.Web/SgfDevs.Web.csproj ./
-RUN dotnet restore -p:Configuration=Release --arch $TARGETARCH
+RUN dotnet restore --arch $TARGETARCH
 COPY src/SgfDevs.Web/ ./
 RUN dotnet publish -c Release --no-restore --arch $TARGETARCH --self-contained false -o /app/publish \
     && mkdir -p \
