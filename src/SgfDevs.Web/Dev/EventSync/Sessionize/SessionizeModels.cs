@@ -45,11 +45,14 @@ public record ImportedPresentationPlan(
     string SessionizeId,
     string Title,
     string Description,
-    IReadOnlyList<ImportedPresenterPlan> Presenters);
+    IReadOnlyList<ExternalPresenter> Presenters);
 
-public record ImportedPresenterPlan(
+public union ImportedPresenter(MemberPresenter, ExternalPresenter);
+
+public record MemberPresenter(Guid MemberKey);
+
+public record ExternalPresenter(
     string SessionizeSpeakerId,
     string Name,
     string? ProfileImageUrl,
-    string? ProfileImageUdi = null,
-    Guid? MatchedMemberKey = null);
+    string? ProfileImageUdi = null);

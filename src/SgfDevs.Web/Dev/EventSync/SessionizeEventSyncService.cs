@@ -122,7 +122,6 @@ public class SessionizeEventSyncService
             {
                 var matchedPresenters = _presenterMemberMatcher.MatchPresenters(presentationPlan.Presenters);
                 var presentersWithImages = await ImportPresenterImagesAsync(matchedPresenters, speakerImageUdis, cancellationToken);
-                var enrichedPresentationPlan = presentationPlan with { Presenters = presentersWithImages };
                 var meetupMatch = _meetupEventMatcher.FindMatch(meetupEvents, presentationPlan.Title, eventPlan.StartsAtLocal);
 
                 if (meetupMatch == null)
@@ -134,7 +133,7 @@ public class SessionizeEventSyncService
                 }
 
                 var presentationContent = GetOrCreatePresentation(existingPresentations, eventContent.Id, presentationPlan);
-                SavePresentationContent(presentationContent, references.SpringfieldDevsGroupKey, enrichedPresentationPlan, meetupMatch?.EventUrl);
+                SavePresentationContent(presentationContent, references.SpringfieldDevsGroupKey, presentationPlan, presentersWithImages, meetupMatch?.EventUrl);
                 SaveAndPublishContent(presentationContent, "presentation");
             }
         }
@@ -206,6 +205,7 @@ public class SessionizeEventSyncService
         IContent presentationContent,
         Guid springfieldDevsGroupKey,
         ImportedPresentationPlan presentationPlan,
+        IReadOnlyList<ImportedPresenter> presenters,
         string? meetupUrl)
     {
         presentationContent.Name = presentationPlan.Title;
@@ -222,33 +222,35 @@ public class SessionizeEventSyncService
             presentationContent.SetValue(MeetupUrlPropertyAlias, meetupUrl);
         }
 
-        presentationContent.SetValue(PresentersPropertyAlias, _presenterBlockBuilder.Build(presentationContent.Key, presentationPlan.Presenters));
+        presentationContent.SetValue(PresentersPropertyAlias, _presenterBlockBuilder.Build(presentationContent.Key, presenters));
     }
 
-    private async Task<IReadOnlyList<ImportedPresenterPlan>> ImportPresenterImagesAsync(
-        IReadOnlyList<ImportedPresenterPlan> presenters,
+    private async Task<IReadOnlyList<ImportedPresenter>> ImportPresenterImagesAsync(
+        IReadOnlyList<ImportedPresenter> presenters,
         Dictionary<string, string?> speakerImageUdis,
         CancellationToken cancellationToken)
     {
-        var enrichedPresenters = new List<ImportedPresenterPlan>(presenters.Count);
+        var enrichedPresenters = new List<ImportedPresenter>(presenters.Count);
 
         foreach (var presenter in presenters)
         {
-            if (string.IsNullOrWhiteSpace(presenter.ProfileImageUrl) || string.IsNullOrWhiteSpace(presenter.SessionizeSpeakerId))
+            if (presenter is not ExternalPresenter speaker ||
+                string.IsNullOrWhiteSpace(speaker.ProfileImageUrl) ||
+                string.IsNullOrWhiteSpace(speaker.SessionizeSpeakerId))
             {
                 enrichedPresenters.Add(presenter);
                 continue;
             }
 
-            if (speakerImageUdis.TryGetValue(presenter.SessionizeSpeakerId, out var existingUdi))
+            if (speakerImageUdis.TryGetValue(speaker.SessionizeSpeakerId, out var existingUdi))
             {
-                enrichedPresenters.Add(presenter with { ProfileImageUdi = existingUdi });
+                enrichedPresenters.Add(speaker with { ProfileImageUdi = existingUdi });
                 continue;
             }
 
-            var enrichedPresenter = await _speakerMediaService.ImportProfileImageAsync(presenter, cancellationToken);
-            speakerImageUdis[presenter.SessionizeSpeakerId] = enrichedPresenter.ProfileImageUdi;
-            enrichedPresenters.Add(enrichedPresenter);
+            var imported = await _speakerMediaService.ImportProfileImageAsync(speaker, cancellationToken);
+            speakerImageUdis[speaker.SessionizeSpeakerId] = imported.ProfileImageUdi;
+            enrichedPresenters.Add(imported);
         }
 
         return enrichedPresenters;

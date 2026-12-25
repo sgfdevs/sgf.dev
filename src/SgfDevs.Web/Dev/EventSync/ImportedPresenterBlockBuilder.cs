@@ -31,7 +31,7 @@ public class ImportedPresenterBlockBuilder
         _nonMemberPresenterTypeKey = nonMemberPresenterTypeKey;
     }
 
-    public string Build(Guid presentationKey, IReadOnlyList<ImportedPresenterPlan> presenters)
+    public string Build(Guid presentationKey, IReadOnlyList<ImportedPresenter> presenters)
     {
         if (presenters.Count == 0)
         {
@@ -47,49 +47,20 @@ public class ImportedPresenterBlockBuilder
 
         var blocks = presenters.Select(presenter =>
         {
-            var key = BuildBlockKey(presentationKey, presenter);
-            var isMatchedMember = presenter.MatchedMemberKey.HasValue;
-
-            return new
+            var (contentTypeKey, identity, values) = presenter switch
             {
-                key,
-                contentData = new
-                {
-                    contentTypeKey = isMatchedMember ? presenterPickerTypeKey : nonMemberPresenterTypeKey,
-                    key,
-                    values = isMatchedMember
-                        ? new object[]
-                        {
-                            new
-                            {
-                                alias = "member",
-                                culture = (string?)null,
-                                editorAlias = (string?)null,
-                                segment = (string?)null,
-                                value = new GuidUdi(Constants.UdiEntityType.Member, presenter.MatchedMemberKey!.Value).ToString()
-                            }
-                        }
-                        : new object[]
-                        {
-                            new
-                            {
-                                alias = "presenterName",
-                                culture = (string?)null,
-                                editorAlias = (string?)null,
-                                segment = (string?)null,
-                                value = presenter.Name
-                            },
-                            new
-                            {
-                                alias = "profileImage",
-                                culture = (string?)null,
-                                editorAlias = (string?)null,
-                                segment = (string?)null,
-                                value = presenter.ProfileImageUdi ?? string.Empty
-                            }
-                        }
-                }
+                MemberPresenter member => (
+                    presenterPickerTypeKey,
+                    member.MemberKey.ToString("N"),
+                    new[] { Value("member", new GuidUdi(Constants.UdiEntityType.Member, member.MemberKey).ToString()) }),
+                ExternalPresenter speaker => (
+                    nonMemberPresenterTypeKey,
+                    string.IsNullOrWhiteSpace(speaker.SessionizeSpeakerId) ? speaker.Name : speaker.SessionizeSpeakerId,
+                    new[] { Value("presenterName", speaker.Name), Value("profileImage", speaker.ProfileImageUdi ?? string.Empty) })
             };
+
+            var key = BuildBlockKey(presentationKey, identity);
+            return new { key, contentData = new { contentTypeKey, key, values } };
         }).ToList();
 
         var payload = new
@@ -117,10 +88,17 @@ public class ImportedPresenterBlockBuilder
         return JsonSerializer.Serialize(payload);
     }
 
-    private static Guid BuildBlockKey(Guid presentationKey, ImportedPresenterPlan presenter)
+    private static object Value(string alias, string value) => new
     {
-        var presenterIdentity = presenter.MatchedMemberKey?.ToString("N")
-            ?? (string.IsNullOrWhiteSpace(presenter.SessionizeSpeakerId) ? presenter.Name : presenter.SessionizeSpeakerId);
+        alias,
+        culture = (string?)null,
+        editorAlias = (string?)null,
+        segment = (string?)null,
+        value
+    };
+
+    private static Guid BuildBlockKey(Guid presentationKey, string presenterIdentity)
+    {
         var identity = $"{presentationKey:N}\n{presenterIdentity}";
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(identity));
         return new Guid(hash.AsSpan(0, 16));

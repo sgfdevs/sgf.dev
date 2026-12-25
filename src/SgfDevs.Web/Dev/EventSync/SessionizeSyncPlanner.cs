@@ -74,19 +74,19 @@ public class SessionizeSyncPlanner
             presenters);
     }
 
-    private static ImportedPresenterPlan BuildPresenterPlan(
+    private static ExternalPresenter BuildPresenterPlan(
         SessionizeSessionSpeakerDto speaker,
         IReadOnlyDictionary<string, SessionizeSpeakerDto> speakerLookup)
     {
         if (string.IsNullOrWhiteSpace(speaker.Id) == false && speakerLookup.TryGetValue(speaker.Id, out var detailedSpeaker))
         {
-            return new ImportedPresenterPlan(
+            return new ExternalPresenter(
                 speaker.Id,
                 string.IsNullOrWhiteSpace(detailedSpeaker.FullName) ? speaker.Name : detailedSpeaker.FullName,
                 detailedSpeaker.ProfilePicture);
         }
 
-        return new ImportedPresenterPlan(speaker.Id, speaker.Name, null);
+        return new ExternalPresenter(speaker.Id, speaker.Name, null);
     }
 
     private static DateTime ToUtc(DateTime dateTime)

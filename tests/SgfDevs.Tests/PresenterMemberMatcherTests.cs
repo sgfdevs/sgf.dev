@@ -17,9 +17,9 @@ public class PresenterMemberMatcherTests
             ["bertram gilfoyle"] = [memberKey]
         });
 
-        var result = Assert.Single(matcher.MatchPresenters([new ImportedPresenterPlan("speaker-1", "Bertram   Gilfoyle", null)]));
+        var result = Assert.Single(matcher.MatchPresenters([new ExternalPresenter("speaker-1", "Bertram   Gilfoyle", null)]));
 
-        Assert.Equal(memberKey, result.MatchedMemberKey);
+        Assert.True(result is MemberPresenter member && member.MemberKey == memberKey);
     }
 
     [Fact]
@@ -27,9 +27,9 @@ public class PresenterMemberMatcherTests
     {
         var matcher = CreateMatcher(new Dictionary<string, IReadOnlyList<Guid>>());
 
-        var result = Assert.Single(matcher.MatchPresenters([new ImportedPresenterPlan("speaker-1", "Bertram Gilfoyle", null)]));
+        var result = Assert.Single(matcher.MatchPresenters([new ExternalPresenter("speaker-1", "Bertram Gilfoyle", null)]));
 
-        Assert.Null(result.MatchedMemberKey);
+        Assert.True(result is ExternalPresenter { SessionizeSpeakerId: "speaker-1", Name: "Bertram Gilfoyle" });
     }
 
     [Fact]
@@ -40,9 +40,9 @@ public class PresenterMemberMatcherTests
             ["bertram gilfoyle"] = [Guid.NewGuid(), Guid.NewGuid()]
         });
 
-        var result = Assert.Single(matcher.MatchPresenters([new ImportedPresenterPlan("speaker-1", "Bertram Gilfoyle", null)]));
+        var result = Assert.Single(matcher.MatchPresenters([new ExternalPresenter("speaker-1", "Bertram Gilfoyle", null)]));
 
-        Assert.Null(result.MatchedMemberKey);
+        Assert.True(result is ExternalPresenter { SessionizeSpeakerId: "speaker-1", Name: "Bertram Gilfoyle" });
     }
 
     [Fact]
@@ -55,9 +55,9 @@ public class PresenterMemberMatcherTests
             ["Bertram   Gilfoyle"] = [memberKey]
         });
 
-        var result = Assert.Single(matcher.MatchPresenters([new ImportedPresenterPlan("speaker-1", "Bertram   Gilfoyle", null)]));
+        var result = Assert.Single(matcher.MatchPresenters([new ExternalPresenter("speaker-1", "Bertram   Gilfoyle", null)]));
 
-        Assert.Equal(memberKey, result.MatchedMemberKey);
+        Assert.True(result is MemberPresenter member && member.MemberKey == memberKey);
     }
 
     private static PresenterMemberMatcher CreateMatcher(IReadOnlyDictionary<string, IReadOnlyList<Guid>> resultsBySearchTerm)
