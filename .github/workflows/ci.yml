@@ -6,8 +6,8 @@ on:
     branches:
       - main
     paths:
-      - SgfDevs/**
-      - SgfDevs.Tests/**
+      - src/**
+      - tests/**
       - SgfDevs.slnx
       - .github/workflows/**
 
@@ -29,8 +29,8 @@ jobs:
         with:
           files_yaml: |
             application:
-              - SgfDevs/**
-              - SgfDevs.Tests/**
+              - src/**
+              - tests/**
               - SgfDevs.slnx
               - .github/workflows/ci.yml
             workflows:

@@ -22,12 +22,12 @@ The local bucket is created automatically at `http://localhost:8333`.
 The development launch profiles supply local-only credentials.
 Media persists across restarts; `docker compose down --volumes` deletes it.
 
-- Create an `Umbraco.sqlite.db` file in the `./SgfDevs/umbraco/Data` directory 
-  - Mac OS/Linux `mkdir -p ./SgfDevs/umbraco/Data && touch ./SgfDevs/umbraco/Data/Umbraco.sqlite.db`
-  - Windows `New-Item -ItemType Directory -Force -Path .\SgfDevs\umbraco\Data; New-Item -ItemType File -Force -Path .\SgfDevs\umbraco\Data\Umbraco.sqlite.db`
+- Create an `Umbraco.sqlite.db` file in the `./src/SgfDevs.Web/umbraco/Data` directory
+  - Mac OS/Linux `mkdir -p ./src/SgfDevs.Web/umbraco/Data && touch ./src/SgfDevs.Web/umbraco/Data/Umbraco.sqlite.db`
+  - Windows `New-Item -ItemType Directory -Force -Path .\src\SgfDevs.Web\umbraco\Data; New-Item -ItemType File -Force -Path .\src\SgfDevs.Web\umbraco\Data\Umbraco.sqlite.db`
 
 #### CLI Tools
-- Navigate to the SgfDevs project folder `cd SgfDevs`
+- Navigate to the web project folder `cd src/SgfDevs.Web`
 - Use the `dotnet user-secrets` command to set your connection string
   - `dotnet user-secrets set "ConnectionStrings:umbracoDbDSN" "Data Source=|DataDirectory|/Umbraco.sqlite.db;Cache=Shared;Foreign Keys=True;Pooling=True;Default Timeout=60"`
 - `dotnet run --launch-profile Umbraco.Web.UI`
@@ -50,6 +50,6 @@ Media persists across restarts; `docker compose down --volumes` deletes it.
 - Once this is finished navigate to the site's root url and you should see a functioning site
 
 ## Building CSS
-- Navigate to the SgfDevs project folder `cd SgfDevs`
+- Navigate to the web project folder `cd src/SgfDevs.Web`
 - `npm install`
 - `npm run build` or to watch for changes `npm run css`
