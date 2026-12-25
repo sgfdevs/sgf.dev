@@ -8,10 +8,13 @@ Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and
 
 ```sh
 docker compose up -d
+dotnet run --project src/SgfDevs.LocalSeeder
 dotnet run --project src/SgfDevs.Web
 ```
 
-Umbraco installs automatically and imports the schema. Open the [local backoffice](http://localhost:15084/umbraco/) to create your first page.
+The seeder sets up Umbraco with sample pages, images and member accounts. Run it once, with the website stopped.
+
+Once the site starts, open [localhost:15084](http://localhost:15084/). You can skip the seeder on future runs.
 
 To stop the site, press `Ctrl+C`, then run `docker compose down`. Your changes and uploads will still be there next time.
 
@@ -19,6 +22,7 @@ To stop the site, press `Ctrl+C`, then run `docker compose down`. Your changes a
 
 | Account | Sign in at | Username | Password |
 | --- | --- | --- | --- |
+| Member | `/login/` | `richard`, `dinesh` or `gilfoyle` | `LocalMember!123` |
 | Umbraco admin | `/umbraco/` | `admin@example.test` | `LocalAdmin!123` |
 
 Mailpit catches emails from the local site, including password resets. Open your inbox at [localhost:18025](http://localhost:18025/).
