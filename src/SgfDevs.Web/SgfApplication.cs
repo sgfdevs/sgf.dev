@@ -1,8 +1,10 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SGFDevs.Controllers;
+using SgfDevs.Configuration;
 using SgfDevs.Dev;
 using SgfDevs.Dev.EventSync;
 using SgfDevs.Dev.EventSync.Meetup;
@@ -29,6 +31,12 @@ public static class SgfApplication
         if (!string.IsNullOrEmpty(builder.Configuration["Umbraco:Storage:Cdn:Url"]))
         {
             umbracoBuilder.AddCdnMediaUrlProvider();
+        }
+
+        var deploySchema = builder.Configuration.GetValue<bool>("SGFDevs:DeploySchema");
+        if (deploySchema)
+        {
+            DeployedSchema.Register(umbracoBuilder);
         }
 
         var serverRoleName = builder.Configuration["SGFDevs:ServerRole"] ?? nameof(ServerRole.Single);
@@ -68,6 +76,11 @@ public static class SgfApplication
         var app = builder.Build();
 
         await app.BootUmbracoAsync();
+
+        if (deploySchema)
+        {
+            await DeployedSchema.ImportAsync(app.Services);
+        }
 
         return app;
     }
