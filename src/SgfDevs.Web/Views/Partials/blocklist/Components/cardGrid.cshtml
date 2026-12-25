@@ -1,0 +1,33 @@
+@using SgfDevs.Dev
+@inherits UmbracoViewPage<Umbraco.Cms.Core.Models.Blocks.BlockListItem>
+
+@{
+    var grid = (CardGrid)Model.Content;
+    if (grid.Cards is not { Count: > 0 })
+    {
+        return;
+    }
+}
+
+<section class="cards about_grid">
+    @foreach (var card in grid.Cards.Select(block => block.Content).OfType<Card>())
+    {
+        <article class="card @(card.Featured ? "intro_card about_intro" : "about_card")">
+            <dl>
+                <dt>@card.Heading</dt>
+                @if (!string.IsNullOrWhiteSpace(card.Description))
+                {
+                    <dd>@card.Description</dd>
+                }
+            </dl>
+
+            @if (card.Button is { } button && SiteLayout.IsValidButton(button))
+            {
+                var newTab = button.Target == "_blank";
+                <footer>
+                    <a href="@button.Url" class="button @(card.Featured ? "outline black" : "inverse")" target="@(newTab ? "_blank" : null)" rel="@(newTab ? "noopener" : null)">@button.Name</a>
+                </footer>
+            }
+        </article>
+    }
+</section>

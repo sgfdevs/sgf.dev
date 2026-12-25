@@ -1,0 +1,23 @@
+@using SgfDevs.Dev
+@inherits UmbracoViewPage<Umbraco.Cms.Core.Models.Blocks.BlockListItem>
+
+@{
+    var hero = (Hero)Model.Content;
+}
+
+<section class="about_landing">
+    <div class="container">
+        <div class="content">
+            <h1>@hero.Heading</h1>
+            @if (!string.IsNullOrWhiteSpace(hero.Introduction))
+            {
+                <p>@hero.Introduction</p>
+            }
+            @if (hero.Button is { } button && SiteLayout.IsValidButton(button))
+            {
+                var newTab = button.Target == "_blank";
+                <p><a href="@button.Url" class="button wide" target="@(newTab ? "_blank" : null)" rel="@(newTab ? "noopener" : null)">@button.Name</a></p>
+            }
+        </div>
+    </div>
+</section>

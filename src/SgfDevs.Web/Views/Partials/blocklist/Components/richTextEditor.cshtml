@@ -1,0 +1,9 @@
+@using SgfDevs.Dev
+@inherits UmbracoViewPage<Umbraco.Cms.Core.Models.Blocks.BlockListItem>
+
+@if (Model.Content is RichTextEditor { Content: { } content })
+{
+    <section class="about_content">
+        @SiteLayout.RemoveUnresolvedLinks(content)
+    </section>
+}
