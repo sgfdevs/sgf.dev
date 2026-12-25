@@ -48,6 +48,7 @@ public static class SgfApplication
                 $"Expected {nameof(ServerRole.Single)}, {nameof(ServerRole.SchedulingPublisher)}, or {nameof(ServerRole.Subscriber)}.");
         }
 
+        umbracoBuilder.ContentTypeFilters().Append<SiteSettingsFilter>();
         umbracoBuilder.SetServerRegistrar(new FixedServerRoleAccessor(serverRole));
         umbracoBuilder.Build();
 
