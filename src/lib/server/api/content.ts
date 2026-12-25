@@ -10,21 +10,21 @@ export const getPageByPath = cachedContent((path: string, params?: GetContentIte
 export const getContent = cachedContent((params: GetContentParams) => delivery.getContent(params));
 
 export const getSiteSettings = cachedContent(async () => {
-	const result = await delivery.getContent({ filter: ['contentType:siteSettings'], take: 1 });
+	const result = await delivery.getContent({ filter: ['contentType:siteSettings,home'], take: 2 });
 	if (result.status !== 200) return result;
 
-	// Umbraco can return an empty collection while its content index starts up.
-	if (result.data.total === 0) error(503, 'Site settings are temporarily unavailable');
+	const { items, total } = result.data;
+	const settings = items.filter((item) => item.contentType === 'siteSettings');
+	const properties = settings[0]?.properties;
+	const siteName = properties?.siteName;
 
-	const settings = result.data.items[0];
-	if (result.data.total !== 1 || settings?.contentType !== 'siteSettings') {
-		error(502, 'Invalid site settings');
+	// Returning null evicts previously published settings, even during a background refresh.
+	if (total > items.length || settings.length !== 1 || !siteName?.trim()) {
+		return { ...result, data: null };
 	}
 
-	const siteName = settings.properties?.siteName?.trim();
-	if (!siteName) error(502, 'Invalid site settings');
-
-	return { ...result, data: { ...settings.properties, siteName } };
+	const homeUrl = items.find((item) => item.contentType === 'home')?.route.path || '/';
+	return { ...result, data: { ...properties, siteName, homeUrl } };
 });
 
 export function handleContentError(cause: unknown): never {

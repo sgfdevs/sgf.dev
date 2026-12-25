@@ -47,8 +47,8 @@ export const load = (async ({ url }) => {
 	return {
 		contentType: page.contentType,
 		name: page.name,
-		titleTag: meta?.titleTag?.trim(),
-		description: meta?.description?.trim(),
+		titleTag: meta?.titleTag,
+		description: meta?.description,
 		socialImage: imageSource(meta?.OgImage?.[0], CMS_URL)?.src,
 		logo: page.contentType === 'company' ? imageSource(page.properties?.image?.[0], CMS_URL) : null,
 		body: page.contentType === 'page' ? renderPageBlocks(page.properties?.blocks, CMS_URL) : null

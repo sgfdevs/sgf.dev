@@ -4,7 +4,8 @@
 	import type { MenuItem } from '#lib/server/navigation.ts';
 	import NavigationLink from './NavigationLink.svelte';
 
-	let { siteName, links }: { siteName: string; links: MenuItem[] } = $props();
+	let { homeUrl, siteName, links }: { homeUrl: string; siteName: string; links: MenuItem[] } =
+		$props();
 	let toggle: HTMLButtonElement;
 	let menu: HTMLElement;
 	let open = $state(false);
@@ -53,7 +54,7 @@
 <header
 	class="site-container flex items-center justify-between gap-6 pt-7 pb-12 text-navy lg:grid lg:grid-cols-[1fr_auto_1fr]"
 >
-	<a href="/" class="w-fit shrink-0">
+	<a href={homeUrl} class="w-fit shrink-0">
 		<img src="/images/logo.svg" alt={siteName} width="124" height="47" />
 	</a>
 	<button

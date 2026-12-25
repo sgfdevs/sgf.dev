@@ -2,9 +2,9 @@ import { cached } from '../cache.ts';
 
 type ContentResult = Pick<Response, 'status' | 'headers'> & { data: unknown };
 
-function contentCachePolicy({ status, headers }: Pick<Response, 'status' | 'headers'>) {
+function contentCachePolicy({ status, headers, data }: ContentResult) {
 	if (status >= 500 || status === 408 || status === 429) return 'retry';
-	if (status !== 200 || headers.has('set-cookie')) return 'discard';
+	if (status !== 200 || data == null || headers.has('set-cookie')) return 'discard';
 
 	const control = headers.get('cache-control')?.toLowerCase() ?? '';
 	return ['private', 'no-store', 'no-cache'].some((directive) => control.includes(directive))

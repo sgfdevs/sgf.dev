@@ -8,11 +8,12 @@
 </script>
 
 <div class="flex min-h-dvh flex-col">
-	<SiteHeader siteName={data.siteName} links={data.navigation.main} />
+	<SiteHeader homeUrl={data.homeUrl} siteName={data.siteName} links={data.navigation.main} />
 	<main class="flex flex-1 flex-col">
 		{@render children()}
 	</main>
 	<SiteFooter
+		homeUrl={data.homeUrl}
 		siteName={data.siteName}
 		links={data.navigation.footer}
 		social={data.navigation.social}

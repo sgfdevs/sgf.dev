@@ -2,13 +2,18 @@
 	import type { Link } from '#lib/server/navigation.ts';
 	import NavigationLink from './NavigationLink.svelte';
 
-	let { siteName, links, social }: { siteName: string; links: Link[]; social: Link[] } = $props();
+	let {
+		homeUrl,
+		siteName,
+		links,
+		social
+	}: { homeUrl: string; siteName: string; links: Link[]; social: Link[] } = $props();
 </script>
 
 <footer class="rounded-t-3xl bg-[#f4f4f4] pt-14 pb-8 text-black">
 	<div class="site-container flex flex-col gap-14 lg:gap-0">
 		<div class="lg:min-h-68">
-			<a href="/" class="block w-fit">
+			<a href={homeUrl} class="block w-fit">
 				<img src="/images/logo_short.svg" alt={siteName} width="112" height="66" />
 			</a>
 			<nav

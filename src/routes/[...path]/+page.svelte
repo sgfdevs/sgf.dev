@@ -1,17 +1,18 @@
 <script lang="ts">
-	import { page } from '$app/state';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	const title = $derived(
-		data.titleTag ||
-			data.titleTemplate?.replace(/\{pageTitle\}|\{siteName\}/g, (token) =>
-				token === '{pageTitle}' ? data.name : data.siteName
-			) ||
-			data.name
+	const title = $derived.by(() => {
+		if (data.titleTag?.trim()) return data.titleTag;
+		if (!data.titleTemplate?.trim()) return data.name;
+		return data.titleTemplate.replace(/\{pageTitle\}|\{siteName\}/g, (token) =>
+			token === '{pageTitle}' ? data.name : data.siteName
+		);
+	});
+	const description = $derived(
+		data.description?.trim() ? data.description : data.defaultDescription
 	);
-	const description = $derived(data.description || data.defaultDescription);
 	const socialImage = $derived(data.socialImage || data.defaultSocialImage);
 </script>
 
@@ -20,11 +21,11 @@
 	<meta property="og:title" content={title} />
 	<meta property="og:site_name" content={data.siteName} />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content={page.url.origin + page.url.pathname} />
+	<meta property="og:url" content={data.pageUrl} />
 	{#if socialImage}
 		<meta property="og:image" content={socialImage} />
 	{/if}
-	{#if description}
+	{#if description?.trim()}
 		<meta name="description" content={description} />
 		<meta property="og:description" content={description} />
 	{/if}

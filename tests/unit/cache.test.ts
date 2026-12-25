@@ -4,7 +4,7 @@ import { setImmediate } from 'node:timers/promises';
 import { cached } from '../../src/lib/server/cache.ts';
 import { cachedContent } from '../../src/lib/server/api/cached-content.ts';
 
-function page(data: string, status = 200, headers?: HeadersInit) {
+function page(data: string | null, status = 200, headers?: HeadersInit) {
 	return { status, headers: new Headers(headers), data };
 }
 
@@ -82,6 +82,7 @@ test('drops stale content after removal, revoked access or a private response', 
 	let now = 100;
 	t.mock.method(performance, 'now', () => now);
 	for (const result of [
+		page(null),
 		page('missing', 404),
 		page('unauthorized', 401),
 		page('forbidden', 403),
