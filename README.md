@@ -15,11 +15,17 @@ Open [localhost:5173](http://localhost:5173).
 
 ## Umbraco
 
-Run [the CMS locally](https://github.com/sgfdevs/cms.sgf.dev#run-the-site-locally) for pages that load content. The default CMS origin is `http://127.0.0.1:15084`. To use another instance, set `CMS_URL` in `.env` for development or in the server environment at runtime.
+Run [the CMS locally](https://github.com/sgfdevs/cms.sgf.dev#run-the-site-locally) to serve the homepage and other published pages. The default CMS origin is `http://127.0.0.1:15084`. To use another instance, set `CMS_URL` in `.env` for development or in the server environment at runtime.
 
 Use `getPageByPath` and `getContent` from `#lib/server/api/content.ts` for public content. Keep authenticated and preview requests on the uncached client. The browser loads media directly from the CDN.
 
 Outside development, all public reads share one in-memory cache of up to 200 results per server process. After 60 seconds, the next request returns the stored result and refreshes it in the background. Temporary CMS failures leave the last successful result available until eviction or restart. A confirmed removal or access change clears it.
+
+### Routing
+
+Umbraco owns editorial URLs, including the homepage. Page requests use `Start-Item: home` to distinguish the website from the separate Tags tree, which can contain identical paths.
+
+`src/routes/[...path]/+page.server.ts` resolves published paths and selects pages by document type. Explicit SvelteKit routes, such as the health endpoints, take precedence over the catch-all.
 
 ### Updating the API client
 
