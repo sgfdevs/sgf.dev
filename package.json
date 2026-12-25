@@ -14,6 +14,9 @@
 		"preview": "vite preview",
 		"start": "node build",
 		"prepare": "svelte-kit sync",
+		"openapi:fetch": "node --env-file-if-exists=.env scripts/fetch-openapi.ts",
+		"api-client:generate": "orval",
+		"api-client:sync": "npm run openapi:fetch && npm run api-client:generate",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"lint": "oxlint . && oxfmt --check .",
 		"format": "oxfmt --write ."
@@ -28,6 +31,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/node": "^26.6.12",
+		"orval": "^8.55.0",
 		"oxfmt": "^0.84.0",
 		"oxlint": "^1.99.0",
 		"svelte": "^5.63.0",
