@@ -1,26 +1,14 @@
 using System;
-using System.Data.Common;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Data.Sqlite;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using SGFDevs.Controllers;
+using SgfDevs;
 using SgfDevs.Configuration;
 using SgfDevs.Dev;
-using SgfDevs.Dev.EventSync;
-using SgfDevs.Dev.EventSync.Meetup;
-using SgfDevs.Dev.EventSync.Sessionize;
-using SgfDevs.HealthChecks;
-using SGFDevs.Dev;
-using Umbraco.Cms.Core.DependencyInjection;
-using Umbraco.Cms.Core.Sync;
-using Umbraco.Cms.Infrastructure.DependencyInjection;
-using Umbraco.Cms.Persistence.Sqlite;
 using Umbraco.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,59 +22,25 @@ else
     builder.WebHost.UseSentry();
 }
 
-var umbracoBuilder = builder.CreateUmbracoBuilder()
-    .AddBackOffice()
-    .AddWebsite()
-    .AddDeliveryApi()
-    .AddComposers();
+var app = await SgfApplication.CreateAsync(builder);
 
-if (!string.IsNullOrEmpty(builder.Configuration["Umbraco:Storage:Cdn:Url"]))
+if (app.Environment.IsEnvironment("Local"))
 {
-    umbracoBuilder.AddCdnMediaUrlProvider();
+    app.Use((context, next) =>
+    {
+        // The S3 provider routes resize queries to ImageSharp, which cannot process SVGs.
+        var path = context.Request.Path;
+        if (path.StartsWithSegments("/media") && path.Value.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+            context.Request.QueryString = QueryString.Empty;
+
+        return next(context);
+    });
 }
 
-var serverRoleName = builder.Configuration["SGFDevs:ServerRole"] ?? nameof(ServerRole.Single);
-if (!Enum.TryParse(serverRoleName, false, out ServerRole serverRole) ||
-    serverRole is ServerRole.Unknown ||
-    !Enum.IsDefined(serverRole))
-{
-    throw new InvalidOperationException(
-        $"Unsupported SGFDevs:ServerRole value '{serverRoleName}'. " +
-        $"Expected {nameof(ServerRole.Single)}, {nameof(ServerRole.SchedulingPublisher)}, or {nameof(ServerRole.Subscriber)}.");
-}
-
-umbracoBuilder.SetServerRegistrar(new FixedServerRoleAccessor(serverRole));
-umbracoBuilder.Build();
-
-builder.Services.AddHealthChecks()
-    .AddCheck<ReadinessHealthCheck>("ready", tags: ["ready"]);
-builder.Services.AddHttpClient();
-builder.Services.Configure<EventSyncOptions>(builder.Configuration.GetSection("SGFDevs"));
-builder.Services.Configure<SiteFeaturesOptions>(builder.Configuration.GetSection("SGFDevs:Site"));
-builder.Services.AddScoped<MemberConverter>();
-builder.Services.AddScoped<MemberTagDisplayService>();
-builder.Services.AddScoped<PresentationPresenterDisplayService>();
-builder.Services.AddScoped(_ => new EventDisplayService(EventSyncTimeZoneResolver.Resolve(builder.Configuration["SGFDevs:EventTimeZoneId"])));
-builder.Services.AddScoped<DirectoryHelper>();
-builder.Services.AddScoped<NewsletterHelper>();
-builder.Services.AddScoped<EventSyncImportFilter>();
-builder.Services.AddScoped<PresenterMemberMatcher>();
-builder.Services.AddScoped<SessionizeSyncPlanner>();
-builder.Services.AddScoped<MeetupEventMatcher>();
-builder.Services.AddScoped<ImportedPresenterBlockBuilder>();
-builder.Services.AddScoped<SessionizeApiClient>();
-builder.Services.AddScoped<MeetupApiClient>();
-builder.Services.AddScoped<SessionizeSpeakerMediaService>();
-builder.Services.AddScoped<SessionizeEventSyncService>();
-
-var app = builder.Build();
-
-if (builder.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
 }
-
-await app.BootUmbracoAsync();
 
 var healthCheckOptions = new HealthCheckOptions
 {
