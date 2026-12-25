@@ -33,7 +33,9 @@ We use [uSync](https://docs.jumoo.co.uk/usync/) to keep the Umbraco schema in Gi
 
 Make schema changes in your local backoffice. When you save, uSync writes the changes to [`uSync/v18`](src/SgfDevs.Web/uSync/v18). Review and commit those files with your code. After pulling changes, restart the site to import the latest schema.
 
-Each environment keeps its own content, media and member accounts. Never commit production data.
+On every startup, staging and production validate and import the schema bundled with the release before serving requests. If either step fails, the site won't start. Both environments restrict schema edits in the backoffice.
+
+Each environment keeps its own content, media and member accounts. Deployments don't import them. Never commit production data.
 
 ## Running tests
 
