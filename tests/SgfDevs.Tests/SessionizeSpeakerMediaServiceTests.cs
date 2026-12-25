@@ -30,7 +30,7 @@ public class SessionizeSpeakerMediaServiceTests
     }
 
     [Fact]
-    public void StreamsHaveEqualContent_RestoresFirstStreamPosition()
+    public void StreamsHaveEqualContent_RestoresBothStreamPositions()
     {
         using var first = CreateStream("same image");
         using var second = CreateStream("same image");
@@ -44,5 +44,5 @@ public class SessionizeSpeakerMediaServiceTests
         Assert.Equal(4, second.Position);
     }
 
-    private static MemoryStream CreateStream(string content) => new(Encoding.UTF8.GetBytes(content));
+    private static ReadOnlyMemoryStream CreateStream(string content) => new(Encoding.UTF8.GetBytes(content));
 }

@@ -51,9 +51,9 @@ public class SessionizeSpeakerMediaService
         _logger = logger;
     }
 
-    public async Task<ImportedPresenterPlan> ImportProfileImageAsync(ImportedPresenterPlan presenter, CancellationToken cancellationToken)
+    public async Task<ExternalPresenter> ImportProfileImageAsync(ExternalPresenter presenter, CancellationToken cancellationToken)
     {
-        if (presenter.MatchedMemberKey.HasValue || string.IsNullOrWhiteSpace(presenter.ProfileImageUrl))
+        if (string.IsNullOrWhiteSpace(presenter.ProfileImageUrl))
         {
             return presenter;
         }
@@ -110,14 +110,14 @@ public class SessionizeSpeakerMediaService
                 ProfileImageUdi = profileImageUdi
             };
         }
-        catch (Exception exception)
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             _logger.LogWarning(exception, "Failed to import Sessionize speaker image for {SpeakerName} ({SpeakerId}).", presenter.Name, presenter.SessionizeSpeakerId);
             return presenter;
         }
     }
 
-    private async Task<MemoryStream?> DownloadImageAsync(string imageUrl, CancellationToken cancellationToken)
+    private async Task<ReadOnlyMemoryStream?> DownloadImageAsync(string imageUrl, CancellationToken cancellationToken)
     {
         var client = _httpClientFactory.CreateClient();
         using var response = await client.GetAsync(imageUrl, cancellationToken);
@@ -127,11 +127,8 @@ public class SessionizeSpeakerMediaService
             return null;
         }
 
-        await using var sourceStream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        var memoryStream = new MemoryStream();
-        await sourceStream.CopyToAsync(memoryStream, cancellationToken);
-        memoryStream.Position = 0;
-        return memoryStream;
+        var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        return new ReadOnlyMemoryStream(bytes);
     }
 
     private IMedia GetOrCreateImportedSpeakersFolder()
@@ -151,7 +148,7 @@ public class SessionizeSpeakerMediaService
         return folder;
     }
 
-    private IMedia GetOrCreateSpeakerImage(int folderId, ImportedPresenterPlan presenter)
+    private IMedia GetOrCreateSpeakerImage(int folderId, ExternalPresenter presenter)
     {
         var mediaName = BuildMediaName(presenter);
 
@@ -178,14 +175,14 @@ public class SessionizeSpeakerMediaService
         return children;
     }
 
-    private static string BuildMediaName(ImportedPresenterPlan presenter)
+    private static string BuildMediaName(ExternalPresenter presenter)
     {
         return string.IsNullOrWhiteSpace(presenter.SessionizeSpeakerId)
             ? presenter.Name
             : $"Sessionize Speaker {presenter.SessionizeSpeakerId}";
     }
 
-    private static string BuildFileName(ImportedPresenterPlan presenter)
+    private static string BuildFileName(ExternalPresenter presenter)
     {
         var extension = ".jpg";
         if (Uri.TryCreate(presenter.ProfileImageUrl, UriKind.Absolute, out var imageUri))

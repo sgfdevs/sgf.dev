@@ -28,16 +28,11 @@ public class MeetupApiClient
         _logger = logger;
     }
 
-    public bool IsConfigured =>
-        string.IsNullOrWhiteSpace(_options.Value.MeetupApi.BaseUrl) == false &&
-        string.IsNullOrWhiteSpace(_options.Value.MeetupApi.ClientId) == false &&
-        string.IsNullOrWhiteSpace(_options.Value.MeetupApi.ClientSecret) == false &&
-        string.IsNullOrWhiteSpace(_options.Value.MeetupApi.GroupId) == false;
-
     public async Task<IReadOnlyList<MeetupApiEventDto>> GetEventsAsync(CancellationToken cancellationToken)
     {
-        if (IsConfigured == false)
+        if (!_options.Value.MeetupApi.IsConfigured)
         {
+            _logger.LogInformation("Skipping meetup URL resolution because meetup API credentials are not fully configured.");
             return [];
         }
 

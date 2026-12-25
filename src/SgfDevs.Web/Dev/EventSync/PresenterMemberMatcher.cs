@@ -22,18 +22,18 @@ public class PresenterMemberMatcher
         _findMembersByDisplayName = findMembersByDisplayName;
     }
 
-    public IReadOnlyList<ImportedPresenterPlan> MatchPresenters(IReadOnlyList<ImportedPresenterPlan> presenters)
+    public IReadOnlyList<ImportedPresenter> MatchPresenters(IReadOnlyList<ExternalPresenter> presenters)
     {
         return presenters
             .Select(MatchPresenter)
             .ToList();
     }
 
-    private ImportedPresenterPlan MatchPresenter(ImportedPresenterPlan presenter)
+    private ImportedPresenter MatchPresenter(ExternalPresenter presenter)
     {
         var matchedMemberKey = FindUniqueMemberKey(presenter.Name);
         return matchedMemberKey.HasValue
-            ? presenter with { MatchedMemberKey = matchedMemberKey.Value }
+            ? new MemberPresenter(matchedMemberKey.Value)
             : presenter;
     }
 

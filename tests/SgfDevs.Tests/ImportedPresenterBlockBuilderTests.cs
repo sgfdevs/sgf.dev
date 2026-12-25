@@ -23,13 +23,13 @@ public class ImportedPresenterBlockBuilderTests
     }
 
     [Fact]
-    public void Build_CreatesBlockListPayloadForNonMemberPresenters()
+    public void Build_CreatesMemberAndExternalPresenterBlocks()
     {
         var result = _builder.Build(
             PresentationKey,
             [
-                new ImportedPresenterPlan("speaker-1", "Bertram Gilfoyle", null, MatchedMemberKey: new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")),
-                new ImportedPresenterPlan("speaker-2", "Dinesh Chugtai", null)
+                new MemberPresenter(new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")),
+                new ExternalPresenter("speaker-2", "Dinesh Chugtai", null)
             ]);
 
         using var document = JsonDocument.Parse(result);
@@ -52,10 +52,10 @@ public class ImportedPresenterBlockBuilderTests
     [Fact]
     public void Build_ReturnsSamePayloadForSamePresenters()
     {
-        var presenters = new[]
+        var presenters = new ImportedPresenter[]
         {
-            new ImportedPresenterPlan("speaker-1", "Bertram Gilfoyle", null, MatchedMemberKey: new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")),
-            new ImportedPresenterPlan("speaker-2", "Dinesh Chugtai", null)
+            new MemberPresenter(new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")),
+            new ExternalPresenter("speaker-2", "Dinesh Chugtai", null)
         };
 
         var first = _builder.Build(PresentationKey, presenters);
@@ -67,9 +67,9 @@ public class ImportedPresenterBlockBuilderTests
     [Fact]
     public void Build_ReturnsDifferentBlockKeysForDifferentPresentations()
     {
-        var presenters = new[]
+        var presenters = new ImportedPresenter[]
         {
-            new ImportedPresenterPlan("speaker-1", "Bertram Gilfoyle", null)
+            new ExternalPresenter("speaker-1", "Bertram Gilfoyle", null)
         };
 
         var first = GetFirstBlockKey(_builder.Build(PresentationKey, presenters));
