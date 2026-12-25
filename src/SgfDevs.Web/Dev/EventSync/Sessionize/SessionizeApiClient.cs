@@ -26,8 +26,6 @@ public class SessionizeApiClient
         _logger = logger;
     }
 
-    public bool IsConfigured => string.IsNullOrWhiteSpace(_options.Value.Sessionize.BaseUrl) == false;
-
     public async Task<IReadOnlyList<SessionizeSessionsGroupDto>> GetSessionsAsync(CancellationToken cancellationToken)
     {
         var result = await GetFromJsonAsync<List<SessionizeSessionsGroupDto>>("Sessions", cancellationToken);
@@ -43,11 +41,6 @@ public class SessionizeApiClient
     private async Task<T?> GetFromJsonAsync<T>(string relativePath, CancellationToken cancellationToken)
     {
         var baseUrl = _options.Value.Sessionize.BaseUrl.TrimEnd('/');
-
-        if (string.IsNullOrWhiteSpace(baseUrl))
-        {
-            return default;
-        }
 
         var client = _httpClientFactory.CreateClient();
         var requestUrl = $"{baseUrl}/{relativePath}";

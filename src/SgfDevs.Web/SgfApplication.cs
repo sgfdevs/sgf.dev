@@ -54,7 +54,9 @@ public static class SgfApplication
         builder.Services.AddHealthChecks()
             .AddCheck<ReadinessHealthCheck>("ready", tags: ["ready"]);
         builder.Services.AddHttpClient();
-        builder.Services.Configure<EventSyncOptions>(builder.Configuration.GetSection("SGFDevs"));
+        builder.Services.AddOptions<EventSyncOptions>()
+            .BindConfiguration("SGFDevs")
+            .Validate<EventSyncOptionsValidator>();
         builder.Services.Configure<SiteFeaturesOptions>(builder.Configuration.GetSection("SGFDevs:Site"));
         builder.Services.AddScoped<MemberConverter>();
         builder.Services.AddScoped<MemberTagDisplayService>();

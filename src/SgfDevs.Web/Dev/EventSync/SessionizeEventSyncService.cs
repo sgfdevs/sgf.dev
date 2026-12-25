@@ -70,12 +70,6 @@ public class SessionizeEventSyncService
 
     public async Task SyncAsync(CancellationToken cancellationToken = default)
     {
-        if (_sessionizeApiClient.IsConfigured == false)
-        {
-            _logger.LogInformation("Skipping Sessionize sync because SGFDevs:Sessionize:BaseUrl is not configured.");
-            return;
-        }
-
         var timeZone = EventSyncTimeZoneResolver.Resolve(_options.Value.EventTimeZoneId);
         var nowLocal = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, timeZone).DateTime;
         var sessionGroups = await _sessionizeApiClient.GetSessionsAsync(cancellationToken);
@@ -90,17 +84,7 @@ public class SessionizeEventSyncService
             return;
         }
 
-        IReadOnlyList<MeetupApiEventDto> meetupEvents = [];
-
-        if (_meetupApiClient.IsConfigured == false)
-        {
-            _logger.LogInformation("Skipping meetup URL resolution because meetup API credentials are not fully configured.");
-        }
-        else
-        {
-            meetupEvents = await _meetupApiClient.GetEventsAsync(cancellationToken);
-        }
-
+        var meetupEvents = await _meetupApiClient.GetEventsAsync(cancellationToken);
         var references = GetContentReferences();
         var speakerImageUdis = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         var existingEvents = GetChildren(references.EventsContainerId)
