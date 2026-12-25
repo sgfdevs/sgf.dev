@@ -11,8 +11,8 @@
 </script>
 
 <footer class="rounded-t-3xl bg-[#f4f4f4] pt-14 pb-8 text-black">
-	<div class="site-container flex flex-col gap-14 lg:gap-0">
-		<div class="lg:min-h-68">
+	<div class="site-container flex flex-col gap-14 min-[1025px]:gap-0">
+		<div class="min-[1025px]:min-h-68">
 			<a href={homeUrl} class="block w-fit">
 				<img src="/images/logo_short.svg" alt={siteName} width="112" height="66" />
 			</a>
@@ -34,7 +34,7 @@
 					<NavigationLink {link} />
 				{/each}
 			</nav>
-			<p class="mt-4 text-[13px] text-body">V3.0</p>
+			<p class="my-[1em] text-body"><span class="text-[13px]">V3.0</span></p>
 		</div>
 	</div>
 </footer>

@@ -42,6 +42,9 @@ test('uses published routes and skips broken links and empty dropdowns', () => {
 			},
 			footerLinks: [
 				{ linkType: 'External', url: '//example.org' },
+				{ linkType: 'External', url: '/groups/\t' },
+				{ linkType: 'External', url: ' /groups/' },
+				{ linkType: 'External', url: '?', title: ' Reset ' },
 				{ linkType: 'External', title: 'News', url: 'https://example.org', target: '_blank' }
 			]
 		},
@@ -49,5 +52,8 @@ test('uses published routes and skips broken links and empty dropdowns', () => {
 	);
 
 	assert.deepEqual(main, [{ label: 'Groups', href: '/chapters/?topic=web#events', newTab: false }]);
-	assert.deepEqual(footer, [{ label: 'News', href: 'https://example.org', newTab: true }]);
+	assert.deepEqual(footer, [
+		{ label: ' Reset ', href: '?', newTab: false },
+		{ label: 'News', href: 'https://example.org', newTab: true }
+	]);
 });

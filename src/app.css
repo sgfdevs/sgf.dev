@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@plugin '@tailwindcss/typography';
 
 @font-face {
 	font-family: 'Source Sans Variable';
@@ -70,7 +69,8 @@
 
 @layer base {
 	body {
-		@apply bg-background text-lg/relaxed text-body antialiased;
+		@apply bg-background text-lg text-body antialiased;
+		line-height: 1.666em;
 	}
 
 	h1,
@@ -79,33 +79,21 @@
 	h4,
 	h5,
 	h6 {
-		@apply font-bold text-navy;
-	}
-
-	h1 {
-		@apply text-4xl/tight;
-	}
-	h2 {
-		@apply text-3xl/tight;
-	}
-	h3 {
-		@apply text-2xl/snug;
-	}
-	h4 {
-		@apply text-xl/snug;
+		@apply font-bold;
 	}
 
 	:focus-visible {
 		@apply outline-2 outline-offset-4 outline-navy;
 	}
 
-	button:not(:disabled),
-	summary {
+	button:not(:disabled) {
 		cursor: pointer;
 	}
 
-	html:has([aria-controls='site-nav'][aria-expanded='true']) {
-		overflow: hidden;
+	@media (width < 64rem) {
+		body:has([aria-controls='site-nav'][aria-expanded='true']) {
+			overflow: hidden;
+		}
 	}
 }
 

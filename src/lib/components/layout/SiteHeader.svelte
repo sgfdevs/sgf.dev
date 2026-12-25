@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { afterNavigate } from '$app/navigation';
-	import { MediaQuery } from 'svelte/reactivity';
 	import type { MenuItem } from '#lib/server/navigation.ts';
 	import NavigationLink from './NavigationLink.svelte';
 
@@ -9,39 +7,30 @@
 	let toggle: HTMLButtonElement;
 	let menu: HTMLElement;
 	let open = $state(false);
-	const desktop = new MediaQuery('min-width: 64rem');
-
-	function dropdown() {
-		return menu.querySelector<HTMLDetailsElement>('details[open]');
-	}
+	let expanded = $state<string>();
 
 	function closeMenus() {
-		dropdown()?.removeAttribute('open');
+		expanded = undefined;
 		open = false;
 	}
 
-	afterNavigate(closeMenus);
-
-	$effect(() => {
-		if (desktop.current) closeMenus();
-	});
-
 	function dismiss(event: Event) {
 		const target = event.target;
-		if (!(target instanceof Element) || toggle.contains(target)) return;
-		if (!menu.contains(target) || (event.type === 'click' && target.closest('a'))) {
+		if (!(target instanceof Element)) return;
+		if (toggle.contains(target)) {
+			expanded = undefined;
+		} else if (!menu.contains(target) || (event.type === 'click' && target.closest('a'))) {
 			closeMenus();
-		} else if (!target.closest('details')) {
-			dropdown()?.removeAttribute('open');
+		} else if (target.closest('[data-dropdown]')?.getAttribute('data-dropdown') !== expanded) {
+			expanded = undefined;
 		}
 	}
 
 	function escape(event: KeyboardEvent) {
 		if (event.key !== 'Escape') return;
-		const expanded = dropdown();
 		if (expanded) {
-			expanded.open = false;
-			expanded.querySelector('summary')?.focus();
+			menu.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
+			expanded = undefined;
 		} else if (open) {
 			closeMenus();
 			toggle.focus();
@@ -52,7 +41,7 @@
 <svelte:window onclick={dismiss} onfocusin={dismiss} onkeydown={escape} />
 
 <header
-	class="site-container flex items-center justify-between gap-6 pt-7 pb-12 text-navy lg:grid lg:grid-cols-[1fr_auto_1fr]"
+	class="site-container flex items-center justify-between gap-6 pt-7 pb-12 lg:grid lg:grid-cols-[1fr_auto_1fr]"
 >
 	<a href={homeUrl} class="w-fit shrink-0">
 		<img src="/images/logo.svg" alt={siteName} width="124" height="47" />
@@ -94,32 +83,36 @@
 		id="site-nav"
 		bind:this={menu}
 		aria-label="Main"
-		class="fixed top-25 right-0 bottom-0 z-20 hidden w-full max-w-125 overflow-y-auto bg-white pt-9 pr-12 pb-14 pl-21 text-[0.9375rem] leading-[30px] font-bold tracking-[0.5px] wrap-anywhere uppercase peer-aria-expanded:block lg:static lg:block lg:max-w-none lg:overflow-visible lg:p-0 max-lg:[&_a]:pb-2 [&_a:hover]:text-sky-blue"
+		class="fixed top-25 right-0 bottom-0 z-20 hidden w-full max-w-125 overflow-y-auto bg-white pt-9 pr-12 pb-14 pl-21 text-[0.9375rem] leading-[30px] font-bold tracking-[0.5px] wrap-anywhere text-navy uppercase peer-aria-expanded:block lg:static lg:block lg:max-w-none lg:overflow-visible lg:p-0 max-lg:[&_a]:pb-2 lg:[&_a]:inline-block"
 	>
 		<ul class="lg:flex lg:flex-wrap lg:items-center lg:gap-x-[3.5vw] lg:gap-y-2">
 			{#each links as item}
-				<li class="relative">
+				<li class="relative" data-dropdown={'children' in item ? item.id : undefined}>
 					{#if 'children' in item}
-						<details name="navigation" class="group">
-							<summary
-								class="flex w-fit items-center gap-2 transition-colors hover:text-sky-blue max-lg:pb-2"
+						<button
+							type="button"
+							class="group flex w-fit items-center gap-2 text-left uppercase max-lg:pb-2"
+							aria-expanded={expanded === item.id}
+							aria-controls="nav-{item.id}"
+							onclick={() => (expanded = expanded === item.id ? undefined : item.id)}
+						>
+							{item.label}
+							<span
+								aria-hidden="true"
+								class="-rotate-90 font-icon text-[10px] font-black group-aria-expanded:rotate-180 lg:rotate-0 lg:text-[15px]"
 							>
-								{item.label}
-								<span
-									aria-hidden="true"
-									class="-rotate-90 font-icon text-[10px] font-black group-open:rotate-180 lg:rotate-0 lg:text-[15px]"
-								>
-									&#xf078;
-								</span>
-							</summary>
-							<ul
-								class="pl-4 lg:absolute lg:top-full lg:left-1/2 lg:mt-4 lg:w-max lg:max-w-90 lg:-translate-x-1/2 lg:divide-y lg:divide-[#979797] lg:rounded-3xl lg:bg-white lg:px-10 lg:text-center lg:shadow-[5px_5px_20px_rgba(0,0,0,0.5)]"
-							>
-								{#each item.children as child}
-									<li class="lg:py-4"><NavigationLink link={child} /></li>
-								{/each}
-							</ul>
-						</details>
+								&#xf078;
+							</span>
+						</button>
+						<ul
+							id="nav-{item.id}"
+							hidden={expanded !== item.id}
+							class="max-w-[min(360px,90vw)] rounded-3xl bg-white pl-4 lg:absolute lg:top-full lg:left-1/2 lg:z-100 lg:mt-4 lg:w-max lg:-translate-x-1/2 lg:divide-y lg:divide-[#979797] lg:px-10 lg:text-center lg:shadow-[5px_5px_20px_rgba(0,0,0,0.5)]"
+						>
+							{#each item.children as child}
+								<li class="lg:py-4"><NavigationLink link={child} /></li>
+							{/each}
+						</ul>
 					{:else}
 						<NavigationLink link={item} />
 					{/if}
@@ -130,6 +123,16 @@
 </header>
 
 <style>
+	header :global(a),
+	button {
+		transition: color 0.25s ease;
+	}
+
+	header :global(a:hover),
+	button:hover {
+		color: var(--color-sky-blue);
+	}
+
 	@media (width < 64rem) {
 		nav {
 			background:

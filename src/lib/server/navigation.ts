@@ -2,7 +2,7 @@ import type { ApiLinkModel, SiteSettingsContentPropertiesModel } from './api/gen
 import { mediaUrl } from './media.ts';
 
 export type Link = { label: string; href: string; newTab: boolean };
-export type MenuItem = Link | { label: string; children: Link[] };
+export type MenuItem = Link | { id: string; label: string; children: Link[] };
 
 function destination(link: ApiLinkModel, cmsOrigin: string) {
 	switch (link.linkType) {
@@ -18,7 +18,7 @@ function destination(link: ApiLinkModel, cmsOrigin: string) {
 function validLink(href: string) {
 	if (href.includes('\\') || /\p{Cc}/u.test(href)) return false;
 	if (href.startsWith('/')) return !href.startsWith('//');
-	if (href.startsWith('#') || href.startsWith('?')) return href.length > 1;
+	if (href.startsWith('#') || href.startsWith('?')) return href !== '#';
 
 	const url = URL.parse(href);
 	return url && ['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol);
@@ -28,11 +28,15 @@ export function navigation(settings: SiteSettingsContentPropertiesModel, cmsOrig
 	function links(items?: ApiLinkModel[] | null) {
 		const result: Link[] = [];
 		for (const item of items ?? []) {
-			const path = destination(item, cmsOrigin)?.trim();
+			const path = destination(item, cmsOrigin);
 			if (!path) continue;
 			const href = path + (item.queryString || item.route?.queryString || '');
 			if (validLink(href)) {
-				result.push({ href, label: item.title?.trim() || href, newTab: item.target === '_blank' });
+				result.push({
+					href,
+					label: item.title?.trim() ? item.title : href,
+					newTab: item.target === '_blank'
+				});
 			}
 		}
 		return result;
@@ -41,11 +45,11 @@ export function navigation(settings: SiteSettingsContentPropertiesModel, cmsOrig
 	const main: MenuItem[] = [];
 	for (const { content } of settings.mainNavigation?.items ?? []) {
 		if (content.contentType === 'navigationLink') {
-			main.push(...links(content.properties?.link));
+			main.push(...links(content.properties?.link?.slice(0, 1)));
 		} else if (content.contentType === 'navigationDropdown') {
-			const label = content.properties?.label?.trim();
+			const label = content.properties?.label;
 			const children = links(content.properties?.links);
-			if (label && children.length) main.push({ label, children });
+			if (label?.trim() && children.length) main.push({ id: content.id, label, children });
 		}
 	}
 

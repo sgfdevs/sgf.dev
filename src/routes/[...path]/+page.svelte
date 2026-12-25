@@ -38,17 +38,71 @@
 		</h1>
 	</div>
 {:else}
-	<div class="site-container pt-6 pb-12">
-		<article
-			class="mx-auto prose prose-lg max-w-[920px] wrap-anywhere text-body prose-headings:text-body prose-a:font-normal prose-a:text-sky-blue prose-a:no-underline"
-		>
+	<div class="site-container">
+		<article class="mx-auto max-w-[920px]">
 			{#if data.logo}
 				<img {...data.logo} alt="" class="mt-0 max-h-32 w-auto object-contain" />
 			{/if}
-			<h1 class="mb-4 text-4xl font-bold">{data.name}</h1>
+			<h1>{data.name}</h1>
 			{#if data.body}
 				{@html data.body}
 			{/if}
 		</article>
 	</div>
 {/if}
+
+<style>
+	article {
+		:global(h1) {
+			font-size: 2em;
+			margin-block: 0.67em;
+		}
+		:global(h2) {
+			font-size: 1.5em;
+			margin-block: 0.83em;
+		}
+		:global(h3) {
+			font-size: 1.17em;
+			margin-block: 1em;
+		}
+		:global(h4) {
+			font-size: 1em;
+			margin-block: 1.33em;
+		}
+		:global(h5) {
+			font-size: 0.83em;
+			margin-block: 1.67em;
+		}
+		:global(h6) {
+			font-size: 0.67em;
+			margin-block: 2.33em;
+		}
+		:global(a) {
+			color: var(--color-sky-blue);
+		}
+		:global(p),
+		:global(pre),
+		:global(ol),
+		:global(dl) {
+			margin-block: 1em;
+		}
+		:global(ol) {
+			list-style: decimal;
+			padding-left: 2.5rem;
+		}
+		:global(dd) {
+			margin-left: 2.5rem;
+		}
+		:global(blockquote) {
+			margin: 1em 2.5rem;
+		}
+		:global(code),
+		:global(pre) {
+			font: 1em monospace;
+		}
+		:global(pre) {
+			white-space: pre-wrap;
+			overflow-wrap: break-word;
+		}
+	}
+</style>
