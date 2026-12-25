@@ -9,5 +9,5 @@
 		"stylesheet": "./src/app.css",
 		"functions": ["cn"]
 	},
-	"ignorePatterns": ["package-lock.json", "static/**"]
+	"ignorePatterns": ["package-lock.json", "static/**", "openapi/**"]
 }

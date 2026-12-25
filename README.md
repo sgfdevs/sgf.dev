@@ -11,7 +11,21 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:5173](http://localhost:5173). The initial route renders the Springfield Devs logo without a CMS connection.
+Open [localhost:5173](http://localhost:5173).
+
+## Umbraco
+
+Run [the CMS locally](https://github.com/sgfdevs/cms.sgf.dev#run-the-site-locally) for pages that load content. The default CMS origin is `http://127.0.0.1:15084`. To use another instance, set `CMS_URL` in `.env` for development or in the server environment at runtime.
+
+Use `delivery` from `#lib/server/api/client.ts` in server code. The browser loads public media directly from the CDN.
+
+### Updating the API client
+
+- `npm run openapi:fetch` downloads the Delivery API specification from the configured CMS.
+- `npm run api-client:generate` runs Orval against the checked-in specification without contacting the CMS.
+- `npm run api-client:sync` runs both commands.
+
+Commit changes to `openapi/` and `src/lib/server/api/generated/` together. CI regenerates the client and checks for differences.
 
 ## Development commands
 

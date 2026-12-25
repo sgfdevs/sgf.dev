@@ -18,6 +18,8 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      - run: npm run api-client:generate
+      - run: git diff --exit-code
       - run: npm run lint
       - run: npm run check
       - run: npm run build
