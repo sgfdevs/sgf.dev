@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using SgfDevs.Extensions;
 using Umbraco.Cms.Web.Common.PublishedModels;
-using Umbraco.Extensions;
 
 namespace SgfDevs.Dev;
 
@@ -39,7 +39,7 @@ public class PresentationPresenterDisplayService
                     var memberUsername = member.Username?.ToLowerInvariant();
                     presenters.Add(new PresentationPresenterDisplay(
                         member.Name,
-                        member.ProfileImage?.GetCropUrl(width: imageWidth) ?? FallbackImage,
+                        member.ProfileImage?.GetImageUrl(width: imageWidth) ?? FallbackImage,
                         string.IsNullOrWhiteSpace(memberUsername) ? null : $"/member/{memberUsername}",
                         _memberTagDisplayService.GetDisplayMemberTags(member).ToList()));
                     break;
@@ -47,7 +47,7 @@ public class PresentationPresenterDisplayService
                 case NonMemberPresenter nonMemberPresenter:
                     presenters.Add(new PresentationPresenterDisplay(
                         nonMemberPresenter.PresenterName ?? "Presenter",
-                        nonMemberPresenter.ProfileImage?.GetCropUrl(width: imageWidth) ?? FallbackImage,
+                        nonMemberPresenter.ProfileImage?.GetImageUrl(width: imageWidth) ?? FallbackImage,
                         null,
                         []));
                     break;

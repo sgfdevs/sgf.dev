@@ -5,7 +5,7 @@
 
 @{
     var name = Model.FirstName + " " + Model.LastName;
-    var image = Model.ProfileImage?.GetCropUrl(width: 800) ?? "/images/pipey.jpg";
+    var image = Model.ProfileImage?.GetImageUrl(width: 800) ?? "/images/pipey.jpg";
     var memberTags = _memberTagDisplayService.GetDisplayMemberTags(Model);
     var joinDate = (Model.GetProperty("CreateDate")?.GetValue() as DateTime?)?.ToString("MMMM yyyy");
     string? url = null;

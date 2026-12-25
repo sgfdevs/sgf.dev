@@ -35,7 +35,7 @@
             
             @if (Model.FeaturedImage != null && string.IsNullOrEmpty(Model.FeaturedEmbed))
             {
-                <img src="@Model.FeaturedImage.GetCropUrl(width: 1410)" alt="@Model.Name" />
+                <img src="@Model.FeaturedImage.GetImageUrl(width: 1410)" alt="@Model.Name" />
             }
         </div>
     </header>
