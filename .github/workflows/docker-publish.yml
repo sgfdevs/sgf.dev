@@ -96,7 +96,7 @@ jobs:
               repo: context.repo.repo,
               tag: tag
             });
-            
+
             const imageUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/pkgs/container/${context.repo.repo}`;
             const dockerSection = `## Docker Image\n\n` +
               `**Published:** ✅\n` +
@@ -104,7 +104,7 @@ jobs:
               `**Latest:** \`ghcr.io/${context.repo.owner}/${context.repo.repo}:latest\`\n\n` +
               `Pull: \`docker pull ghcr.io/${context.repo.owner}/${context.repo.repo}:${{ inputs.version }}\`\n\n` +
               `[View on GitHub Container Registry](${imageUrl})`;
-            
+
             await github.rest.repos.updateRelease({
               owner: context.repo.owner,
               repo: context.repo.repo,

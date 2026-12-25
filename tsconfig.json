@@ -1,0 +1,14 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"noPropertyAccessFromIndexSignature": true,
+		"types": ["$app/types", "node"]
+	},
+	"contentMappers": [
+		{
+			"package": "@sveltejs/ts-content-mapper"
+		}
+	],
+	"include": ["src", "vite.config.ts"]
+}

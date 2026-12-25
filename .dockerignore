@@ -1,0 +1,10 @@
+**
+!package.json
+!package-lock.json
+!.npmrc
+!tsconfig.json
+!vite.config.ts
+!src/
+!static/
+src/SgfDevs.Web/
+src/SgfDevs.LocalSeeder/

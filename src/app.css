@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+@font-face {
+	font-family: 'Source Sans Variable';
+	font-weight: 200 900;
+	font-display: swap;
+	src: url('/fonts/source-sans.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Source Sans Variable';
+	font-weight: 200 900;
+	font-style: italic;
+	font-display: swap;
+	src: url('/fonts/source-sans-italic.woff2') format('woff2');
+}
+
+/*!
+ * Font Awesome Pro 5.14.0 by @fontawesome - https://fontawesome.com
+ * License - https://fontawesome.com/license (Commercial License)
+ */
+@font-face {
+	font-family: 'Font Awesome 5 Brands';
+	src: url('/fonts/fa-brands-400.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Font Awesome 5 Pro';
+	font-weight: 300;
+	src: url('/fonts/fa-light-300.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Font Awesome 5 Pro';
+	font-weight: 400;
+	src: url('/fonts/fa-regular-400.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Font Awesome 5 Pro';
+	font-weight: 900;
+	src: url('/fonts/fa-solid-900.woff2') format('woff2');
+}
+
+@theme {
+	--font-sans: 'Source Sans Variable', sans-serif;
+	--color-navy: #153557;
+	--color-sky-blue: #619ece;
+}
+
+@theme inline {
+	--color-background: var(--color-white);
+	--color-foreground: var(--color-navy);
+	--color-primary: var(--color-navy);
+	--color-primary-foreground: var(--color-white);
+	--color-secondary: var(--color-sky-blue);
+	--color-secondary-foreground: var(--color-navy);
+	--color-muted: var(--color-neutral-100);
+	--color-muted-foreground: var(--color-neutral-600);
+	--color-accent: var(--color-sky-100);
+	--color-accent-foreground: var(--color-navy);
+	--color-border: var(--color-neutral-200);
+	--color-input: var(--color-neutral-300);
+	--color-ring: var(--color-sky-blue);
+	--color-destructive: var(--color-red-700);
+}
+
+@layer base {
+	body {
+		@apply bg-background text-foreground;
+	}
+}
