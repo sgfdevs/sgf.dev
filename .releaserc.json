@@ -5,7 +5,8 @@
       "preset": "conventionalcommits",
       "releaseRules": [
         { "type": "chore", "release": "patch" },
-        { "type": "build", "release": "patch" }
+        { "type": "build", "release": "patch" },
+        { "type": "refactor", "release": "patch" }
       ]
     }],
     ["@semantic-release/release-notes-generator", {
