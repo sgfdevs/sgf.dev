@@ -10,7 +10,7 @@
 	target={link.newTab ? '_blank' : undefined}
 	rel={link.newTab ? 'noopener' : undefined}
 	aria-current={page.url.pathname === link.href ? 'page' : undefined}
-	class="block py-1.5 wrap-anywhere transition-colors"
+	class="block wrap-anywhere transition-colors"
 >
 	{link.label}
 </a>

@@ -39,7 +39,7 @@
 {:else}
 	<div class="site-container pt-6 pb-12">
 		<article
-			class="prose-links:text-navy mx-auto prose prose-lg max-w-4xl wrap-anywhere text-body prose-headings:text-navy"
+			class="mx-auto prose prose-lg max-w-[920px] wrap-anywhere text-body prose-headings:text-body prose-a:font-normal prose-a:text-sky-blue prose-a:no-underline"
 		>
 			{#if data.logo}
 				<img {...data.logo} alt="" class="mt-0 max-h-32 w-auto object-contain" />

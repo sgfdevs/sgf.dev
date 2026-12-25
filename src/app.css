@@ -104,7 +104,7 @@
 		cursor: pointer;
 	}
 
-	html:has(dialog:modal) {
+	html:has([aria-controls='site-nav'][aria-expanded='true']) {
 		overflow: hidden;
 	}
 }

@@ -1,22 +1,22 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { MediaQuery } from 'svelte/reactivity';
-	import Icon from '../Icon.svelte';
 	import type { MenuItem } from '#lib/server/navigation.ts';
 	import NavigationLink from './NavigationLink.svelte';
 
 	let { siteName, links }: { siteName: string; links: MenuItem[] } = $props();
-	let mobile: HTMLDialogElement;
-	let expanded: HTMLDetailsElement | undefined;
+	let toggle: HTMLButtonElement;
+	let menu: HTMLElement;
+	let open = $state(false);
 	const desktop = new MediaQuery('min-width: 64rem');
 
-	function collapse() {
-		if (expanded) expanded.open = false;
+	function dropdown() {
+		return menu.querySelector<HTMLDetailsElement>('details[open]');
 	}
 
 	function closeMenus() {
-		collapse();
-		mobile.close();
+		dropdown()?.removeAttribute('open');
+		open = false;
 	}
 
 	afterNavigate(closeMenus);
@@ -26,54 +26,96 @@
 	});
 
 	function dismiss(event: Event) {
-		if (event.target instanceof Node && !expanded?.contains(event.target)) collapse();
+		const target = event.target;
+		if (!(target instanceof Element) || toggle.contains(target)) return;
+		if (!menu.contains(target) || (event.type === 'click' && target.closest('a'))) {
+			closeMenus();
+		} else if (!target.closest('details')) {
+			dropdown()?.removeAttribute('open');
+		}
 	}
 
 	function escape(event: KeyboardEvent) {
-		if (event.key !== 'Escape' || !expanded?.open) return;
-		event.preventDefault();
-		expanded.querySelector('summary')?.focus();
-		collapse();
+		if (event.key !== 'Escape') return;
+		const expanded = dropdown();
+		if (expanded) {
+			expanded.open = false;
+			expanded.querySelector('summary')?.focus();
+		} else if (open) {
+			closeMenus();
+			toggle.focus();
+		}
 	}
 </script>
 
-<svelte:window onpointerdown={dismiss} onfocusin={dismiss} onkeydown={escape} />
+<svelte:window onclick={dismiss} onfocusin={dismiss} onkeydown={escape} />
 
-{#snippet logo()}
+<header
+	class="site-container flex items-center justify-between gap-6 pt-7 pb-12 text-navy lg:grid lg:grid-cols-[1fr_auto_1fr]"
+>
 	<a href="/" class="w-fit shrink-0">
-		<img src="/images/logo.svg" alt="{siteName} home" width="124" height="47" />
+		<img src="/images/logo.svg" alt={siteName} width="124" height="47" />
 	</a>
-{/snippet}
-
-{#snippet menu()}
+	<button
+		bind:this={toggle}
+		type="button"
+		class="peer group flex items-center gap-7 lg:hidden"
+		aria-controls="site-nav"
+		aria-expanded={open}
+		onclick={() => {
+			if (open) closeMenus();
+			else open = true;
+		}}
+	>
+		<span
+			aria-hidden="true"
+			class="grid size-5 auto-rows-[3px] grid-cols-2 gap-y-1 [&>span]:bg-navy [&>span]:transition-all [&>span]:duration-250 [&>span]:ease-in-out"
+		>
+			<span
+				class="group-aria-expanded:translate-x-0.5 group-aria-expanded:translate-y-[3px] group-aria-expanded:rotate-45"
+			></span>
+			<span class="group-aria-expanded:translate-y-[3px] group-aria-expanded:-rotate-45"></span>
+			<span class="group-aria-expanded:-translate-x-full group-aria-expanded:opacity-0"></span>
+			<span class="group-aria-expanded:translate-x-full group-aria-expanded:opacity-0"></span>
+			<span
+				class="group-aria-expanded:translate-x-0.5 group-aria-expanded:-translate-y-[3px] group-aria-expanded:-rotate-45"
+			></span>
+			<span
+				class="group-aria-expanded:w-[13px] group-aria-expanded:-translate-x-0.5 group-aria-expanded:-translate-y-1 group-aria-expanded:rotate-45"
+			></span>
+		</span>
+		Menu
+	</button>
+	{#if open}
+		<div class="fixed inset-x-0 top-31 bottom-0 z-10 bg-black/70 lg:hidden"></div>
+	{/if}
 	<nav
+		id="site-nav"
+		bind:this={menu}
 		aria-label="Main"
-		class="text-[0.9375rem] font-bold tracking-wide wrap-anywhere uppercase [&_a:hover]:text-sky-blue"
+		class="fixed top-25 right-0 bottom-0 z-20 hidden w-full max-w-125 overflow-y-auto bg-white pt-9 pr-12 pb-14 pl-21 text-[0.9375rem] leading-[30px] font-bold tracking-[0.5px] wrap-anywhere uppercase peer-aria-expanded:block lg:static lg:block lg:max-w-none lg:overflow-visible lg:p-0 max-lg:[&_a]:pb-2 [&_a:hover]:text-sky-blue"
 	>
 		<ul class="lg:flex lg:flex-wrap lg:items-center lg:gap-x-[3.5vw] lg:gap-y-2">
 			{#each links as item}
 				<li class="relative">
 					{#if 'children' in item}
-						<details
-							name="navigation"
-							class="group"
-							ontoggle={(event) => {
-								if (event.currentTarget.open) expanded = event.currentTarget;
-							}}
-						>
+						<details name="navigation" class="group">
 							<summary
-								class="flex w-fit items-center gap-2 py-1.5 transition-colors hover:text-sky-blue"
+								class="flex w-fit items-center gap-2 transition-colors hover:text-sky-blue max-lg:pb-2"
 							>
 								{item.label}
-								<span class="text-xs group-open:rotate-180">
-									<Icon name="chevron-down" />
+								<span
+									aria-hidden="true"
+									class="-rotate-90 font-icon text-[10px] font-black group-open:rotate-180 lg:rotate-0 lg:text-[15px]"
+								>
+									&#xf078;
 								</span>
 							</summary>
 							<ul
-								class="pl-4 lg:absolute lg:top-full lg:left-1/2 lg:z-20 lg:mt-2 lg:w-max lg:max-w-90 lg:-translate-x-1/2 lg:divide-y lg:divide-neutral-400 lg:rounded-3xl lg:bg-white lg:px-10 lg:text-center lg:shadow-xl lg:shadow-black/30"
+								class="pl-4 lg:absolute lg:top-full lg:left-1/2 lg:mt-4 lg:w-max lg:max-w-90 lg:-translate-x-1/2 lg:divide-y lg:divide-[#979797] lg:rounded-3xl lg:bg-white lg:px-10 lg:text-center lg:shadow-[5px_5px_20px_rgba(0,0,0,0.5)]"
 							>
 								{#each item.children as child}
-									<li class="lg:py-3"><NavigationLink link={child} /></li>
+									<li class="lg:py-4"><NavigationLink link={child} /></li>
 								{/each}
 							</ul>
 						</details>
@@ -84,40 +126,7 @@
 			{/each}
 		</ul>
 	</nav>
-{/snippet}
-
-<header
-	class="site-container flex items-center justify-between gap-6 pt-7 pb-12 text-navy lg:grid lg:grid-cols-[1fr_auto_1fr]"
->
-	{@render logo()}
-	<div class="hidden min-w-0 lg:block">{@render menu()}</div>
-	<button
-		type="button"
-		class="flex items-center gap-5 py-2 lg:hidden"
-		aria-haspopup="dialog"
-		onclick={() => mobile.showModal()}
-	>
-		<Icon name="bars" /> Menu
-	</button>
 </header>
-
-<dialog
-	bind:this={mobile}
-	aria-label="Main menu"
-	closedby="any"
-	onclose={collapse}
-	class="ml-auto h-dvh max-h-none w-full max-w-125 bg-white text-navy backdrop:bg-black/70"
->
-	<div class="flex items-center justify-between px-8 pt-7 pb-6">
-		{@render logo()}
-		<button type="button" class="flex items-center gap-5 py-2" onclick={closeMenus}>
-			<Icon name="times" /> Close
-		</button>
-	</div>
-	<div class="drawer pt-9 pr-12 pb-14 pl-21">
-		{@render menu()}
-	</div>
-</dialog>
 
 <style>
 	@media (width >= 64rem) {
@@ -128,12 +137,17 @@
 		}
 	}
 
-	.drawer {
-		min-height: calc(100dvh - 6.25rem);
-		background:
-			url('/images/circuitry/mobile_lines_top_left.svg') left top / auto 55px no-repeat,
-			url('/images/circuitry/mobile_lines_mid_right.svg') right center / auto 56px no-repeat,
-			url('/images/circuitry/mobile_lines_bottom_left.svg') left bottom 20% / auto 9px no-repeat,
-			url('/images/circuitry/mobile_lines_bottom_right.svg') right bottom 10px / auto 35px no-repeat;
+	@media (width < 64rem) {
+		nav {
+			background:
+				url('/images/circuitry/mobile_lines_top_left.svg') left top / auto 55px no-repeat,
+				url('/images/circuitry/mobile_lines_mid_right.svg') right center / auto 56px no-repeat,
+				url('/images/circuitry/mobile_lines_bottom_left.svg') left bottom 20% / auto 9px no-repeat,
+				url('/images/circuitry/mobile_lines_bottom_right.svg') right bottom 10px / auto 35px
+					no-repeat,
+				white;
+			background-attachment: local;
+			box-shadow: 0 20px 20px rgb(43 156 218 / 25%);
+		}
 	}
 </style>
