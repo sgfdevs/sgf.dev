@@ -10,6 +10,7 @@ using Umbraco.Extensions;
 using uSync.BackOffice;
 using uSync.BackOffice.SyncHandlers.Models;
 using File = System.IO.File;
+using SiteSettings = Umbraco.Cms.Web.Common.PublishedModels.SiteSettings;
 
 namespace SgfDevs.LocalSeeder;
 
@@ -27,6 +28,9 @@ internal static class LocalSeeder
 
         UploadMedia(provider.GetRequiredService<MediaFileManager>());
         await ImportContentAsync(provider.GetRequiredService<ISyncService>());
+        if (!content.GetRootContent().Any(item => item.ContentType.Alias == SiteSettings.ModelTypeAlias && item.Published))
+            throw new InvalidOperationException("uSync did not publish Site Settings. Check the import log.");
+
         await CreateMembersAsync(provider);
         ScheduleDevNight(content);
 
@@ -44,6 +48,9 @@ internal static class LocalSeeder
     private static void UploadMedia(MediaFileManager mediaFiles)
     {
         var storage = mediaFiles.FileSystem;
+        using var socialImage = File.OpenRead("../SgfDevs.Web/wwwroot/images/og.jpg");
+        storage.AddFile("sgfdevs/og.jpg", socialImage, false);
+
         const string media = "MediaFiles";
         foreach (var path in Directory.EnumerateFiles(media, "*.svg", SearchOption.AllDirectories))
         {
