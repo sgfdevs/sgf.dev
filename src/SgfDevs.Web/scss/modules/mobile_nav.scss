@@ -3,7 +3,7 @@
 }
 
 @include mq-lt-large-tablet {
-    body:has(.mobile-nav__toggle[aria-expanded="true"]) {
+    body.mobile-nav-open {
         overflow: hidden;
     }
 
@@ -50,11 +50,11 @@
             padding-left: 10%;
         }
 
-        nav a, nav button, summary {
+        nav a, nav button {
             padding: 7px 0;
         }
 
-        details ul {
+        .nav-dropdown ul {
             position: static;
             transform: none;
             padding: 0 0 0 1em;

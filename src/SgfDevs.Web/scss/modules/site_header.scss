@@ -12,7 +12,7 @@
         display: contents;
     }
 
-    button, summary {
+    button {
         background: none;
         border: 0;
         padding: 0;
@@ -20,7 +20,7 @@
         cursor: pointer;
     }
 
-    a, button, summary {
+    a, button {
         font-weight: 700;
         font-size: 15px;
         color: #153557;
@@ -45,22 +45,18 @@
         gap: 8px 25px;
     }
 
-    summary {
-        list-style: none;
-
-        &::-webkit-details-marker {
-            display: none;
-        }
+    .nav-dropdown {
+        position: relative;
 
         i {
             margin-left: 5px;
         }
-    }
 
-    details {
-        position: relative;
+        button[aria-expanded="false"] + ul {
+            display: none;
+        }
 
-        &[open] summary i {
+        button[aria-expanded="true"] i {
             transform: rotate(180deg);
         }
 
@@ -91,7 +87,7 @@
 }
 
 .site_header, .site_footer {
-    a:focus-visible, button:focus-visible, summary:focus-visible {
+    a:focus-visible, button:focus-visible {
         outline: 2px solid $dark_blue !important;
         outline-offset: 3px;
     }

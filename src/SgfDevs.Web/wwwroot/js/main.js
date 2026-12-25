@@ -4,22 +4,22 @@ $(function() {
     });
     
     $('.scroll_trigger').on('click', function () {
-        let scrollTrigger = $(this);
-        let screenWidth = $(window).width();
-        let scrollContainer = $('.scroll', $(this).parent());
-        let scrollContainerWidth = scrollContainer[0].scrollWidth;
-        let scrollAmount = $(this).hasClass('scroll_right') ? 300 : -300;
-        let scrollContainerLeftPosition = scrollContainer.scrollLeft();
-        let firstScrollItem = $('.card:first-child');
+        var scrollTrigger = $(this);
+        var screenWidth = $(window).width();
+        var scrollContainer = $('.scroll', scrollTrigger.parent());
+        var scrollContainerWidth = scrollContainer.prop('scrollWidth');
+        var scrollAmount = scrollTrigger.hasClass('scroll_right') ? 300 : -300;
+        var scrollContainerLeftPosition = scrollContainer.scrollLeft();
+        var firstScrollItem = $('.card:first-child');
         
         scrollContainer.css('scroll-snap-type', 'none');
         
         scrollContainer.stop().animate({scrollLeft: scrollContainerLeftPosition + scrollAmount}, 100, function () {
             scrollContainer.css('scroll-snap-type', 'x mandatory');
 
-            let scrollItemLeftPosition = Math.abs(firstScrollItem.offset().left) + screenWidth;
-            let endEdgeDiff = Math.abs(scrollItemLeftPosition - scrollContainerWidth) - 50;
-            let startingEdgeDiff = Math.abs(scrollItemLeftPosition - screenWidth) - 50;
+            var scrollItemLeftPosition = Math.abs(firstScrollItem.offset().left) + screenWidth;
+            var endEdgeDiff = Math.abs(scrollItemLeftPosition - scrollContainerWidth) - 50;
+            var startingEdgeDiff = Math.abs(scrollItemLeftPosition - screenWidth) - 50;
 
             $('.scroll_trigger').removeClass('disabled');
             
@@ -37,8 +37,7 @@ $(function() {
     });
 
     $('.checkbox_list input').change(function () {
-        let parent = $(this).closest('.checkbox_list');
-        let checkboxName = parent.data('name');
+        var parent = $(this).closest('.checkbox_list');
 
         var checkedItems = $('input:checked', parent).map(function (i, e) {
             return $(e).val();
@@ -48,7 +47,7 @@ $(function() {
     });
 
     $('.sgf_toggle input').change(function () {
-        let toggle = $(this);
+        var toggle = $(this);
 
         if (toggle.is(':checked')) {
             toggle.val('true');
@@ -82,54 +81,54 @@ $(function() {
         return re.test(email);
     };
 
-    const menu = document.getElementById('site-nav');
-    const toggle = document.querySelector('.mobile-nav__toggle');
+    var menu = $('#site-nav');
+    var menuToggle = $('.mobile-nav__toggle');
+    var dropdowns = menu.find('.nav-dropdown > button');
 
     function closeMenu() {
-        if (toggle.getAttribute('aria-expanded') === 'true') {
-            toggle.setAttribute('aria-expanded', 'false');
-        }
-        menu.querySelectorAll('details[open]').forEach(dropdown => dropdown.open = false);
+        menuToggle.attr('aria-expanded', 'false');
+        $('body').removeClass('mobile-nav-open');
+        dropdowns.attr('aria-expanded', 'false');
     }
 
-    toggle.addEventListener('click', () => {
-        if (toggle.getAttribute('aria-expanded') === 'true') {
+    menuToggle.on('click', function () {
+        if (menuToggle.attr('aria-expanded') === 'true') {
             closeMenu();
         } else {
-            toggle.setAttribute('aria-expanded', 'true');
+            menuToggle.attr('aria-expanded', 'true');
+            $('body').addClass('mobile-nav-open');
         }
     });
 
-    function dismissOutside(event) {
-        if (!menu.contains(event.target) && !toggle.contains(event.target)) {
+    dropdowns.on('click', function () {
+        var button = $(this);
+        button.attr('aria-expanded', button.attr('aria-expanded') === 'true' ? 'false' : 'true');
+    });
+
+    menu.on('click', 'a', closeMenu);
+
+    $(document).on('click focusin', function (event) {
+        if (menuToggle.attr('aria-expanded') !== 'true' && !dropdowns.is('[aria-expanded="true"]')) return;
+
+        var target = $(event.target);
+        if (!target.closest('#site-nav, .mobile-nav__toggle').length) {
             closeMenu();
             return;
         }
 
-        for (const dropdown of menu.querySelectorAll('details[open]')) {
-            if (!dropdown.contains(event.target)) dropdown.open = false;
-        }
-    }
-
-    document.addEventListener('focusin', dismissOutside);
-    document.addEventListener('click', event => {
-        if (menu.contains(event.target) && event.target.closest('a')) {
-            closeMenu();
-        } else {
-            dismissOutside(event);
-        }
+        var current = target.closest('.nav-dropdown').children('button');
+        dropdowns.not(current).attr('aria-expanded', 'false');
     });
 
-    document.addEventListener('keydown', event => {
-        if (event.key !== 'Escape') return;
+    $(document).on('keydown', function (event) {
+        if (event.which !== 27 && event.key !== 'Escape') return;
 
-        const dropdown = menu.querySelector('details[open]');
-        if (dropdown) {
-            dropdown.open = false;
-            dropdown.querySelector('summary').focus();
-        } else if (toggle.getAttribute('aria-expanded') === 'true') {
+        var openDropdown = dropdowns.filter('[aria-expanded="true"]');
+        if (openDropdown.length) {
+            openDropdown.attr('aria-expanded', 'false').focus();
+        } else if (menuToggle.attr('aria-expanded') === 'true') {
             closeMenu();
-            toggle.focus();
+            menuToggle.focus();
         }
     });
 });

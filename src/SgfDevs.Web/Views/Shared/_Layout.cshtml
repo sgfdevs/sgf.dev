@@ -99,16 +99,16 @@
                                 var links = dropdown.Links?.Where(SiteLayout.IsValidLink).ToList();
                                 if (links is not { Count: > 0 }) continue;
 
-                                <li>
-                                    <details name="main-navigation">
-                                        <summary>@dropdown.Label <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-                                        <ul>
-                                            @foreach (var child in links)
-                                            {
-                                                <li>@{ RenderLink(child); }</li>
-                                            }
-                                        </ul>
-                                    </details>
+                                <li class="nav-dropdown">
+                                    <button type="button" aria-expanded="false" aria-controls="nav-@dropdown.Key">
+                                        @dropdown.Label <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                                    </button>
+                                    <ul id="nav-@dropdown.Key">
+                                        @foreach (var child in links)
+                                        {
+                                            <li>@{ RenderLink(child); }</li>
+                                        }
+                                    </ul>
                                 </li>
                             }
                         }
