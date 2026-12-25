@@ -25,7 +25,7 @@ Outside development, all public reads share one in-memory cache of up to 200 res
 
 Umbraco owns editorial URLs, including the homepage. Page requests use `Start-Item: home` to distinguish the website from the separate Tags tree, which can contain identical paths.
 
-`src/routes/[...path]/+page.server.ts` resolves published paths and selects pages by document type. Add application features such as member profiles and directory search as explicit SvelteKit routes. These take precedence over the catch-all.
+`src/routes/[...path]/+page.server.ts` resolves published paths and selects pages by document type. Explicit SvelteKit routes, such as the health endpoints, take precedence over the catch-all.
 
 ### Updating the API client
 

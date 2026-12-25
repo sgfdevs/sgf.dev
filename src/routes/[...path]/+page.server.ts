@@ -8,9 +8,6 @@ export const load = (async ({ url }) => {
 	const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
 	if (path.includes('//')) error(404);
 
-	// Umbraco also publishes the directory and member profile hosts as ordinary pages.
-	if (path.startsWith('/directory/') || path.startsWith('/member/')) error(404);
-
 	const result = await getPageByPath(path, { fields: 'properties[titleTag,description]' }).catch(
 		(cause: unknown) => {
 			if (cause instanceof SyntaxError) error(502, 'Invalid CMS response');
