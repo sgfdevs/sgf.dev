@@ -1,10 +1,8 @@
 @using Umbraco.Cms.Core.Security
 @inject IMemberManager _memberManager;
 
-@if (_memberManager.IsLoggedIn())
+@if (_memberManager.IsLoggedIn() && await _memberManager.GetCurrentMemberAsync() is { } currentMember)
 {
-    var currentMember = await _memberManager.GetCurrentMemberAsync();
-
     <li>
         <a href="/account">@currentMember.Name</a>
     </li>

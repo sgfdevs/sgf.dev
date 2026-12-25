@@ -108,7 +108,8 @@ public class DevsApiController : Controller
             if (string.IsNullOrEmpty(skillsQs))
             {
                 var allMembers = _directoryHelper.GetAllMembers()
-                    .Select(BuildDirectoryResult);
+                    .Select(BuildDirectoryResult)
+                    .OfType<DirectoryResult>();
 
                 return Ok(allMembers);
             }
@@ -125,6 +126,7 @@ public class DevsApiController : Controller
 
                 var filteredMembers = _memberService.GetAllMembers(ids)
                     .Select(BuildDirectoryResult)
+                    .OfType<DirectoryResult>()
                     .OrderBy(m => m.Name);
 
                 return Ok(filteredMembers);
@@ -139,31 +141,26 @@ public class DevsApiController : Controller
     public async Task<IActionResult> UploadProfileImage()
     {
         var currentMember = await _memberManager.GetCurrentMemberAsync();
-        if (currentMember == null)
-        {
+        if (currentMember == null || _memberManager.AsPublishedMember(currentMember) is not { } content)
             return Forbid();
-        }
-        var member = _memberConverter.FromContent(_memberManager.AsPublishedMember(currentMember));
 
-        //var request = HttpContext.Current.Request;
-        //var request = HttpContext.Request;
-        var request = Request;
+        var username = _memberConverter.FromContent(content).Username;
+        if (string.IsNullOrWhiteSpace(username))
+            return Forbid();
 
-        if (request.Form.Files.Count > 0)
+        if (Request.Form.Files.Count > 0)
         {
-            var file = request.Form.Files[0];
+            var file = Request.Form.Files[0];
 
-            if(file.Length > 0)
+            if (file.Length > 0)
             {
                 var filesExtension = System.IO.Path.GetExtension(file.FileName);
-                var newFileName = member.Username + filesExtension;
+                var newFileName = username + filesExtension;
                 var membersMediaFolder = _mediaService.GetRootMedia().FirstOrDefault(x => x.Name.InvariantEquals("Members"));
+                if (membersMediaFolder == null)
+                    return Problem("The Members media folder is missing.");
 
-                // Need to explore and see if mediaService.SetMediaFileContent will work to
-                // update an item if it already exists instead of always creating a new one.
-                // For now, just create dupes!
-                // - Myke
-                var media = _mediaService.CreateMedia(member.Username, membersMediaFolder, Constants.Conventions.MediaTypes.Image);
+                var media = _mediaService.CreateMedia(username, membersMediaFolder, Constants.Conventions.MediaTypes.Image);
 
                 media.SetValue(
                     _mediaFileManager,
@@ -187,7 +184,7 @@ public class DevsApiController : Controller
 
     [HttpPost]
     [Route("api/newsletter/signup")]
-    public async Task<IActionResult> NewsletterSignUp([FromForm] string email, [FromForm(Name = "name")] string honeypot)
+    public async Task<IActionResult> NewsletterSignUp([FromForm] string email, [FromForm(Name = "name")] string? honeypot)
     {
         if (string.IsNullOrEmpty(honeypot))
         {
@@ -197,24 +194,18 @@ public class DevsApiController : Controller
         return Ok();
     }
 
-    private DirectoryResult BuildDirectoryResult(IMember umbracoMember)
+    private DirectoryResult? BuildDirectoryResult(IMember umbracoMember)
     {
         var member = _memberConverter.FromMember(umbracoMember);
-        var url = "/member/" + member.Username;
-        var location = member.City + ", " + member.State;
-        var image = "/images/pipey.jpg";
-
-        if(member.ProfileImage != null)
-        {
-            image = member.ProfileImage.GetCropUrl(width: 500);
-        }
+        if (string.IsNullOrWhiteSpace(member?.Username))
+            return null;
 
         return new DirectoryResult
         {
             Name = member.Name,
-            Location = location,
-            Image = image,
-            Url = url,
+            Location = $"{member.City}, {member.State}",
+            Image = member.ProfileImage?.GetCropUrl(width: 500) ?? "/images/pipey.jpg",
+            Url = "/member/" + member.Username,
             Tags = _memberTagDisplayService.GetDisplayMemberTags(member)
         };
     }

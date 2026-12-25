@@ -30,7 +30,7 @@ if (app.Environment.IsEnvironment("Local"))
     {
         // The S3 provider routes resize queries to ImageSharp, which cannot process SVGs.
         var path = context.Request.Path;
-        if (path.StartsWithSegments("/media") && path.Value.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+        if (path.StartsWithSegments("/media") && path.Value?.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) == true)
             context.Request.QueryString = QueryString.Empty;
 
         return next(context);

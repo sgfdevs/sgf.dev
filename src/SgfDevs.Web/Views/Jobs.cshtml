@@ -75,12 +75,9 @@
         <tbody>
             @foreach (var job in jobs)
             {
-                var company = job.Parent<Company>();
-                var companyImage = company.Image.Url();
-
                 <tr data-href="@job.Url()">
                     <th scope="row">@job.Name</th>
-                    <td>@company.Name</td>
+                    <td>@(job.Parent<Company>()?.Name)</td>
                     <td>@job.Location</td>
                     <td>@job.EmploymentType</td>
                     <td>@job.CreateDate.ToString("MMMM d, yyyy")</td>

@@ -137,7 +137,7 @@ public class SessionizeSyncPlannerTests
         var match = _matcher.FindMatch(events, "Middle-Out Compression for Snack Delivery", sessionStartsAtLocal);
 
         Assert.NotNull(match);
-        Assert.Equal("1", match!.Id);
+        Assert.Equal("1", match.Id);
     }
 
     [Fact]
@@ -158,7 +158,7 @@ public class SessionizeSyncPlannerTests
         var match = _matcher.FindMatch(events, "Software History 101", sessionStartsAtLocal);
 
         Assert.NotNull(match);
-        Assert.Equal("1", match!.Id);
+        Assert.Equal("1", match.Id);
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public class SessionizeSyncPlannerTests
         var match = _matcher.FindMatch(events, "Software History 101", sessionStartsAtLocal);
 
         Assert.NotNull(match);
-        Assert.Equal("2", match!.Id);
+        Assert.Equal("2", match.Id);
     }
 
     [Fact]

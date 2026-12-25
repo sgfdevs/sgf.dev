@@ -10,18 +10,17 @@ public class MemberTagDisplayService
 {
     private static readonly Regex SupportingMemberRegex = new("^(\\d{4})\\s+Supporting Member$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    public IReadOnlyList<string> GetDisplayMemberTags(Member member)
+    public IReadOnlyList<string> GetDisplayMemberTags(Member? member)
     {
-        var tags = member?.MemberTags?.OfType<Tag>() ?? [];
-        return GetDisplayMemberTags(tags);
+        return GetDisplayMemberTags(member?.MemberTags?.OfType<Tag>());
     }
 
-    public IReadOnlyList<string> GetDisplayMemberTags(IEnumerable<Tag> tags)
+    public IReadOnlyList<string> GetDisplayMemberTags(IEnumerable<Tag?>? tags)
     {
-        return FormatDisplayMemberTags((tags ?? []).Select(GetDisplayName));
+        return FormatDisplayMemberTags(tags?.Select(GetDisplayName));
     }
 
-    internal IReadOnlyList<string> FormatDisplayMemberTags(IEnumerable<string> tagNames)
+    internal IReadOnlyList<string> FormatDisplayMemberTags(IEnumerable<string?>? tagNames)
     {
         var displayTags = new List<string>();
         var seenTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -58,7 +57,7 @@ public class MemberTagDisplayService
         return displayTags;
     }
 
-    private static string GetDisplayName(Tag tag)
+    private static string? GetDisplayName(Tag? tag)
     {
         return !string.IsNullOrWhiteSpace(tag?.DisplayName) ? tag.DisplayName : tag?.Name;
     }

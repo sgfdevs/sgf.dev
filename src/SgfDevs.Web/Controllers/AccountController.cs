@@ -124,7 +124,7 @@ public class AccountController : SurfaceController
 
         var context = new ValidationContext(model, HttpContext.RequestServices, null);
         await foreach (var error in model.ValidateAsync(context, HttpContext.RequestAborted))
-            ModelState.AddModelError(string.Empty, error.ErrorMessage);
+            ModelState.AddModelError(string.Empty, error.ErrorMessage ?? "Unable to register this account.");
 
         if (!ModelState.IsValid)
             return CurrentUmbracoPage();
@@ -138,7 +138,8 @@ public class AccountController : SurfaceController
             await _memberManager.AddToRolesAsync(identityMember, new string[] { "SGF Devs" });
 
             //save the additional details using the MemberService
-            var member = _memberService.GetById(identityMember.Key);
+            var member = _memberService.GetById(identityMember.Key)
+                ?? throw new InvalidOperationException("Could not load the newly registered member.");
             member.SetValue("FirstName", model.FirstName);
             member.SetValue("LastName", model.LastName);
             member.SetValue("Username", model.Username);
@@ -198,7 +199,7 @@ public class AccountController : SurfaceController
             try
             {
                 var token = await _memberManager.GeneratePasswordResetTokenAsync(member);
-                var resetLink = QueryHelpers.AddQueryString(resetPageUrl, new Dictionary<string, string>
+                var resetLink = QueryHelpers.AddQueryString(resetPageUrl, new Dictionary<string, string?>
                 {
                     ["memberId"] = member.Id,
                     ["token"] = token,
@@ -259,6 +260,12 @@ public class AccountController : SurfaceController
         }
 
         var member = _memberService.GetById(currentMember.Key);
+        if (member == null)
+            return Forbid();
+
+        if (!ModelState.IsValid)
+            return CurrentUmbracoPage();
+
         var fullName = string.Join(" ", new[] { profile.FirstName, profile.LastName }
             .Where(value => !string.IsNullOrWhiteSpace(value)));
 

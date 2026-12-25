@@ -31,16 +31,15 @@ public class DirectoryHelper
     
     public List<Group> GetGroups()
     {
-        var groups = _helper.ContentAtRoot().First(n => n.Name == "Home").Descendants<Group>().ToList();
-        return groups ?? null;
+        return _helper.ContentAtRoot().FirstOrDefault(n => n.Name == "Home")?.Descendants<Group>().ToList() ?? [];
     }
     
     private List<Tag> GetTagGroupTags(string tagGroupName)
     {
-        var tags = _helper.ContentAtRoot().First(n => n.Name == "Tags");
-        var tagGroup = tags.FirstChild<TagGroup>(tg => tg.Name.ToLower() == tagGroupName.ToLower());
+        var tags = _helper.ContentAtRoot().FirstOrDefault(n => n.Name == "Tags");
+        var tagGroup = tags?.FirstChild<TagGroup>(tg => tg.Name.InvariantEquals(tagGroupName));
 
-        return tagGroup?.Children<Tag>().ToList();
+        return tagGroup?.Children<Tag>().ToList() ?? [];
     }
 
     public IEnumerable<IMember> GetAllMembers()

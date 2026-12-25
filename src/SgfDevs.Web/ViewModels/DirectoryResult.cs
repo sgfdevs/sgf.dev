@@ -4,9 +4,9 @@ namespace SGFDevs.ViewModels;
 
 public class DirectoryResult
 {
-    public string Name { get; set; }
-    public string Location { get; set; }
-    public string Image { get; set; }
-    public string Url { get; set; }
-    public IEnumerable<string> Tags { get; set; }
+    public required string Name { get; init; }
+    public required string Location { get; init; }
+    public required string Image { get; init; }
+    public required string Url { get; init; }
+    public required IEnumerable<string> Tags { get; init; }
 }

@@ -9,35 +9,28 @@
 
 @{
     var currentMember = await _memberManager.GetCurrentMemberAsync();
-    var memberById = await _memberManager.FindByIdAsync(currentMember.Id);
-    var member = _memberConverter.FromContent(_memberManager.AsPublishedMember(memberById));
-    var success = TempData["ProfileUpdateSuccess"] != null;
-
-    var skills = _directoryHelper.GetSkills();
-    var currentSkills = (member?.SkillsTags ?? Array.Empty<IPublishedContent>()).Select(x => x.Key.ToString()).ToList();
-
-    var groups = _directoryHelper.GetGroups();
-    var currentGroups = (member?.Groups ?? Array.Empty<IPublishedContent>()).Select(x => x.Key.ToString()).ToList();
-
-    var aboutText = "";
-    if(!string.IsNullOrEmpty(member.AboutText.ToString()))
-    {
-        var converter = new ReverseMarkdown.Converter();
-        aboutText = converter.Convert(member.AboutText.ToString());
-    }
 }
 
-@if(member != null)
+@if (currentMember != null && _memberManager.AsPublishedMember(currentMember) is { } content)
 {
+    var member = _memberConverter.FromContent(content);
+    var success = TempData["ProfileUpdateSuccess"] != null;
+    var skills = _directoryHelper.GetSkills();
+    var currentSkills = member.SkillsTags?.Select(x => x.Key.ToString()).ToList() ?? [];
+    var groups = _directoryHelper.GetGroups();
+    var currentGroups = member.Groups?.Select(x => x.Key.ToString()).ToList() ?? [];
+    var html = member.AboutText?.ToString();
+    var aboutText = string.IsNullOrEmpty(html) ? string.Empty : new ReverseMarkdown.Converter().Convert(html);
+
     <div class="form">
         <header>
             <h1>Edit your profile</h1>
         </header>
 
-        @if (member.HasValue("ProfileImage"))
+        @if (member.ProfileImage is { } image)
         {
             <div class="field">
-                <img src="@member.ProfileImage.GetCropUrl(width: 200, height: 200)" />
+                <img src="@image.GetCropUrl(width: 200, height: 200)" />
             </div>
         }
 
@@ -53,7 +46,7 @@
             <div class="field">
                 <label for="member.Email">Email</label>
                 <input type="text" id="member.Email" name="email" class="form-control" value="@currentMember.Email"/>
-                <span asp-validation-for="@currentMember.Email" class="text-danger"></span>
+                @Html.ValidationMessage("Email", null, new { @class = "text-danger" })
             </div>
 
             <div class="field">

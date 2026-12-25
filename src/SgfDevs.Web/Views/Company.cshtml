@@ -10,9 +10,12 @@
     <header class="company-header">
 
         <div class="information">
-            <div>
-                <img class="logo" src="@Model.Image.Url()" alt="@Model.Name" />
-            </div>
+            @if (Model.Image is { } logo)
+            {
+                <div>
+                    <img class="logo" src="@logo.Url()" alt="@Model.Name" />
+                </div>
+            }
 
             @if (Model.HasValue("Headline"))
             {

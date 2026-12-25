@@ -1,4 +1,3 @@
-#nullable enable
 namespace SgfDevs.Dev.EventSync;
 
 public class EventSyncOptions

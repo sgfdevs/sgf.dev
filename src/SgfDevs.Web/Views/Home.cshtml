@@ -98,7 +98,7 @@
 
                         </dl>
 
-                        @if (group.Name.ToLower() != "springfield devs")
+                        @if (group != null && !group.Name.InvariantEquals("Springfield Devs"))
                         {
                             <dl>
                                 <dt>From</dt>
@@ -162,15 +162,13 @@
             @foreach(var _member in dailyRandomMembers)
             {
                 var member = _memberConverter.FromMember(_member);
+                if (string.IsNullOrWhiteSpace(member?.Username))
+                    continue;
+
                 var url = "/member/" + member.Username;
                 var location = member.City + ", " + member.State;
-                var image = "/images/pipey.jpg";
+                var image = member.ProfileImage?.GetCropUrl(width: 250) ?? "/images/pipey.jpg";
                 var memberTags = _memberTagDisplayService.GetDisplayMemberTags(member);
-
-                if(member.ProfileImage != null)
-                {
-                    image = member.ProfileImage.GetCropUrl(width: 250);
-                }
 
                 <div class="card company_card">
                     <figure>
@@ -243,7 +241,10 @@
                 <div class="content">
                     <dl>
                         <dt><a href="@company.Url()">@company.Name</a></dt>
-                        <dd><a href="@company.WebsiteUrl" target="_blank">@company.WebsiteUrl.Replace("https://", "").Replace("/", "").Replace("www.", "")</a></dd>
+                        @if (!string.IsNullOrWhiteSpace(company.WebsiteUrl))
+                        {
+                            <dd><a href="@company.WebsiteUrl" target="_blank">@company.WebsiteUrl.Replace("https://", "").Replace("/", "").Replace("www.", "")</a></dd>
+                        }
                     </dl>
 
                     @*<footer>
