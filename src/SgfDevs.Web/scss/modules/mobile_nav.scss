@@ -11,6 +11,10 @@
         .mobile-nav__toggle {
             display: flex;
             align-items: center;
+            font: inherit;
+            color: inherit;
+            letter-spacing: normal;
+            text-transform: none;
 
             &[aria-expanded="true"] ~ .site-nav,
             &[aria-expanded="true"] ~ .mobile-nav__background {
@@ -20,7 +24,7 @@
 
         .mobile-nav__background {
             position: fixed;
-            inset: 100px 0 0;
+            inset: 125.5px 0 0;
             background: rgba(0, 0, 0, .7);
             z-index: 19;
         }
@@ -34,24 +38,33 @@
             width: min(100%, 500px);
             overflow-y: auto;
             overflow-wrap: anywhere;
-            padding: 3em 2em;
+            padding: 2em 2.5em 3em 2em;
             z-index: 20;
             box-shadow: 0 20px 20px rgba(43, 156, 218, .25);
             background:
-                url('/images/circuitry/mobile_lines_top_left.svg') top left / 110px auto no-repeat,
-                url('/images/circuitry/mobile_lines_bottom_right.svg') bottom 10px right / 33% auto no-repeat,
-                url('/images/circuitry/mobile_lines_bottom_left.svg') bottom 20% left / 115px auto no-repeat,
-                url('/images/circuitry/mobile_lines_mid_right.svg') center right / 55px auto no-repeat,
+                url('/images/circuitry/mobile_lines_top_left.svg') top left / auto 55px no-repeat,
+                url('/images/circuitry/mobile_lines_bottom_right.svg') bottom 10px right / auto 35px no-repeat,
+                url('/images/circuitry/mobile_lines_bottom_left.svg') bottom 20% left / auto 9px no-repeat,
+                url('/images/circuitry/mobile_lines_mid_right.svg') center right / auto 56px no-repeat,
                 #fff;
+            background-attachment: local;
         }
 
         nav > ul {
             display: block;
-            padding-left: 10%;
+            padding-left: 50px;
         }
 
         nav a, nav button {
-            padding: 7px 0;
+            display: block;
+            text-align: left;
+            line-height: 30px;
+            padding-bottom: 7px;
+        }
+
+        .nav-dropdown button i {
+            font-size: 10px;
+            transform: rotate(-90deg);
         }
 
         .nav-dropdown ul {
