@@ -110,14 +110,14 @@ public class SessionizeSpeakerMediaService
                 ProfileImageUdi = profileImageUdi
             };
         }
-        catch (Exception exception)
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             _logger.LogWarning(exception, "Failed to import Sessionize speaker image for {SpeakerName} ({SpeakerId}).", presenter.Name, presenter.SessionizeSpeakerId);
             return presenter;
         }
     }
 
-    private async Task<MemoryStream?> DownloadImageAsync(string imageUrl, CancellationToken cancellationToken)
+    private async Task<ReadOnlyMemoryStream?> DownloadImageAsync(string imageUrl, CancellationToken cancellationToken)
     {
         var client = _httpClientFactory.CreateClient();
         using var response = await client.GetAsync(imageUrl, cancellationToken);
@@ -127,11 +127,8 @@ public class SessionizeSpeakerMediaService
             return null;
         }
 
-        await using var sourceStream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        var memoryStream = new MemoryStream();
-        await sourceStream.CopyToAsync(memoryStream, cancellationToken);
-        memoryStream.Position = 0;
-        return memoryStream;
+        var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        return new ReadOnlyMemoryStream(bytes);
     }
 
     private IMedia GetOrCreateImportedSpeakersFolder()
