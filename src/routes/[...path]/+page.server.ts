@@ -25,9 +25,15 @@ export const load = (async ({ url }) => {
 	if (!page?.route?.path || !page.name) error(502, 'Invalid CMS response');
 	if (page.route.path !== path) error(404);
 
+	let meta;
 	switch (page.contentType) {
-		case 'home':
 		case 'page':
+		case 'about':
+		case 'directory':
+		case 'memberProfile':
+			meta = page.properties;
+			break;
+		case 'home':
 		case 'leadership':
 		case 'groups':
 		case 'group':
@@ -41,7 +47,6 @@ export const load = (async ({ url }) => {
 
 	if (url.pathname !== path) redirect(308, path + url.search);
 
-	const meta = page.contentType === 'page' ? page.properties : null;
 	const title =
 		page.contentType === 'home' ? 'Springfield Devs' : `Springfield Devs - ${page.name}`;
 	return {
