@@ -15,7 +15,10 @@ test('uses published routes and skips broken links and empty dropdowns', () => {
 								label: 'About',
 								links: [
 									{ linkType: 'Content', title: 'Unpublished', route: null },
-									{ linkType: 'External', url: 'javascript:alert(1)' }
+									{ linkType: 'External', url: 'javascript:alert(1)' },
+									{ linkType: 'External', url: 'https:example.org' },
+									{ linkType: 'External', url: 'https:/example.org' },
+									{ linkType: 'External', url: 'https:///example.org' }
 								]
 							}
 						},
@@ -42,6 +45,7 @@ test('uses published routes and skips broken links and empty dropdowns', () => {
 			},
 			footerLinks: [
 				{ linkType: 'External', url: '//example.org' },
+				{ linkType: 'External', url: 'http:/example.org' },
 				{ linkType: 'External', url: '/groups/\t' },
 				{ linkType: 'External', url: ' /groups/' },
 				{ linkType: 'External', url: '?', title: ' Reset ' },
