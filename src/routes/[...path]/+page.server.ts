@@ -1,0 +1,56 @@
+import { error, redirect } from '@sveltejs/kit';
+import { getPageByPath } from '#lib/server/api/content.ts';
+import type { PageServerLoad } from './$types';
+
+export const trailingSlash = 'ignore';
+
+export const load = (async ({ url }) => {
+	const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
+	if (path.includes('//')) error(404);
+
+	// Umbraco also publishes the directory and member profile hosts as ordinary pages.
+	if (path.startsWith('/directory/') || path.startsWith('/member/')) error(404);
+
+	const result = await getPageByPath(path, { fields: 'properties[titleTag,description]' }).catch(
+		(cause: unknown) => {
+			if (cause instanceof SyntaxError) error(502, 'Invalid CMS response');
+			if (cause instanceof TypeError || cause instanceof DOMException) {
+				error(503, 'Content is temporarily unavailable');
+			}
+			throw cause;
+		}
+	);
+
+	if ([401, 403, 404].includes(result.status)) error(404);
+	if (result.status !== 200) error(503, 'Content is temporarily unavailable');
+
+	const page = result.data;
+	if (!page?.route?.path || !page.name) error(502, 'Invalid CMS response');
+	if (page.route.path !== path) error(404);
+
+	switch (page.contentType) {
+		case 'home':
+		case 'page':
+		case 'leadership':
+		case 'groups':
+		case 'group':
+		case 'company':
+		case 'jobs':
+		case 'job':
+			break;
+		default:
+			error(404);
+	}
+
+	if (url.pathname !== path) redirect(308, path + url.search);
+
+	const meta = page.contentType === 'page' ? page.properties : null;
+	const title =
+		page.contentType === 'home' ? 'Springfield Devs' : `Springfield Devs - ${page.name}`;
+	return {
+		contentType: page.contentType,
+		name: page.name,
+		title: meta?.titleTag || title,
+		description: meta?.description
+	};
+}) satisfies PageServerLoad;
