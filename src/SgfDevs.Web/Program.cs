@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using SGFDevs.Controllers;
+using SgfDevs.Configuration;
 using SgfDevs.Dev;
 using SgfDevs.Dev.EventSync;
 using SgfDevs.Dev.EventSync.Meetup;
@@ -24,7 +25,14 @@ using Umbraco.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.UseSentry();
+if (builder.Environment.IsEnvironment("Local"))
+{
+    builder.AddLocalDevelopment();
+}
+else
+{
+    builder.WebHost.UseSentry();
+}
 
 var umbracoBuilder = builder.CreateUmbracoBuilder()
     .AddBackOffice()
