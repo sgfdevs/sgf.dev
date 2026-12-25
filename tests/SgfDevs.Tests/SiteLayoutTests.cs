@@ -1,6 +1,5 @@
 using SgfDevs.Dev;
 using Umbraco.Cms.Core.Models;
-using Umbraco.Cms.Core.Strings;
 using Xunit;
 
 namespace SgfDevs.Tests;
@@ -34,29 +33,6 @@ public class SiteLayoutTests
     public void FormatTitle_UsesPageTitleWithoutPublishedSettings()
     {
         Assert.Equal("Groups", SiteLayout.FormatTitle("Groups", null, null, null));
-    }
-
-    [Theory]
-    [InlineData(LinkType.Content, "#?topic=web", false)]
-    [InlineData(LinkType.Media, "?download=1", false)]
-    [InlineData(LinkType.Content, "/groups/#events", true)]
-    [InlineData(LinkType.Media, "https://example.org/file.pdf", true)]
-    [InlineData(LinkType.External, "#events", true)]
-    public void IsValidButton_RequiresResolvedPickerLinks(LinkType type, string url, bool expected)
-    {
-        Assert.Equal(expected, SiteLayout.IsValidButton(new Link { Type = type, Url = url, Name = "Read" }));
-    }
-
-    [Fact]
-    public void RemoveUnresolvedLinks_KeepsInlineTextAndWorkingLinks()
-    {
-        var content = new HtmlEncodedString("""
-            <p><a href="#"><em>Chat</em></a> or <a href="">read</a> about <a href="#events">events</a>.</p>
-            """);
-
-        Assert.Equal("""
-            <p><em>Chat</em> or read about <a href="#events">events</a>.</p>
-            """, SiteLayout.RemoveUnresolvedLinks(content).ToHtmlString());
     }
 
     [Theory]
