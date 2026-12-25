@@ -82,33 +82,54 @@ $(function() {
         return re.test(email);
     };
 
-    function toggleMobileNav() {
-        $('.nav-icon').first().toggleClass('open');
-        $('#mobile_nav').toggleClass('nav-hidden');
-        $('.mobile-nav__background').toggleClass('nav-hidden');
-        $('body').toggleClass('fixed');
+    const menu = document.getElementById('site-nav');
+    const toggle = document.querySelector('.mobile-nav__toggle');
+
+    function closeMenu() {
+        if (toggle.getAttribute('aria-expanded') === 'true') {
+            toggle.setAttribute('aria-expanded', 'false');
+        }
+        menu.querySelectorAll('details[open]').forEach(dropdown => dropdown.open = false);
     }
-    $('#mobile-nav-toggle').click(toggleMobileNav);
 
-    $('#mobile-nav-background').click(toggleMobileNav);
-
-    $('#mobile_nav_about').click(function () {
-        $('.mobile-nav__about').removeClass('nav-hidden');
-        $('#mobile-nav__about ul li:first-child').focus();
-    });
-
-    $('#mobile_nav_back').click(function () {
-        $('.mobile-nav__about').addClass('nav-hidden');
-        $('#mobile-nav ul li:first-child').focus();
-
-    });
-   
-    $('#search').click(function () {
-        $('#search_box').toggleClass('hide');
-        if ($('#search_box').hasClass('hide')) {
-             $('#search').focus();
+    toggle.addEventListener('click', () => {
+        if (toggle.getAttribute('aria-expanded') === 'true') {
+            closeMenu();
         } else {
-            $('#search_box form input').focus();
+            toggle.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    function dismissOutside(event) {
+        if (!menu.contains(event.target) && !toggle.contains(event.target)) {
+            closeMenu();
+            return;
+        }
+
+        for (const dropdown of menu.querySelectorAll('details[open]')) {
+            if (!dropdown.contains(event.target)) dropdown.open = false;
+        }
+    }
+
+    document.addEventListener('focusin', dismissOutside);
+    document.addEventListener('click', event => {
+        if (menu.contains(event.target) && event.target.closest('a')) {
+            closeMenu();
+        } else {
+            dismissOutside(event);
+        }
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+
+        const dropdown = menu.querySelector('details[open]');
+        if (dropdown) {
+            dropdown.open = false;
+            dropdown.querySelector('summary').focus();
+        } else if (toggle.getAttribute('aria-expanded') === 'true') {
+            closeMenu();
+            toggle.focus();
         }
     });
 });
