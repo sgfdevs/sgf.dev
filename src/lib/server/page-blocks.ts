@@ -14,15 +14,12 @@ function blockHtml(block: IApiElementModel) {
 	}
 }
 
-export function renderPageBlocks(
-	blocks: ApiBlockListModel | null | undefined,
-	mediaOrigin: string
-) {
+export function renderPageBlocks(blocks: ApiBlockListModel | null | undefined, cmsOrigin: string) {
 	const options: sanitizeHtml.IOptions = {
 		allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
 		transformTags: {
 			img(tagName, attribs) {
-				const src = mediaUrl(attribs['src'], mediaOrigin);
+				const src = mediaUrl(attribs['src'], cmsOrigin);
 				return {
 					tagName,
 					attribs: { ...attribs, src: src ?? '', alt: attribs['alt'] ?? '', loading: 'lazy' }
@@ -30,7 +27,9 @@ export function renderPageBlocks(
 			},
 			a(tagName, attribs) {
 				const href = attribs['href'];
-				if (href?.startsWith('/media/')) attribs['href'] = mediaUrl(href, mediaOrigin) ?? '';
+				if (href?.startsWith('/media/') || href?.startsWith('media/')) {
+					attribs['href'] = mediaUrl(href, cmsOrigin) ?? '';
+				}
 				return { tagName, attribs };
 			}
 		},

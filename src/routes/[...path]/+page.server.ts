@@ -1,4 +1,4 @@
-import { MEDIA_URL } from '$app/env/private';
+import { CMS_URL } from '$app/env/private';
 import { error, redirect } from '@sveltejs/kit';
 import { getPageByPath } from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
@@ -57,9 +57,8 @@ export const load = (async ({ url }) => {
 		name: page.name,
 		title: meta?.titleTag || title,
 		description: meta?.description,
-		socialImage: imageSource(meta?.OgImage?.[0], MEDIA_URL)?.src,
-		logo:
-			page.contentType === 'company' ? imageSource(page.properties?.image?.[0], MEDIA_URL) : null,
-		body: page.contentType === 'page' ? renderPageBlocks(page.properties?.blocks, MEDIA_URL) : null
+		socialImage: imageSource(meta?.OgImage?.[0], CMS_URL)?.src,
+		logo: page.contentType === 'company' ? imageSource(page.properties?.image?.[0], CMS_URL) : null,
+		body: page.contentType === 'page' ? renderPageBlocks(page.properties?.blocks, CMS_URL) : null
 	};
 }) satisfies PageServerLoad;

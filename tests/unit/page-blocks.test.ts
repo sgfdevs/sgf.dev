@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
 
+const cmsOrigin = 'http://127.0.0.1:15084';
+
 test('renders Markdown and rich text in editorial order without running embedded HTML', () => {
 	const html = renderPageBlocks(
 		{
@@ -29,7 +31,7 @@ test('renders Markdown and rich text in editorial order without running embedded
 				}
 			]
 		},
-		'https://media.example.org'
+		cmsOrigin
 	);
 
 	assert.match(
@@ -39,10 +41,10 @@ test('renders Markdown and rich text in editorial order without running embedded
 	assert.doesNotMatch(html, /script|onclick|alert/);
 });
 
-test('uses the public origin for media and preserves signed image URLs', () => {
+test('resolves relative media against the CMS and preserves signed CDN URLs', () => {
 	const content = [
 		'![Logo](/media/site/logo.svg)',
-		'[Brochure](/media/site/document.pdf)',
+		'[Brochure](media/site/document.pdf)',
 		'![Photo](https://cdn.example.org/photo.jpg?width=600&signature=abc%2B123)',
 		'<img src="data:text/html,unsafe" onerror="alert(1)">'
 	].join('\n\n');
@@ -56,13 +58,13 @@ test('uses the public origin for media and preserves signed image URLs', () => {
 				}
 			]
 		},
-		'https://media.example.org'
+		cmsOrigin
 	);
 
-	assert.ok(html.includes('src="https://media.example.org/media/site/logo.svg"'));
+	assert.ok(html.includes('src="http://127.0.0.1:15084/media/site/logo.svg"'));
 	assert.ok(html.includes('alt="Logo"'));
 	assert.ok(html.includes('loading="lazy"'));
-	assert.ok(html.includes('href="https://media.example.org/media/site/document.pdf"'));
+	assert.ok(html.includes('href="http://127.0.0.1:15084/media/site/document.pdf"'));
 	assert.ok(
 		html.includes('src="https://cdn.example.org/photo.jpg?width=600&amp;signature=abc%2B123"')
 	);

@@ -1,24 +1,23 @@
 import type { IApiMediaWithCropsModel } from './api/generated/delivery.ts';
 
-export function mediaUrl(value: string | null | undefined, origin: string) {
-	if (!value) return;
+export function mediaUrl(value: string | null | undefined, cmsOrigin: string) {
+	if (!value || value.startsWith('//')) return;
 
-	if (value.startsWith('/media/')) {
-		const url = new URL(value, origin);
-		if (url.pathname.startsWith('/media/')) return url.href;
-		return;
-	}
-
-	const url = URL.parse(value);
-	if (url && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password) {
+	const absolute = URL.parse(value);
+	if (absolute) {
+		if (!['https:', 'http:'].includes(absolute.protocol) || absolute.username || absolute.password)
+			return;
 		return value;
 	}
+
+	const url = URL.parse(value, cmsOrigin);
+	if (url?.origin === cmsOrigin && url.pathname.startsWith('/media/')) return url.href;
 }
 
-export function imageSource(media: IApiMediaWithCropsModel | undefined, origin: string) {
+export function imageSource(media: IApiMediaWithCropsModel | undefined, cmsOrigin: string) {
 	if (media?.mediaType !== 'Image' && media?.mediaType !== 'umbracoMediaVectorGraphics') return;
 
-	const src = mediaUrl(media.url, origin);
+	const src = mediaUrl(media.url, cmsOrigin);
 	if (!src) return;
 
 	return {
