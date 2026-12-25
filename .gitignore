@@ -5,7 +5,9 @@ riderModule.iml
 /_ReSharper.Caches/
 /.idea
 /.vs
-SGFDevs/wwwroot/media
-/SgfDevs/Umbraco/models/ood.flag
 .env
+**/[Uu]mbraco/models/ood.flag
+**/[Uu]mbraco/Data/
+**/[Uu]mbraco/Logs/
+**/wwwroot/media/
 SgfDevs.sln.DotSettings.user
