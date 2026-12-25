@@ -25,8 +25,8 @@ internal static class LocalSeeder
             return;
         }
 
-        await ImportContentAsync(provider.GetRequiredService<ISyncService>());
         UploadMedia(provider.GetRequiredService<MediaFileManager>());
+        await ImportContentAsync(provider.GetRequiredService<ISyncService>());
         await CreateMembersAsync(provider);
         ScheduleDevNight(content);
 
