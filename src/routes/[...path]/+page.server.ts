@@ -1,5 +1,7 @@
+import { CMS_URL } from '$app/env/private';
 import { error, redirect } from '@sveltejs/kit';
 import { getPageByPath } from '#lib/server/api/content.ts';
+import { imageSource } from '#lib/server/media.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
 import type { PageServerLoad } from './$types';
 
@@ -10,7 +12,7 @@ export const load = (async ({ url }) => {
 	if (path.includes('//')) error(404);
 
 	const result = await getPageByPath(path, {
-		fields: 'properties[titleTag,description,blocks]'
+		fields: 'properties[titleTag,description,OgImage,blocks,image]'
 	}).catch((cause: unknown) => {
 		if (cause instanceof SyntaxError) error(502, 'Invalid CMS response');
 		if (cause instanceof TypeError || cause instanceof DOMException) {
@@ -55,6 +57,8 @@ export const load = (async ({ url }) => {
 		name: page.name,
 		title: meta?.titleTag || title,
 		description: meta?.description,
-		body: page.contentType === 'page' ? renderPageBlocks(page.properties?.blocks) : null
+		socialImage: imageSource(meta?.OgImage?.[0], CMS_URL)?.src,
+		logo: page.contentType === 'company' ? imageSource(page.properties?.image?.[0], CMS_URL) : null,
+		body: page.contentType === 'page' ? renderPageBlocks(page.properties?.blocks, CMS_URL) : null
 	};
 }) satisfies PageServerLoad;

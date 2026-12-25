@@ -6,6 +6,9 @@
 
 <svelte:head>
 	<title>{data.title}</title>
+	{#if data.socialImage}
+		<meta property="og:image" content={data.socialImage} />
+	{/if}
 	{#if data.description}
 		<meta name="description" content={data.description} />
 	{/if}
@@ -22,6 +25,9 @@
 		<article
 			class="prose-links:text-navy prose prose-lg max-w-none wrap-anywhere text-navy prose-headings:text-navy"
 		>
+			{#if data.logo}
+				<img {...data.logo} alt="" class="mt-0 max-h-32 w-auto object-contain" />
+			{/if}
 			<h1 class="text-4xl font-bold">{data.name}</h1>
 			{#if data.body}
 				{@html data.body}
