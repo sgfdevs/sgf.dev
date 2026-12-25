@@ -1257,6 +1257,70 @@
           }
         }
       },
+      "ApiLinkModel": {
+        "required": [
+          "linkType"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "queryString": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "target": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "destinationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "destinationType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "route": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IApiContentRouteModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "linkType": {
+            "$ref": "#/components/schemas/LinkTypeModel"
+          },
+          "culture": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CommunityEventContentModel": {
         "required": [
           "contentType"
@@ -2068,44 +2132,7 @@
             "format": "date-time"
           },
           "route": {
-            "required": [
-              "path",
-              "startItem"
-            ],
-            "type": "object",
-            "properties": {
-              "path": {
-                "type": [
-                  "null",
-                  "string"
-                ]
-              },
-              "queryString": {
-                "type": [
-                  "null",
-                  "string"
-                ]
-              },
-              "startItem": {
-                "required": [
-                  "id",
-                  "path"
-                ],
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
-                  "path": {
-                    "type": [
-                      "null",
-                      "string"
-                    ]
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/schemas/IApiContentRouteModel"
           },
           "id": {
             "type": "string",
@@ -2126,31 +2153,28 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/GroupContentModel"
+            "$ref": "#/components/schemas/PresentationContentModel"
           },
           {
             "$ref": "#/components/schemas/JobContentModel"
           },
           {
-            "$ref": "#/components/schemas/PresentationContentModel"
+            "$ref": "#/components/schemas/CompanyContentModel"
           },
           {
-            "$ref": "#/components/schemas/EventContentModel"
+            "$ref": "#/components/schemas/TagsContentModel"
           },
           {
-            "$ref": "#/components/schemas/ForgottenPasswordContentModel"
+            "$ref": "#/components/schemas/SiteSettingsContentModel"
           },
           {
             "$ref": "#/components/schemas/LeadershipContentModel"
           },
           {
-            "$ref": "#/components/schemas/HomeContentModel"
+            "$ref": "#/components/schemas/ForgottenPasswordContentModel"
           },
           {
-            "$ref": "#/components/schemas/TagContentModel"
-          },
-          {
-            "$ref": "#/components/schemas/TagsContentModel"
+            "$ref": "#/components/schemas/GroupContentModel"
           },
           {
             "$ref": "#/components/schemas/JobsContentModel"
@@ -2159,28 +2183,34 @@
             "$ref": "#/components/schemas/ResetPasswordContentModel"
           },
           {
-            "$ref": "#/components/schemas/EventsContentModel"
+            "$ref": "#/components/schemas/GroupsContentModel"
           },
           {
-            "$ref": "#/components/schemas/GroupsContentModel"
+            "$ref": "#/components/schemas/CommunityEventContentModel"
           },
           {
             "$ref": "#/components/schemas/CompaniesContentModel"
           },
           {
-            "$ref": "#/components/schemas/RegisterContentModel"
+            "$ref": "#/components/schemas/TagGroupContentModel"
+          },
+          {
+            "$ref": "#/components/schemas/EventContentModel"
+          },
+          {
+            "$ref": "#/components/schemas/TagContentModel"
           },
           {
             "$ref": "#/components/schemas/ProfileContentModel"
           },
           {
-            "$ref": "#/components/schemas/TagGroupContentModel"
+            "$ref": "#/components/schemas/RegisterContentModel"
           },
           {
-            "$ref": "#/components/schemas/CompanyContentModel"
+            "$ref": "#/components/schemas/HomeContentModel"
           },
           {
-            "$ref": "#/components/schemas/CommunityEventContentModel"
+            "$ref": "#/components/schemas/EventsContentModel"
           },
           {
             "$ref": "#/components/schemas/LoginContentModel"
@@ -2192,39 +2222,40 @@
             "$ref": "#/components/schemas/MemberProfileContentModel"
           },
           {
-            "$ref": "#/components/schemas/AboutContentModel"
+            "$ref": "#/components/schemas/DirectoryContentModel"
           },
           {
-            "$ref": "#/components/schemas/DirectoryContentModel"
+            "$ref": "#/components/schemas/AboutContentModel"
           }
         ],
         "discriminator": {
           "propertyName": "contentType",
           "mapping": {
-            "group": "#/components/schemas/GroupContentModel",
-            "job": "#/components/schemas/JobContentModel",
             "presentation": "#/components/schemas/PresentationContentModel",
-            "event": "#/components/schemas/EventContentModel",
-            "forgottenPassword": "#/components/schemas/ForgottenPasswordContentModel",
-            "leadership": "#/components/schemas/LeadershipContentModel",
-            "home": "#/components/schemas/HomeContentModel",
-            "tag": "#/components/schemas/TagContentModel",
+            "job": "#/components/schemas/JobContentModel",
+            "company": "#/components/schemas/CompanyContentModel",
             "tags": "#/components/schemas/TagsContentModel",
+            "siteSettings": "#/components/schemas/SiteSettingsContentModel",
+            "leadership": "#/components/schemas/LeadershipContentModel",
+            "forgottenPassword": "#/components/schemas/ForgottenPasswordContentModel",
+            "group": "#/components/schemas/GroupContentModel",
             "jobs": "#/components/schemas/JobsContentModel",
             "resetPassword": "#/components/schemas/ResetPasswordContentModel",
-            "events": "#/components/schemas/EventsContentModel",
             "groups": "#/components/schemas/GroupsContentModel",
-            "companies": "#/components/schemas/CompaniesContentModel",
-            "register": "#/components/schemas/RegisterContentModel",
-            "profile": "#/components/schemas/ProfileContentModel",
-            "tagGroup": "#/components/schemas/TagGroupContentModel",
-            "company": "#/components/schemas/CompanyContentModel",
             "communityEvent": "#/components/schemas/CommunityEventContentModel",
+            "companies": "#/components/schemas/CompaniesContentModel",
+            "tagGroup": "#/components/schemas/TagGroupContentModel",
+            "event": "#/components/schemas/EventContentModel",
+            "tag": "#/components/schemas/TagContentModel",
+            "profile": "#/components/schemas/ProfileContentModel",
+            "register": "#/components/schemas/RegisterContentModel",
+            "home": "#/components/schemas/HomeContentModel",
+            "events": "#/components/schemas/EventsContentModel",
             "login": "#/components/schemas/LoginContentModel",
             "page": "#/components/schemas/PageContentModel",
             "memberProfile": "#/components/schemas/MemberProfileContentModel",
-            "about": "#/components/schemas/AboutContentModel",
-            "directory": "#/components/schemas/DirectoryContentModel"
+            "directory": "#/components/schemas/DirectoryContentModel",
+            "about": "#/components/schemas/AboutContentModel"
           }
         }
       },
@@ -2261,44 +2292,7 @@
             "format": "date-time"
           },
           "route": {
-            "required": [
-              "path",
-              "startItem"
-            ],
-            "type": "object",
-            "properties": {
-              "path": {
-                "type": [
-                  "null",
-                  "string"
-                ]
-              },
-              "queryString": {
-                "type": [
-                  "null",
-                  "string"
-                ]
-              },
-              "startItem": {
-                "required": [
-                  "id",
-                  "path"
-                ],
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
-                  "path": {
-                    "type": [
-                      "null",
-                      "string"
-                    ]
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/schemas/IApiContentRouteModel"
           },
           "id": {
             "type": "string",
@@ -2365,31 +2359,28 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/GroupContentResponseModel"
+            "$ref": "#/components/schemas/PresentationContentResponseModel"
           },
           {
             "$ref": "#/components/schemas/JobContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/PresentationContentResponseModel"
+            "$ref": "#/components/schemas/CompanyContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/EventContentResponseModel"
+            "$ref": "#/components/schemas/TagsContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/ForgottenPasswordContentResponseModel"
+            "$ref": "#/components/schemas/SiteSettingsContentResponseModel"
           },
           {
             "$ref": "#/components/schemas/LeadershipContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/HomeContentResponseModel"
+            "$ref": "#/components/schemas/ForgottenPasswordContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/TagContentResponseModel"
-          },
-          {
-            "$ref": "#/components/schemas/TagsContentResponseModel"
+            "$ref": "#/components/schemas/GroupContentResponseModel"
           },
           {
             "$ref": "#/components/schemas/JobsContentResponseModel"
@@ -2398,28 +2389,34 @@
             "$ref": "#/components/schemas/ResetPasswordContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/EventsContentResponseModel"
+            "$ref": "#/components/schemas/GroupsContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/GroupsContentResponseModel"
+            "$ref": "#/components/schemas/CommunityEventContentResponseModel"
           },
           {
             "$ref": "#/components/schemas/CompaniesContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/RegisterContentResponseModel"
+            "$ref": "#/components/schemas/TagGroupContentResponseModel"
+          },
+          {
+            "$ref": "#/components/schemas/EventContentResponseModel"
+          },
+          {
+            "$ref": "#/components/schemas/TagContentResponseModel"
           },
           {
             "$ref": "#/components/schemas/ProfileContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/TagGroupContentResponseModel"
+            "$ref": "#/components/schemas/RegisterContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/CompanyContentResponseModel"
+            "$ref": "#/components/schemas/HomeContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/CommunityEventContentResponseModel"
+            "$ref": "#/components/schemas/EventsContentResponseModel"
           },
           {
             "$ref": "#/components/schemas/LoginContentResponseModel"
@@ -2431,39 +2428,83 @@
             "$ref": "#/components/schemas/MemberProfileContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/AboutContentResponseModel"
+            "$ref": "#/components/schemas/DirectoryContentResponseModel"
           },
           {
-            "$ref": "#/components/schemas/DirectoryContentResponseModel"
+            "$ref": "#/components/schemas/AboutContentResponseModel"
           }
         ],
         "discriminator": {
           "propertyName": "contentType",
           "mapping": {
-            "group": "#/components/schemas/GroupContentResponseModel",
-            "job": "#/components/schemas/JobContentResponseModel",
             "presentation": "#/components/schemas/PresentationContentResponseModel",
-            "event": "#/components/schemas/EventContentResponseModel",
-            "forgottenPassword": "#/components/schemas/ForgottenPasswordContentResponseModel",
-            "leadership": "#/components/schemas/LeadershipContentResponseModel",
-            "home": "#/components/schemas/HomeContentResponseModel",
-            "tag": "#/components/schemas/TagContentResponseModel",
+            "job": "#/components/schemas/JobContentResponseModel",
+            "company": "#/components/schemas/CompanyContentResponseModel",
             "tags": "#/components/schemas/TagsContentResponseModel",
+            "siteSettings": "#/components/schemas/SiteSettingsContentResponseModel",
+            "leadership": "#/components/schemas/LeadershipContentResponseModel",
+            "forgottenPassword": "#/components/schemas/ForgottenPasswordContentResponseModel",
+            "group": "#/components/schemas/GroupContentResponseModel",
             "jobs": "#/components/schemas/JobsContentResponseModel",
             "resetPassword": "#/components/schemas/ResetPasswordContentResponseModel",
-            "events": "#/components/schemas/EventsContentResponseModel",
             "groups": "#/components/schemas/GroupsContentResponseModel",
-            "companies": "#/components/schemas/CompaniesContentResponseModel",
-            "register": "#/components/schemas/RegisterContentResponseModel",
-            "profile": "#/components/schemas/ProfileContentResponseModel",
-            "tagGroup": "#/components/schemas/TagGroupContentResponseModel",
-            "company": "#/components/schemas/CompanyContentResponseModel",
             "communityEvent": "#/components/schemas/CommunityEventContentResponseModel",
+            "companies": "#/components/schemas/CompaniesContentResponseModel",
+            "tagGroup": "#/components/schemas/TagGroupContentResponseModel",
+            "event": "#/components/schemas/EventContentResponseModel",
+            "tag": "#/components/schemas/TagContentResponseModel",
+            "profile": "#/components/schemas/ProfileContentResponseModel",
+            "register": "#/components/schemas/RegisterContentResponseModel",
+            "home": "#/components/schemas/HomeContentResponseModel",
+            "events": "#/components/schemas/EventsContentResponseModel",
             "login": "#/components/schemas/LoginContentResponseModel",
             "page": "#/components/schemas/PageContentResponseModel",
             "memberProfile": "#/components/schemas/MemberProfileContentResponseModel",
-            "about": "#/components/schemas/AboutContentResponseModel",
-            "directory": "#/components/schemas/DirectoryContentResponseModel"
+            "directory": "#/components/schemas/DirectoryContentResponseModel",
+            "about": "#/components/schemas/AboutContentResponseModel"
+          }
+        }
+      },
+      "IApiContentRouteModel": {
+        "required": [
+          "path",
+          "startItem"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "queryString": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "startItem": {
+            "$ref": "#/components/schemas/IApiContentStartItemModel"
+          }
+        }
+      },
+      "IApiContentStartItemModel": {
+        "required": [
+          "id",
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -2512,6 +2553,24 @@
             "$ref": "#/components/schemas/LeaderElementModel"
           },
           {
+            "$ref": "#/components/schemas/NavigationDropdownElementModel"
+          },
+          {
+            "$ref": "#/components/schemas/NavigationLinkElementModel"
+          },
+          {
+            "$ref": "#/components/schemas/IntroVideoElementModel"
+          },
+          {
+            "$ref": "#/components/schemas/ManualEntryHostElementModel"
+          },
+          {
+            "$ref": "#/components/schemas/MarkdownElementModel"
+          },
+          {
+            "$ref": "#/components/schemas/CompanyHostElementModel"
+          },
+          {
             "$ref": "#/components/schemas/NonMemberPresenterElementModel"
           },
           {
@@ -2524,19 +2583,7 @@
             "$ref": "#/components/schemas/RichTextEditorElementModel"
           },
           {
-            "$ref": "#/components/schemas/MarkdownElementModel"
-          },
-          {
-            "$ref": "#/components/schemas/IntroVideoElementModel"
-          },
-          {
-            "$ref": "#/components/schemas/ManualEntryHostElementModel"
-          },
-          {
             "$ref": "#/components/schemas/GroupHostElementModel"
-          },
-          {
-            "$ref": "#/components/schemas/CompanyHostElementModel"
           }
         ],
         "discriminator": {
@@ -2544,15 +2591,17 @@
           "mapping": {
             "meta": "#/components/schemas/MetaElementModel",
             "leader": "#/components/schemas/LeaderElementModel",
+            "navigationDropdown": "#/components/schemas/NavigationDropdownElementModel",
+            "navigationLink": "#/components/schemas/NavigationLinkElementModel",
+            "introVideo": "#/components/schemas/IntroVideoElementModel",
+            "manualEntryHost": "#/components/schemas/ManualEntryHostElementModel",
+            "markdown": "#/components/schemas/MarkdownElementModel",
+            "companyHost": "#/components/schemas/CompanyHostElementModel",
             "nonMemberPresenter": "#/components/schemas/NonMemberPresenterElementModel",
             "presenterPicker": "#/components/schemas/PresenterPickerElementModel",
             "introImage": "#/components/schemas/IntroImageElementModel",
             "richTextEditor": "#/components/schemas/RichTextEditorElementModel",
-            "markdown": "#/components/schemas/MarkdownElementModel",
-            "introVideo": "#/components/schemas/IntroVideoElementModel",
-            "manualEntryHost": "#/components/schemas/ManualEntryHostElementModel",
-            "groupHost": "#/components/schemas/GroupHostElementModel",
-            "companyHost": "#/components/schemas/CompanyHostElementModel"
+            "groupHost": "#/components/schemas/GroupHostElementModel"
           }
         }
       },
@@ -3272,6 +3321,13 @@
           }
         ]
       },
+      "LinkTypeModel": {
+        "enum": [
+          "Content",
+          "Media",
+          "External"
+        ]
+      },
       "LoginContentModel": {
         "required": [
           "contentType"
@@ -3454,6 +3510,78 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "NavigationDropdownElementModel": {
+        "required": [
+          "contentType"
+        ],
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IApiElementBaseModel"
+          }
+        ],
+        "properties": {
+          "contentType": {
+            "const": "navigationDropdown"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/NavigationDropdownElementPropertiesModel"
+          }
+        }
+      },
+      "NavigationDropdownElementPropertiesModel": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "links": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ApiLinkModel"
+            }
+          }
+        }
+      },
+      "NavigationLinkElementModel": {
+        "required": [
+          "contentType"
+        ],
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IApiElementBaseModel"
+          }
+        ],
+        "properties": {
+          "contentType": {
+            "const": "navigationLink"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/NavigationLinkElementPropertiesModel"
+          }
+        }
+      },
+      "NavigationLinkElementPropertiesModel": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ApiLinkModel"
+            }
           }
         }
       },
@@ -3902,6 +4030,108 @@
             }
           }
         }
+      },
+      "SiteSettingsContentModel": {
+        "required": [
+          "contentType"
+        ],
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IApiContentBaseModel"
+          }
+        ],
+        "properties": {
+          "contentType": {
+            "const": "siteSettings"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/SiteSettingsContentPropertiesModel"
+          }
+        }
+      },
+      "SiteSettingsContentPropertiesModel": {
+        "type": "object",
+        "properties": {
+          "siteName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mainNavigation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiBlockListModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "footerLinks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ApiLinkModel"
+            }
+          },
+          "socialLinks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ApiLinkModel"
+            }
+          },
+          "newsletterHeading": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newsletterDescription": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "titleTemplate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "defaultMetaDescription": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "defaultSocialImage": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IApiMediaWithCropsModel"
+            }
+          }
+        }
+      },
+      "SiteSettingsContentResponseModel": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IApiContentResponseBaseModel"
+          },
+          {
+            "$ref": "#/components/schemas/SiteSettingsContentModel"
+          }
+        ]
       },
       "TagContentModel": {
         "required": [
