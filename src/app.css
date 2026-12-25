@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@plugin '@tailwindcss/typography';
 
 @font-face {
 	font-family: 'Source Sans Variable';
@@ -45,6 +44,8 @@
 
 @theme {
 	--font-sans: 'Source Sans Variable', sans-serif;
+	--font-icon: 'Font Awesome 5 Pro';
+	--color-body: #254151;
 	--color-navy: #153557;
 	--color-sky-blue: #619ece;
 }
@@ -68,6 +69,34 @@
 
 @layer base {
 	body {
-		@apply bg-background text-foreground;
+		@apply bg-background text-lg text-body antialiased;
+		line-height: 1.666em;
 	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		@apply font-bold;
+	}
+
+	:focus-visible {
+		@apply outline-2 outline-offset-4 outline-navy;
+	}
+
+	button:not(:disabled) {
+		cursor: pointer;
+	}
+
+	@media (width < 64rem) {
+		body:has([aria-controls='site-nav'][aria-expanded='true']) {
+			overflow: hidden;
+		}
+	}
+}
+
+@utility site-container {
+	@apply mx-auto w-full px-8 lg:px-12;
 }

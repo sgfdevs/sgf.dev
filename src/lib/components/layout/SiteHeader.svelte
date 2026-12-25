@@ -1,0 +1,149 @@
+<script lang="ts">
+	import type { MenuItem } from '#lib/server/navigation.ts';
+	import NavigationLink from './NavigationLink.svelte';
+
+	let { homeUrl, siteName, links }: { homeUrl: string; siteName: string; links: MenuItem[] } =
+		$props();
+	let toggle: HTMLButtonElement;
+	let menu: HTMLElement;
+	let open = $state(false);
+	let expanded = $state<string>();
+
+	function closeMenus() {
+		expanded = undefined;
+		open = false;
+	}
+
+	function dismiss(event: Event) {
+		const target = event.target;
+		if (!(target instanceof Element)) return;
+		if (toggle.contains(target)) {
+			expanded = undefined;
+		} else if (!menu.contains(target) || (event.type === 'click' && target.closest('a'))) {
+			closeMenus();
+		} else if (target.closest('[data-dropdown]')?.getAttribute('data-dropdown') !== expanded) {
+			expanded = undefined;
+		}
+	}
+
+	function escape(event: KeyboardEvent) {
+		if (event.key !== 'Escape') return;
+		if (expanded) {
+			menu.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
+			expanded = undefined;
+		} else if (open) {
+			closeMenus();
+			toggle.focus();
+		}
+	}
+</script>
+
+<svelte:window onclick={dismiss} onfocusin={dismiss} onkeydown={escape} />
+
+<header
+	class="site-container flex items-center justify-between gap-6 pt-7 pb-12 lg:grid lg:grid-cols-[1fr_auto_1fr]"
+>
+	<a href={homeUrl} class="w-fit shrink-0">
+		<img src="/images/logo.svg" alt={siteName} width="124" height="47" />
+	</a>
+	<button
+		bind:this={toggle}
+		type="button"
+		class="peer group flex items-center gap-7 lg:hidden"
+		aria-controls="site-nav"
+		aria-expanded={open}
+		onclick={() => {
+			if (open) closeMenus();
+			else open = true;
+		}}
+	>
+		<span
+			aria-hidden="true"
+			class="grid size-5 auto-rows-[3px] grid-cols-2 gap-y-1 [&>span]:bg-navy [&>span]:transition-all [&>span]:duration-250 [&>span]:ease-in-out"
+		>
+			<span
+				class="group-aria-expanded:translate-x-0.5 group-aria-expanded:translate-y-[3px] group-aria-expanded:rotate-45"
+			></span>
+			<span class="group-aria-expanded:translate-y-[3px] group-aria-expanded:-rotate-45"></span>
+			<span class="group-aria-expanded:-translate-x-full group-aria-expanded:opacity-0"></span>
+			<span class="group-aria-expanded:translate-x-full group-aria-expanded:opacity-0"></span>
+			<span
+				class="group-aria-expanded:translate-x-0.5 group-aria-expanded:-translate-y-[3px] group-aria-expanded:-rotate-45"
+			></span>
+			<span
+				class="group-aria-expanded:w-[13px] group-aria-expanded:-translate-x-0.5 group-aria-expanded:-translate-y-1 group-aria-expanded:rotate-45"
+			></span>
+		</span>
+		Menu
+	</button>
+	{#if open}
+		<div class="fixed inset-x-0 top-31 bottom-0 z-10 bg-black/70 lg:hidden"></div>
+	{/if}
+	<nav
+		id="site-nav"
+		bind:this={menu}
+		aria-label="Main"
+		class="fixed top-25 right-0 bottom-0 z-20 hidden w-full max-w-125 overflow-y-auto bg-white pt-9 pr-12 pb-14 pl-21 text-[0.9375rem] leading-[30px] font-bold tracking-[0.5px] wrap-anywhere text-navy uppercase peer-aria-expanded:block lg:static lg:block lg:max-w-none lg:overflow-visible lg:p-0 max-lg:[&_a]:pb-2 lg:[&_a]:inline-block"
+	>
+		<ul class="lg:flex lg:flex-wrap lg:items-center lg:gap-x-[3.5vw] lg:gap-y-2">
+			{#each links as item}
+				<li class="relative" data-dropdown={'children' in item ? item.id : undefined}>
+					{#if 'children' in item}
+						<button
+							type="button"
+							class="group flex w-fit items-center gap-2 text-left uppercase max-lg:pb-2"
+							aria-expanded={expanded === item.id}
+							aria-controls="nav-{item.id}"
+							onclick={() => (expanded = expanded === item.id ? undefined : item.id)}
+						>
+							{item.label}
+							<span
+								aria-hidden="true"
+								class="-rotate-90 font-icon text-[10px] font-black group-aria-expanded:rotate-180 lg:rotate-0 lg:text-[15px]"
+							>
+								&#xf078;
+							</span>
+						</button>
+						<ul
+							id="nav-{item.id}"
+							hidden={expanded !== item.id}
+							class="max-w-[min(360px,90vw)] rounded-3xl bg-white pl-4 lg:absolute lg:top-full lg:left-1/2 lg:z-100 lg:mt-4 lg:w-max lg:-translate-x-1/2 lg:divide-y lg:divide-[#979797] lg:px-10 lg:text-center lg:shadow-[5px_5px_20px_rgba(0,0,0,0.5)]"
+						>
+							{#each item.children as child}
+								<li class="lg:py-4"><NavigationLink link={child} /></li>
+							{/each}
+						</ul>
+					{:else}
+						<NavigationLink link={item} />
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	</nav>
+</header>
+
+<style>
+	header :global(a),
+	button {
+		transition: color 0.25s ease;
+	}
+
+	header :global(a:hover),
+	button:hover {
+		color: var(--color-sky-blue);
+	}
+
+	@media (width < 64rem) {
+		nav {
+			background:
+				url('/images/circuitry/mobile_lines_top_left.svg') left top / auto 55px no-repeat,
+				url('/images/circuitry/mobile_lines_mid_right.svg') right center / auto 56px no-repeat,
+				url('/images/circuitry/mobile_lines_bottom_left.svg') left bottom 20% / auto 9px no-repeat,
+				url('/images/circuitry/mobile_lines_bottom_right.svg') right bottom 10px / auto 35px
+					no-repeat,
+				white;
+			background-attachment: local;
+			box-shadow: 0 20px 20px rgb(43 156 218 / 25%);
+		}
+	}
+</style>
