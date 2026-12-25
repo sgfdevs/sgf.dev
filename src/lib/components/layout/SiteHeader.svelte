@@ -129,14 +129,6 @@
 </header>
 
 <style>
-	@media (width >= 64rem) {
-		li:last-child > details > ul {
-			left: auto;
-			right: 0;
-			translate: none;
-		}
-	}
-
 	@media (width < 64rem) {
 		nav {
 			background:
