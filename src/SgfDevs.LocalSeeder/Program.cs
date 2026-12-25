@@ -6,6 +6,7 @@ using SgfDevs.LocalSeeder;
 
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
+    Args = args,
     ApplicationName = typeof(SgfApplication).Assembly.GetName().Name,
     ContentRootPath = Path.GetFullPath("../SgfDevs.Web"),
     EnvironmentName = "Local"
