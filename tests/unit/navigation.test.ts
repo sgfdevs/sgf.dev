@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { navigation } from '#lib/server/navigation.ts';
+
+test('uses published routes and skips broken links and empty dropdowns', () => {
+	const { main, footer } = navigation(
+		{
+			mainNavigation: {
+				items: [
+					{
+						content: {
+							id: 'menu',
+							contentType: 'navigationDropdown',
+							properties: {
+								label: 'About',
+								links: [
+									{ linkType: 'Content', title: 'Unpublished', route: null },
+									{ linkType: 'External', url: 'javascript:alert(1)' }
+								]
+							}
+						},
+						settings: null
+					},
+					{
+						content: {
+							id: 'link',
+							contentType: 'navigationLink',
+							properties: {
+								link: [
+									{
+										linkType: 'Content',
+										title: 'Groups',
+										route: { path: '/chapters/', startItem: { id: 'root', path: 'home' } },
+										queryString: '?topic=web#events'
+									}
+								]
+							}
+						},
+						settings: null
+					}
+				]
+			},
+			footerLinks: [
+				{ linkType: 'External', url: '//example.org' },
+				{ linkType: 'External', title: 'News', url: 'https://example.org', target: '_blank' }
+			]
+		},
+		'https://cms.example.org'
+	);
+
+	assert.deepEqual(main, [{ label: 'Groups', href: '/chapters/?topic=web#events', newTab: false }]);
+	assert.deepEqual(footer, [{ label: 'News', href: 'https://example.org', newTab: true }]);
+});

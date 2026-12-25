@@ -1,0 +1,53 @@
+import type { ApiLinkModel, SiteSettingsContentPropertiesModel } from './api/generated/delivery.ts';
+import { mediaUrl } from './media.ts';
+
+export type Link = { label: string; href: string; newTab: boolean };
+export type MenuItem = Link | { label: string; children: Link[] };
+
+function destination(link: ApiLinkModel, cmsOrigin: string) {
+	switch (link.linkType) {
+		case 'Content':
+			return link.route?.path;
+		case 'Media':
+			return mediaUrl(link.url, cmsOrigin);
+		case 'External':
+			return link.url;
+	}
+}
+
+function validLink(href: string) {
+	if (href.includes('\\') || /\p{Cc}/u.test(href)) return false;
+	if (href.startsWith('/')) return !href.startsWith('//');
+	if (href.startsWith('#') || href.startsWith('?')) return href.length > 1;
+
+	const url = URL.parse(href);
+	return url && ['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol);
+}
+
+export function navigation(settings: SiteSettingsContentPropertiesModel, cmsOrigin: string) {
+	function links(items?: ApiLinkModel[] | null) {
+		const result: Link[] = [];
+		for (const item of items ?? []) {
+			const path = destination(item, cmsOrigin)?.trim();
+			if (!path) continue;
+			const href = path + (item.queryString || item.route?.queryString || '');
+			if (validLink(href)) {
+				result.push({ href, label: item.title?.trim() || href, newTab: item.target === '_blank' });
+			}
+		}
+		return result;
+	}
+
+	const main: MenuItem[] = [];
+	for (const { content } of settings.mainNavigation?.items ?? []) {
+		if (content.contentType === 'navigationLink') {
+			main.push(...links(content.properties?.link));
+		} else if (content.contentType === 'navigationDropdown') {
+			const label = content.properties?.label?.trim();
+			const children = links(content.properties?.links);
+			if (label && children.length) main.push({ label, children });
+		}
+	}
+
+	return { main, footer: links(settings.footerLinks), social: links(settings.socialLinks) };
+}

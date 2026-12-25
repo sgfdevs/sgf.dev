@@ -45,6 +45,8 @@
 
 @theme {
 	--font-sans: 'Source Sans Variable', sans-serif;
+	--font-icon: 'Font Awesome 5 Pro';
+	--color-body: #254151;
 	--color-navy: #153557;
 	--color-sky-blue: #619ece;
 }
@@ -68,6 +70,45 @@
 
 @layer base {
 	body {
-		@apply bg-background text-foreground;
+		@apply bg-background text-lg/relaxed text-body antialiased;
 	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		@apply font-bold text-navy;
+	}
+
+	h1 {
+		@apply text-4xl/tight;
+	}
+	h2 {
+		@apply text-3xl/tight;
+	}
+	h3 {
+		@apply text-2xl/snug;
+	}
+	h4 {
+		@apply text-xl/snug;
+	}
+
+	:focus-visible {
+		@apply outline-2 outline-offset-4 outline-navy;
+	}
+
+	button:not(:disabled),
+	summary {
+		cursor: pointer;
+	}
+
+	html:has(dialog:modal) {
+		overflow: hidden;
+	}
+}
+
+@utility site-container {
+	@apply mx-auto w-full px-8 lg:px-12;
 }

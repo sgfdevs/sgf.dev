@@ -17,7 +17,9 @@ Open [localhost:5173](http://localhost:5173).
 
 Run [the CMS locally](https://github.com/sgfdevs/cms.sgf.dev#run-the-site-locally) to serve the homepage and other published pages. The default CMS origin is `http://127.0.0.1:15084`. To use another instance, set `CMS_URL` in `.env` for development or in the server environment at runtime.
 
-Use `getPageByPath` and `getContent` from `#lib/server/api/content.ts` for public content. Keep authenticated and preview requests on the uncached client. The browser loads media directly from the CDN.
+The shared layout reads navigation and metadata from the published Site Settings document. On a fresh CMS installation, pages can return 503 for about a minute while Umbraco builds its content index.
+
+Use `getPageByPath`, `getContent` and `getSiteSettings` from `#lib/server/api/content.ts` for public content. Keep authenticated and preview requests on the uncached client. The browser loads media directly from the CDN.
 
 Relative media paths resolve against `CMS_URL`. If the CMS is private, configure Umbraco to return absolute CDN URLs for the browser.
 
