@@ -1,8 +1,8 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using SGFDevs.Controllers;
 using SgfDevs.Configuration;
 using SgfDevs.Dev;
@@ -33,10 +33,8 @@ public static class SgfApplication
             umbracoBuilder.AddCdnMediaUrlProvider();
         }
 
-        var deploySchema = builder.Configuration.GetValue<bool>("SGFDevs:DeploySchema");
-        if (deploySchema)
+        if (builder.Environment.IsProduction())
         {
-            builder.Configuration.AddJsonFile("appsettings.Deployed.json");
             DeployedSchema.Register(umbracoBuilder);
         }
 
@@ -78,7 +76,7 @@ public static class SgfApplication
 
         await app.BootUmbracoAsync();
 
-        if (deploySchema)
+        if (app.Environment.IsProduction())
         {
             await DeployedSchema.ImportAsync(app.Services);
         }
