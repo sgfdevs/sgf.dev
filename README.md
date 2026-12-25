@@ -19,6 +19,8 @@ Run [the CMS locally](https://github.com/sgfdevs/cms.sgf.dev#run-the-site-locall
 
 Use `getPageByPath` and `getContent` from `#lib/server/api/content.ts` for public content. Keep authenticated and preview requests on the uncached client. The browser loads media directly from the CDN.
 
+Set `MEDIA_URL` to the public media origin for relative Umbraco paths such as `/media/…`. It defaults to `http://127.0.0.1:15084` for local development. Absolute URLs from Umbraco keep their original host and query string. Changing `CMS_URL` never changes the public media origin.
+
 Outside development, all public reads share one in-memory cache of up to 200 results per server process. After 60 seconds, the next request returns the stored result and refreshes it in the background. Temporary CMS failures leave the last successful result available until eviction or restart. A confirmed removal or access change clears it.
 
 ### Routing
