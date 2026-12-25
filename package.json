@@ -1,0 +1,39 @@
+{
+	"name": "sgf.dev",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": "26.x"
+	},
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"start": "node build",
+		"prepare": "svelte-kit sync",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"lint": "oxlint . && oxfmt --check .",
+		"format": "oxfmt --write ."
+	},
+	"dependencies": {
+		"cn": "^0.5.2"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-node": "^6.0.8",
+		"@sveltejs/kit": "^3.7.0",
+		"@sveltejs/ts-content-mapper": "^0.2.2",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/node": "^26.6.12",
+		"oxfmt": "^0.84.0",
+		"oxlint": "^1.99.0",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6"
+	}
+}

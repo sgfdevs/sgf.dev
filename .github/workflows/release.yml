@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
     paths:
+      - 'src/**'
+      - 'static/**'
+      - 'package*.json'
+      - '.npmrc'
+      - 'tsconfig.json'
+      - 'vite.config.ts'
+      - '.dockerignore'
       - 'Dockerfile'
       - '.github/workflows/**'
       - '.releaserc.json'
@@ -27,7 +34,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "lts/*"
+          node-version: 'lts/*'
 
       - run: npm install -g semantic-release conventional-changelog-conventionalcommits@10.3.0 @semantic-release/exec
 
@@ -59,7 +66,7 @@ jobs:
       source-ref: v${{ needs.release.outputs.release-version }}
       promotion-id: staging
       auto-merge: true
-      github-app-id: "4527359"
+      github-app-id: '4527359'
     secrets:
       github-app-private-key: ${{ secrets.INFRA_AUTOMATION_APP_PRIVATE_KEY }}
 
@@ -77,6 +84,6 @@ jobs:
       image-tag: ${{ needs.release.outputs.release-version }}
       source-ref: v${{ needs.release.outputs.release-version }}
       promotion-id: production
-      github-app-id: "4527359"
+      github-app-id: '4527359'
     secrets:
       github-app-private-key: ${{ secrets.INFRA_AUTOMATION_APP_PRIVATE_KEY }}
