@@ -4,7 +4,7 @@ This is the source code for [sgf.dev](https://sgf.dev), the Springfield Devs com
 
 ## Run the site locally
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Docker with Compose](https://docs.docker.com/compose/install/). Start Docker, then run these commands from the root of a fresh clone:
+Install the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and [Docker with Compose](https://docs.docker.com/compose/install/). Start Docker, then run these commands from the root of a fresh clone:
 
 ```sh
 docker compose up -d
