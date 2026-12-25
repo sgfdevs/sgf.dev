@@ -16,7 +16,9 @@ updates:
           - "*"
 
   - package-ecosystem: "nuget"
-    directory: "/SgfDevs"
+    directories:
+      - "/src/SgfDevs.Web"
+      - "/tests/SgfDevs.Tests"
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 1

@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'SgfDevs/**'
+      - 'src/SgfDevs.Web/**'
       - 'Dockerfile'
       - '.github/workflows/**'
       - '.releaserc.json'
