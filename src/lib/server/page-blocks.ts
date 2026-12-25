@@ -14,18 +14,5 @@ function blockHtml(block: IApiElementModel) {
 }
 
 export function renderPageBlocks(blocks: ApiBlockListModel | null | undefined) {
-	return (blocks?.items ?? [])
-		.map(({ content }) =>
-			sanitizeHtml(blockHtml(content), {
-				allowedAttributes: {
-					a: ['href', 'title', { name: 'target', values: ['_blank'] }],
-					ol: ['start'],
-					td: ['colspan', 'rowspan'],
-					th: ['colspan', 'rowspan', 'scope']
-				},
-				allowedSchemes: ['https', 'http', 'mailto', 'tel'],
-				allowProtocolRelative: false
-			})
-		)
-		.join('\n');
+	return (blocks?.items ?? []).map(({ content }) => sanitizeHtml(blockHtml(content))).join('\n');
 }
