@@ -5,22 +5,39 @@
  * You can find out more about the Umbraco Delivery API in [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api).
  * OpenAPI spec version: Latest
  */
+export type AboutContentModelContentType = 'about';
+export type IApiContentBaseModelRouteStartItem = {
+	id: string;
+	/** @nullable */
+	path: string | null;
+};
+
+export type IApiContentBaseModelRoute = {
+	/** @nullable */
+	path: string | null;
+	/** @nullable */
+	queryString?: string | null;
+	startItem: IApiContentBaseModelRouteStartItem;
+};
+
 /**
  * @nullable
  */
-export type IApiElementBaseModelProperties = null | { [key: string]: unknown };
+export type IApiContentBaseModelProperties = null | { [key: string]: unknown };
 
-export interface IApiElementBaseModel {
+export interface IApiContentBaseModel {
 	/** @nullable */
 	contentType: string | null;
-	id: string;
 	/** @nullable */
 	name?: string | null;
+	createDate: string;
+	updateDate: string;
+	route: IApiContentBaseModelRoute;
+	id: string;
 	/** @nullable */
-	properties: IApiElementBaseModelProperties;
+	properties: IApiContentBaseModelProperties;
 }
 
-export type MetaElementModelContentType = 'meta';
 export interface ImageFocalPointModel {
 	left: number;
 	top: number;
@@ -201,6 +218,22 @@ export interface MetaElementPropertiesModel {
 	titleTag?: string | null;
 }
 
+/**
+ * @nullable
+ */
+export type IApiElementBaseModelProperties = null | { [key: string]: unknown };
+
+export interface IApiElementBaseModel {
+	/** @nullable */
+	contentType: string | null;
+	id: string;
+	/** @nullable */
+	name?: string | null;
+	/** @nullable */
+	properties: IApiElementBaseModelProperties;
+}
+
+export type MetaElementModelContentType = 'meta';
 export type MetaElementModel = IApiElementBaseModel & {
 	contentType: MetaElementModelContentType;
 	properties?: MetaElementPropertiesModel;
@@ -238,15 +271,26 @@ export type NonMemberPresenterElementModel = IApiElementBaseModel & {
 	properties?: NonMemberPresenterElementPropertiesModel;
 };
 
-export type MarkdownElementModelContentType = 'markdown';
-export interface MarkdownElementPropertiesModel {
+export type PresenterPickerElementModelContentType = 'presenterPicker';
+export interface PresenterPickerElementPropertiesModel {
 	/** @nullable */
-	content?: string | null;
+	member?: string | null;
 }
 
-export type MarkdownElementModel = IApiElementBaseModel & {
-	contentType: MarkdownElementModelContentType;
-	properties?: MarkdownElementPropertiesModel;
+export type PresenterPickerElementModel = IApiElementBaseModel & {
+	contentType: PresenterPickerElementModelContentType;
+	properties?: PresenterPickerElementPropertiesModel;
+};
+
+export type IntroImageElementModelContentType = 'introImage';
+export interface IntroImageElementPropertiesModel {
+	/** @nullable */
+	media?: IApiMediaWithCropsModel[] | null;
+}
+
+export type IntroImageElementModel = IApiElementBaseModel & {
+	contentType: IntroImageElementModelContentType;
+	properties?: IntroImageElementPropertiesModel;
 };
 
 export type RichTextEditorElementModelContentType = 'richTextEditor';
@@ -264,6 +308,17 @@ export type RichTextEditorElementModel = IApiElementBaseModel & {
 	properties?: RichTextEditorElementPropertiesModel;
 };
 
+export type MarkdownElementModelContentType = 'markdown';
+export interface MarkdownElementPropertiesModel {
+	/** @nullable */
+	content?: string | null;
+}
+
+export type MarkdownElementModel = IApiElementBaseModel & {
+	contentType: MarkdownElementModelContentType;
+	properties?: MarkdownElementPropertiesModel;
+};
+
 export type IntroVideoElementModelContentType = 'introVideo';
 export interface IntroVideoElementPropertiesModel {
 	/** @nullable */
@@ -273,17 +328,6 @@ export interface IntroVideoElementPropertiesModel {
 export type IntroVideoElementModel = IApiElementBaseModel & {
 	contentType: IntroVideoElementModelContentType;
 	properties?: IntroVideoElementPropertiesModel;
-};
-
-export type PresenterPickerElementModelContentType = 'presenterPicker';
-export interface PresenterPickerElementPropertiesModel {
-	/** @nullable */
-	member?: string | null;
-}
-
-export type PresenterPickerElementModel = IApiElementBaseModel & {
-	contentType: PresenterPickerElementModelContentType;
-	properties?: PresenterPickerElementPropertiesModel;
 };
 
 export type ManualEntryHostElementModelContentType = 'manualEntryHost';
@@ -299,167 +343,8 @@ export type ManualEntryHostElementModel = IApiElementBaseModel & {
 	properties?: ManualEntryHostElementPropertiesModel;
 };
 
-export type CompanyHostElementModelContentType = 'companyHost';
-export type IApiContentBaseModelRouteStartItem = {
-	id: string;
-	/** @nullable */
-	path: string | null;
-};
-
-export type IApiContentBaseModelRoute = {
-	/** @nullable */
-	path: string | null;
-	/** @nullable */
-	queryString?: string | null;
-	startItem: IApiContentBaseModelRouteStartItem;
-};
-
-/**
- * @nullable
- */
-export type IApiContentBaseModelProperties = null | { [key: string]: unknown };
-
-export interface IApiContentBaseModel {
-	/** @nullable */
-	contentType: string | null;
-	/** @nullable */
-	name?: string | null;
-	createDate: string;
-	updateDate: string;
-	route: IApiContentBaseModelRoute;
-	id: string;
-	/** @nullable */
-	properties: IApiContentBaseModelProperties;
-}
-
-export type CompanyContentModelContentType = 'company';
-export interface CompanyContentPropertiesModel {
-	/** @nullable */
-	umbracoUrlName?: string | null;
-	/** @nullable */
-	isSponsor?: boolean | null;
-	/** @nullable */
-	isFoundingSponsor?: boolean | null;
-	/** @nullable */
-	availableForHire?: boolean | null;
-	/** @nullable */
-	location?: string | null;
-	/** @nullable */
-	aboutText?: string | null;
-	/** @nullable */
-	websiteUrl?: string | null;
-	/** @nullable */
-	twitterUrl?: string | null;
-	/** @nullable */
-	linkedInUrl?: string | null;
-	/** @nullable */
-	facebookUrl?: string | null;
-	/** @nullable */
-	headline?: string | null;
-	/** @nullable */
-	image?: IApiMediaWithCropsModel[] | null;
-	/** @nullable */
-	instagramUrl?: string | null;
-	/** @nullable */
-	featuredImage?: IApiMediaWithCropsModel[] | null;
-	/** @nullable */
-	featuredEmbed?: string | null;
-	/** @nullable */
-	companyTags?: IApiContentModel[] | null;
-	/** @nullable */
-	skillTags?: IApiContentModel[] | null;
-}
-
-export type CompanyContentModel = IApiContentBaseModel & {
-	contentType: CompanyContentModelContentType;
-	properties?: CompanyContentPropertiesModel;
-};
-
-export type JobsContentModelContentType = 'jobs';
-export interface JobsContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type JobsContentModel = IApiContentBaseModel & {
-	contentType: JobsContentModelContentType;
-	properties?: JobsContentPropertiesModel;
-};
-
-export type LeadershipContentModelContentType = 'leadership';
-export interface LeadershipContentPropertiesModel {
-	/** @nullable */
-	officers?: string | null;
-	/** @nullable */
-	boardOfDirectors?: string | null;
-	/** @nullable */
-	history?: string | null;
-}
-
-export type LeadershipContentModel = IApiContentBaseModel & {
-	contentType: LeadershipContentModelContentType;
-	properties?: LeadershipContentPropertiesModel;
-};
-
-export type CommunityEventContentModelContentType = 'communityEvent';
-export interface CommunityEventContentPropertiesModel {
-	/** @nullable */
-	hostName?: string | null;
-	/** @nullable */
-	image?: IApiMediaWithCropsModel[] | null;
-	/** @nullable */
-	city?: string | null;
-	/** @nullable */
-	state?: string | null;
-	/** @nullable */
-	eventUrl?: string | null;
-	/** @nullable */
-	startTime?: string | null;
-	/** @nullable */
-	endTime?: string | null;
-	/** @nullable */
-	price?: string | null;
-}
-
-export type CommunityEventContentModel = IApiContentBaseModel & {
-	contentType: CommunityEventContentModelContentType;
-	properties?: CommunityEventContentPropertiesModel;
-};
-
-export type CompaniesContentModelContentType = 'companies';
-export interface CompaniesContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type CompaniesContentModel = IApiContentBaseModel & {
-	contentType: CompaniesContentModelContentType;
-	properties?: CompaniesContentPropertiesModel;
-};
-
-export type RegisterContentModelContentType = 'register';
-export interface RegisterContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type RegisterContentModel = IApiContentBaseModel & {
-	contentType: RegisterContentModelContentType;
-	properties?: RegisterContentPropertiesModel;
-};
-
-export type TagGroupContentModelContentType = 'tagGroup';
-export interface TagGroupContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type TagGroupContentModel = IApiContentBaseModel & {
-	contentType: TagGroupContentModelContentType;
-	properties?: TagGroupContentPropertiesModel;
-};
-
+export type GroupHostElementModelContentType = 'groupHost';
 export type GroupContentModelContentType = 'group';
-export interface ApiBlockListModel {
-	items: ApiBlockItemModel[];
-}
-
 export interface GroupContentPropertiesModel {
 	/** @nullable */
 	leaders?: string | null;
@@ -521,80 +406,6 @@ export type JobContentModel = IApiContentBaseModel & {
 	properties?: JobContentPropertiesModel;
 };
 
-export type TagContentModelContentType = 'tag';
-export interface TagContentPropertiesModel {
-	/** @nullable */
-	displayName?: string | null;
-}
-
-export type TagContentModel = IApiContentBaseModel & {
-	contentType: TagContentModelContentType;
-	properties?: TagContentPropertiesModel;
-};
-
-export type ResetPasswordContentModelContentType = 'resetPassword';
-export interface ResetPasswordContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type ResetPasswordContentModel = IApiContentBaseModel & {
-	contentType: ResetPasswordContentModelContentType;
-	properties?: ResetPasswordContentPropertiesModel;
-};
-
-export type GroupsContentModelContentType = 'groups';
-export interface GroupsContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type GroupsContentModel = IApiContentBaseModel & {
-	contentType: GroupsContentModelContentType;
-	properties?: GroupsContentPropertiesModel;
-};
-
-export type TagsContentModelContentType = 'tags';
-export interface TagsContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type TagsContentModel = IApiContentBaseModel & {
-	contentType: TagsContentModelContentType;
-	properties?: TagsContentPropertiesModel;
-};
-
-export type EventsContentModelContentType = 'events';
-export interface EventsContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type EventsContentModel = IApiContentBaseModel & {
-	contentType: EventsContentModelContentType;
-	properties?: EventsContentPropertiesModel;
-};
-
-export type HomeContentModelContentType = 'home';
-export interface HomeContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type HomeContentModel = IApiContentBaseModel & {
-	contentType: HomeContentModelContentType;
-	properties?: HomeContentPropertiesModel;
-};
-
-export type EventContentModelContentType = 'event';
-export interface EventContentPropertiesModel {
-	/** @nullable */
-	date?: string | null;
-	/** @nullable */
-	helpTextPresentations?: string | null;
-}
-
-export type EventContentModel = IApiContentBaseModel & {
-	contentType: EventContentModelContentType;
-	properties?: EventContentPropertiesModel;
-};
-
 export type PresentationContentModelContentType = 'presentation';
 export interface PresentationContentPropertiesModel {
 	/** @nullable */
@@ -621,6 +432,19 @@ export type PresentationContentModel = IApiContentBaseModel & {
 	properties?: PresentationContentPropertiesModel;
 };
 
+export type EventContentModelContentType = 'event';
+export interface EventContentPropertiesModel {
+	/** @nullable */
+	date?: string | null;
+	/** @nullable */
+	helpTextPresentations?: string | null;
+}
+
+export type EventContentModel = IApiContentBaseModel & {
+	contentType: EventContentModelContentType;
+	properties?: EventContentPropertiesModel;
+};
+
 export type ForgottenPasswordContentModelContentType = 'forgottenPassword';
 export interface ForgottenPasswordContentPropertiesModel {
 	[key: string]: unknown;
@@ -631,6 +455,112 @@ export type ForgottenPasswordContentModel = IApiContentBaseModel & {
 	properties?: ForgottenPasswordContentPropertiesModel;
 };
 
+export type LeadershipContentModelContentType = 'leadership';
+export interface LeadershipContentPropertiesModel {
+	/** @nullable */
+	officers?: string | null;
+	/** @nullable */
+	boardOfDirectors?: string | null;
+	/** @nullable */
+	history?: string | null;
+}
+
+export type LeadershipContentModel = IApiContentBaseModel & {
+	contentType: LeadershipContentModelContentType;
+	properties?: LeadershipContentPropertiesModel;
+};
+
+export type HomeContentModelContentType = 'home';
+export interface HomeContentPropertiesModel {
+	[key: string]: unknown;
+}
+
+export type HomeContentModel = IApiContentBaseModel & {
+	contentType: HomeContentModelContentType;
+	properties?: HomeContentPropertiesModel;
+};
+
+export type TagContentModelContentType = 'tag';
+export interface TagContentPropertiesModel {
+	/** @nullable */
+	displayName?: string | null;
+}
+
+export type TagContentModel = IApiContentBaseModel & {
+	contentType: TagContentModelContentType;
+	properties?: TagContentPropertiesModel;
+};
+
+export type TagsContentModelContentType = 'tags';
+export interface TagsContentPropertiesModel {
+	[key: string]: unknown;
+}
+
+export type TagsContentModel = IApiContentBaseModel & {
+	contentType: TagsContentModelContentType;
+	properties?: TagsContentPropertiesModel;
+};
+
+export type JobsContentModelContentType = 'jobs';
+export interface JobsContentPropertiesModel {
+	[key: string]: unknown;
+}
+
+export type JobsContentModel = IApiContentBaseModel & {
+	contentType: JobsContentModelContentType;
+	properties?: JobsContentPropertiesModel;
+};
+
+export type ResetPasswordContentModelContentType = 'resetPassword';
+export interface ResetPasswordContentPropertiesModel {
+	[key: string]: unknown;
+}
+
+export type ResetPasswordContentModel = IApiContentBaseModel & {
+	contentType: ResetPasswordContentModelContentType;
+	properties?: ResetPasswordContentPropertiesModel;
+};
+
+export type EventsContentModelContentType = 'events';
+export interface EventsContentPropertiesModel {
+	[key: string]: unknown;
+}
+
+export type EventsContentModel = IApiContentBaseModel & {
+	contentType: EventsContentModelContentType;
+	properties?: EventsContentPropertiesModel;
+};
+
+export type GroupsContentModelContentType = 'groups';
+export interface GroupsContentPropertiesModel {
+	[key: string]: unknown;
+}
+
+export type GroupsContentModel = IApiContentBaseModel & {
+	contentType: GroupsContentModelContentType;
+	properties?: GroupsContentPropertiesModel;
+};
+
+export type CompaniesContentModelContentType = 'companies';
+export interface CompaniesContentPropertiesModel {
+	[key: string]: unknown;
+}
+
+export type CompaniesContentModel = IApiContentBaseModel & {
+	contentType: CompaniesContentModelContentType;
+	properties?: CompaniesContentPropertiesModel;
+};
+
+export type RegisterContentModelContentType = 'register';
+export interface RegisterContentPropertiesModel {
+	[key: string]: unknown;
+}
+
+export type RegisterContentModel = IApiContentBaseModel & {
+	contentType: RegisterContentModelContentType;
+	properties?: RegisterContentPropertiesModel;
+};
+
 export type ProfileContentModelContentType = 'profile';
 export interface ProfileContentPropertiesModel {
 	[key: string]: unknown;
@@ -639,6 +569,84 @@ export interface ProfileContentPropertiesModel {
 export type ProfileContentModel = IApiContentBaseModel & {
 	contentType: ProfileContentModelContentType;
 	properties?: ProfileContentPropertiesModel;
+};
+
+export type TagGroupContentModelContentType = 'tagGroup';
+export interface TagGroupContentPropertiesModel {
+	[key: string]: unknown;
+}
+
+export type TagGroupContentModel = IApiContentBaseModel & {
+	contentType: TagGroupContentModelContentType;
+	properties?: TagGroupContentPropertiesModel;
+};
+
+export type CompanyContentModelContentType = 'company';
+export interface CompanyContentPropertiesModel {
+	/** @nullable */
+	umbracoUrlName?: string | null;
+	/** @nullable */
+	isSponsor?: boolean | null;
+	/** @nullable */
+	isFoundingSponsor?: boolean | null;
+	/** @nullable */
+	availableForHire?: boolean | null;
+	/** @nullable */
+	location?: string | null;
+	/** @nullable */
+	aboutText?: string | null;
+	/** @nullable */
+	websiteUrl?: string | null;
+	/** @nullable */
+	twitterUrl?: string | null;
+	/** @nullable */
+	linkedInUrl?: string | null;
+	/** @nullable */
+	facebookUrl?: string | null;
+	/** @nullable */
+	headline?: string | null;
+	/** @nullable */
+	image?: IApiMediaWithCropsModel[] | null;
+	/** @nullable */
+	instagramUrl?: string | null;
+	/** @nullable */
+	featuredImage?: IApiMediaWithCropsModel[] | null;
+	/** @nullable */
+	featuredEmbed?: string | null;
+	/** @nullable */
+	companyTags?: IApiContentModel[] | null;
+	/** @nullable */
+	skillTags?: IApiContentModel[] | null;
+}
+
+export type CompanyContentModel = IApiContentBaseModel & {
+	contentType: CompanyContentModelContentType;
+	properties?: CompanyContentPropertiesModel;
+};
+
+export type CommunityEventContentModelContentType = 'communityEvent';
+export interface CommunityEventContentPropertiesModel {
+	/** @nullable */
+	hostName?: string | null;
+	/** @nullable */
+	image?: IApiMediaWithCropsModel[] | null;
+	/** @nullable */
+	city?: string | null;
+	/** @nullable */
+	state?: string | null;
+	/** @nullable */
+	eventUrl?: string | null;
+	/** @nullable */
+	startTime?: string | null;
+	/** @nullable */
+	endTime?: string | null;
+	/** @nullable */
+	price?: string | null;
+}
+
+export type CommunityEventContentModel = IApiContentBaseModel & {
+	contentType: CommunityEventContentModelContentType;
+	properties?: CommunityEventContentPropertiesModel;
 };
 
 export type LoginContentModelContentType = 'login';
@@ -652,49 +660,55 @@ export type LoginContentModel = IApiContentBaseModel & {
 };
 
 export type PageContentModelContentType = 'page';
-export type PageContentPropertiesModel = MetaElementPropertiesModel & {
-	blocks?: ApiBlockListModel | null;
-};
-
 export type PageContentModel = IApiContentBaseModel & {
 	contentType: PageContentModelContentType;
 	properties?: PageContentPropertiesModel;
 };
 
-export type IApiContentModel =
-	| CompanyContentModel
-	| JobsContentModel
-	| LeadershipContentModel
-	| CommunityEventContentModel
-	| CompaniesContentModel
-	| RegisterContentModel
-	| TagGroupContentModel
-	| GroupContentModel
-	| JobContentModel
-	| TagContentModel
-	| ResetPasswordContentModel
-	| GroupsContentModel
-	| TagsContentModel
-	| EventsContentModel
-	| HomeContentModel
-	| EventContentModel
-	| PresentationContentModel
-	| ForgottenPasswordContentModel
-	| ProfileContentModel
-	| LoginContentModel
-	| PageContentModel;
+export type MemberProfileContentModelContentType = 'memberProfile';
+export type MemberProfileContentPropertiesModel = PageContentPropertiesModel &
+	MetaElementPropertiesModel;
 
-export interface CompanyHostElementPropertiesModel {
-	/** @nullable */
-	company?: IApiContentModel[] | null;
-}
-
-export type CompanyHostElementModel = IApiElementBaseModel & {
-	contentType: CompanyHostElementModelContentType;
-	properties?: CompanyHostElementPropertiesModel;
+export type MemberProfileContentModel = IApiContentBaseModel & {
+	contentType: MemberProfileContentModelContentType;
+	properties?: MemberProfileContentPropertiesModel;
 };
 
-export type GroupHostElementModelContentType = 'groupHost';
+export type DirectoryContentModelContentType = 'directory';
+export type DirectoryContentPropertiesModel = PageContentPropertiesModel &
+	MetaElementPropertiesModel;
+
+export type DirectoryContentModel = IApiContentBaseModel & {
+	contentType: DirectoryContentModelContentType;
+	properties?: DirectoryContentPropertiesModel;
+};
+
+export type IApiContentModel =
+	| GroupContentModel
+	| JobContentModel
+	| PresentationContentModel
+	| EventContentModel
+	| ForgottenPasswordContentModel
+	| LeadershipContentModel
+	| HomeContentModel
+	| TagContentModel
+	| TagsContentModel
+	| JobsContentModel
+	| ResetPasswordContentModel
+	| EventsContentModel
+	| GroupsContentModel
+	| CompaniesContentModel
+	| RegisterContentModel
+	| ProfileContentModel
+	| TagGroupContentModel
+	| CompanyContentModel
+	| CommunityEventContentModel
+	| LoginContentModel
+	| PageContentModel
+	| MemberProfileContentModel
+	| AboutContentModel
+	| DirectoryContentModel;
+
 export interface GroupHostElementPropertiesModel {
 	/** @nullable */
 	group?: IApiContentModel[] | null;
@@ -705,36 +719,51 @@ export type GroupHostElementModel = IApiElementBaseModel & {
 	properties?: GroupHostElementPropertiesModel;
 };
 
-export type IntroImageElementModelContentType = 'introImage';
-export interface IntroImageElementPropertiesModel {
+export type CompanyHostElementModelContentType = 'companyHost';
+export interface CompanyHostElementPropertiesModel {
 	/** @nullable */
-	media?: IApiMediaWithCropsModel[] | null;
+	company?: IApiContentModel[] | null;
 }
 
-export type IntroImageElementModel = IApiElementBaseModel & {
-	contentType: IntroImageElementModelContentType;
-	properties?: IntroImageElementPropertiesModel;
+export type CompanyHostElementModel = IApiElementBaseModel & {
+	contentType: CompanyHostElementModelContentType;
+	properties?: CompanyHostElementPropertiesModel;
 };
 
 export type IApiElementModel =
 	| MetaElementModel
 	| LeaderElementModel
 	| NonMemberPresenterElementModel
-	| MarkdownElementModel
-	| RichTextEditorElementModel
-	| IntroVideoElementModel
 	| PresenterPickerElementModel
+	| IntroImageElementModel
+	| RichTextEditorElementModel
+	| MarkdownElementModel
+	| IntroVideoElementModel
 	| ManualEntryHostElementModel
-	| CompanyHostElementModel
 	| GroupHostElementModel
-	| IntroImageElementModel;
+	| CompanyHostElementModel;
 
 export interface ApiBlockItemModel {
 	content: IApiElementModel;
 	settings: IApiElementModel | null;
 }
 
-export type CommunityEventContentResponseModelContentType = 'communityEvent';
+export interface ApiBlockListModel {
+	items: ApiBlockItemModel[];
+}
+
+export type PageContentPropertiesModel = MetaElementPropertiesModel & {
+	blocks?: ApiBlockListModel | null;
+};
+
+export type AboutContentPropertiesModel = PageContentPropertiesModel & MetaElementPropertiesModel;
+
+export type AboutContentModel = IApiContentBaseModel & {
+	contentType: AboutContentModelContentType;
+	properties?: AboutContentPropertiesModel;
+};
+
+export type AboutContentResponseModelContentType = 'about';
 export type IApiContentResponseBaseModelRouteStartItem = {
 	id: string;
 	/** @nullable */
@@ -786,6 +815,12 @@ export interface IApiContentResponseBaseModel {
 	cultures: IApiContentResponseBaseModelCultures;
 }
 
+export type AboutContentResponseModel = IApiContentResponseBaseModel &
+	AboutContentModel & {
+		contentType: AboutContentResponseModelContentType;
+	};
+
+export type CommunityEventContentResponseModelContentType = 'communityEvent';
 export type CommunityEventContentResponseModel = IApiContentResponseBaseModel &
 	CommunityEventContentModel & {
 		contentType: CommunityEventContentResponseModelContentType;
@@ -801,6 +836,12 @@ export type CompanyContentResponseModelContentType = 'company';
 export type CompanyContentResponseModel = IApiContentResponseBaseModel &
 	CompanyContentModel & {
 		contentType: CompanyContentResponseModelContentType;
+	};
+
+export type DirectoryContentResponseModelContentType = 'directory';
+export type DirectoryContentResponseModel = IApiContentResponseBaseModel &
+	DirectoryContentModel & {
+		contentType: DirectoryContentResponseModelContentType;
 	};
 
 export type EventContentResponseModelContentType = 'event';
@@ -883,52 +924,10 @@ export type HomeContentResponseModel = IApiContentResponseBaseModel &
 		contentType: HomeContentResponseModelContentType;
 	};
 
-export type JobsContentResponseModelContentType = 'jobs';
-export type JobsContentResponseModel = IApiContentResponseBaseModel &
-	JobsContentModel & {
-		contentType: JobsContentResponseModelContentType;
-	};
-
-export type LeadershipContentResponseModelContentType = 'leadership';
-export type LeadershipContentResponseModel = IApiContentResponseBaseModel &
-	LeadershipContentModel & {
-		contentType: LeadershipContentResponseModelContentType;
-	};
-
-export type RegisterContentResponseModelContentType = 'register';
-export type RegisterContentResponseModel = IApiContentResponseBaseModel &
-	RegisterContentModel & {
-		contentType: RegisterContentResponseModelContentType;
-	};
-
-export type TagGroupContentResponseModelContentType = 'tagGroup';
-export type TagGroupContentResponseModel = IApiContentResponseBaseModel &
-	TagGroupContentModel & {
-		contentType: TagGroupContentResponseModelContentType;
-	};
-
 export type JobContentResponseModelContentType = 'job';
 export type JobContentResponseModel = IApiContentResponseBaseModel &
 	JobContentModel & {
 		contentType: JobContentResponseModelContentType;
-	};
-
-export type TagContentResponseModelContentType = 'tag';
-export type TagContentResponseModel = IApiContentResponseBaseModel &
-	TagContentModel & {
-		contentType: TagContentResponseModelContentType;
-	};
-
-export type ResetPasswordContentResponseModelContentType = 'resetPassword';
-export type ResetPasswordContentResponseModel = IApiContentResponseBaseModel &
-	ResetPasswordContentModel & {
-		contentType: ResetPasswordContentResponseModelContentType;
-	};
-
-export type TagsContentResponseModelContentType = 'tags';
-export type TagsContentResponseModel = IApiContentResponseBaseModel &
-	TagsContentModel & {
-		contentType: TagsContentResponseModelContentType;
 	};
 
 export type PresentationContentResponseModelContentType = 'presentation';
@@ -937,10 +936,52 @@ export type PresentationContentResponseModel = IApiContentResponseBaseModel &
 		contentType: PresentationContentResponseModelContentType;
 	};
 
+export type LeadershipContentResponseModelContentType = 'leadership';
+export type LeadershipContentResponseModel = IApiContentResponseBaseModel &
+	LeadershipContentModel & {
+		contentType: LeadershipContentResponseModelContentType;
+	};
+
+export type TagContentResponseModelContentType = 'tag';
+export type TagContentResponseModel = IApiContentResponseBaseModel &
+	TagContentModel & {
+		contentType: TagContentResponseModelContentType;
+	};
+
+export type TagsContentResponseModelContentType = 'tags';
+export type TagsContentResponseModel = IApiContentResponseBaseModel &
+	TagsContentModel & {
+		contentType: TagsContentResponseModelContentType;
+	};
+
+export type JobsContentResponseModelContentType = 'jobs';
+export type JobsContentResponseModel = IApiContentResponseBaseModel &
+	JobsContentModel & {
+		contentType: JobsContentResponseModelContentType;
+	};
+
+export type ResetPasswordContentResponseModelContentType = 'resetPassword';
+export type ResetPasswordContentResponseModel = IApiContentResponseBaseModel &
+	ResetPasswordContentModel & {
+		contentType: ResetPasswordContentResponseModelContentType;
+	};
+
+export type RegisterContentResponseModelContentType = 'register';
+export type RegisterContentResponseModel = IApiContentResponseBaseModel &
+	RegisterContentModel & {
+		contentType: RegisterContentResponseModelContentType;
+	};
+
 export type ProfileContentResponseModelContentType = 'profile';
 export type ProfileContentResponseModel = IApiContentResponseBaseModel &
 	ProfileContentModel & {
 		contentType: ProfileContentResponseModelContentType;
+	};
+
+export type TagGroupContentResponseModelContentType = 'tagGroup';
+export type TagGroupContentResponseModel = IApiContentResponseBaseModel &
+	TagGroupContentModel & {
+		contentType: TagGroupContentResponseModelContentType;
 	};
 
 export type LoginContentResponseModelContentType = 'login';
@@ -955,28 +996,37 @@ export type PageContentResponseModel = IApiContentResponseBaseModel &
 		contentType: PageContentResponseModelContentType;
 	};
 
+export type MemberProfileContentResponseModelContentType = 'memberProfile';
+export type MemberProfileContentResponseModel = IApiContentResponseBaseModel &
+	MemberProfileContentModel & {
+		contentType: MemberProfileContentResponseModelContentType;
+	};
+
 export type IApiContentResponseModel =
-	| CompanyContentResponseModel
-	| JobsContentResponseModel
-	| LeadershipContentResponseModel
-	| CommunityEventContentResponseModel
-	| CompaniesContentResponseModel
-	| RegisterContentResponseModel
-	| TagGroupContentResponseModel
 	| GroupContentResponseModel
 	| JobContentResponseModel
-	| TagContentResponseModel
-	| ResetPasswordContentResponseModel
-	| GroupsContentResponseModel
-	| TagsContentResponseModel
-	| EventsContentResponseModel
-	| HomeContentResponseModel
-	| EventContentResponseModel
 	| PresentationContentResponseModel
+	| EventContentResponseModel
 	| ForgottenPasswordContentResponseModel
+	| LeadershipContentResponseModel
+	| HomeContentResponseModel
+	| TagContentResponseModel
+	| TagsContentResponseModel
+	| JobsContentResponseModel
+	| ResetPasswordContentResponseModel
+	| EventsContentResponseModel
+	| GroupsContentResponseModel
+	| CompaniesContentResponseModel
+	| RegisterContentResponseModel
 	| ProfileContentResponseModel
+	| TagGroupContentResponseModel
+	| CompanyContentResponseModel
+	| CommunityEventContentResponseModel
 	| LoginContentResponseModel
-	| PageContentResponseModel;
+	| PageContentResponseModel
+	| MemberProfileContentResponseModel
+	| AboutContentResponseModel
+	| DirectoryContentResponseModel;
 
 export type ImageMediaWithCropsResponseModelMediaType = 'Image';
 export type ImageMediaWithCropsResponseModel = IApiMediaWithCropsResponseBaseModel &
