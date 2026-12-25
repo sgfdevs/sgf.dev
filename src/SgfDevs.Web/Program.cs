@@ -1,4 +1,3 @@
-using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -23,19 +22,6 @@ else
 }
 
 var app = await SgfApplication.CreateAsync(builder);
-
-if (app.Environment.IsEnvironment("Local"))
-{
-    app.Use((context, next) =>
-    {
-        // The S3 provider routes resize queries to ImageSharp, which cannot process SVGs.
-        var path = context.Request.Path;
-        if (path.StartsWithSegments("/media") && path.Value?.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) == true)
-            context.Request.QueryString = QueryString.Empty;
-
-        return next(context);
-    });
-}
 
 if (app.Environment.IsDevelopment())
 {

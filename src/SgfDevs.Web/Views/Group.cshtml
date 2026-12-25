@@ -239,7 +239,7 @@
                         var memberTags = _memberTagDisplayService.GetDisplayMemberTags(leader);
                         <div class="card company_card">
                             <figure>
-                                <img src="@(leader.ProfileImage?.GetCropUrl(width: 960) ?? "/images/pipey.jpg")" alt="@leader.Name">
+                                <img src="@(leader.ProfileImage?.GetImageUrl(width: 960) ?? "/images/pipey.jpg")" alt="@leader.Name">
                                 <figcaption>
                                     @foreach (var tagName in memberTags)
                                     {

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using SGFDevs.Dev;
 using Examine;
 using SgfDevs.Dev;
+using SgfDevs.Extensions;
 using SGFDevs.ViewModels;
 using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.IO;
@@ -204,7 +205,7 @@ public class DevsApiController : Controller
         {
             Name = member.Name,
             Location = $"{member.City}, {member.State}",
-            Image = member.ProfileImage?.GetCropUrl(width: 500) ?? "/images/pipey.jpg",
+            Image = member.ProfileImage?.GetImageUrl(width: 500) ?? "/images/pipey.jpg",
             Url = "/member/" + member.Username,
             Tags = _memberTagDisplayService.GetDisplayMemberTags(member)
         };

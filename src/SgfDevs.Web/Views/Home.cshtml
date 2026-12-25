@@ -2,7 +2,6 @@
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentModels.Home>
 @using ContentModels = Umbraco.Cms.Web.Common.PublishedModels;
 @using SGFDevs.Dev
-@using SgfDevs.Extensions
 @using Umbraco.Cms.Core
 @using Umbraco.Cms.Web.Common
 @inject DirectoryHelper _directoryHelper;
@@ -167,7 +166,7 @@
 
                 var url = "/member/" + member.Username;
                 var location = member.City + ", " + member.State;
-                var image = member.ProfileImage?.GetCropUrl(width: 250) ?? "/images/pipey.jpg";
+                var image = member.ProfileImage?.GetImageUrl(width: 250) ?? "/images/pipey.jpg";
                 var memberTags = _memberTagDisplayService.GetDisplayMemberTags(member);
 
                 <div class="card company_card">
