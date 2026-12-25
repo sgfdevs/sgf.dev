@@ -1,7 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Core.Permissions;
@@ -18,8 +18,6 @@ internal sealed class DeployedSchema : IEnvironmentPermissionsConfigurator
 {
     private const string SchemaFolder = "uSync/v18";
     private const string SchemaSet = "GitSchema";
-    private static readonly string[] SchemaTypes =
-        ["ContentType", "DataType", "Language", "MediaType", "MemberType", "RelationType", "Template"];
 
     public void Configure(IEnvironmentPermissionsBuilder builder) => builder.Deny(
         DocumentType.Create, DocumentType.Update, DocumentType.Delete,
@@ -32,31 +30,8 @@ internal sealed class DeployedSchema : IEnvironmentPermissionsConfigurator
     public static void Register(IUmbracoBuilder builder)
     {
         builder.EnvironmentPermissionsConfigurators().Add<DeployedSchema>();
-
-        // ZIP uploads replace the entire uSync working folder.
-        builder.Services.PostConfigure<uSyncSettings>(settings =>
-        {
-            settings.Folders = ["umbraco/Data/TEMP/Editorial"];
-            // Umbraco assigns installation-specific keys to built-in media and member properties.
-            settings.KeyConflict = SyncKeyConflictMode.Map;
-            settings.ImportAtStartup = "None";
-            settings.ImportOnFirstBoot = false;
-            settings.ExportAtStartup = "None";
-            settings.ExportOnSave = "None";
-        });
-        builder.Services.PostConfigure<uSyncHandlerSetSettings>("Default", set =>
-        {
-            set.HandlerDefaults.Enabled = false;
-            set.Handlers["ContentHandler"] = new HandlerSettings();
-            set.Handlers.TryAdd("MediaHandler", new HandlerSettings());
-        });
-        builder.Services.Configure<uSyncHandlerSetSettings>(SchemaSet, set =>
-        {
-            set.HandlerDefaults.Enabled = false;
-            foreach (var type in SchemaTypes)
-                set.Handlers[$"{type}Handler"] = new HandlerSettings();
-            set.Handlers["TemplateHandler"].Settings["UsingRazorViews"] = true;
-        });
+        builder.Services.ConfigureHandlerSet(SchemaSet,
+            builder.Config.GetRequiredSection($"uSync:Sets:{SchemaSet}"));
     }
 
     public static async Task ImportAsync(IServiceProvider services)
@@ -64,19 +39,27 @@ internal sealed class DeployedSchema : IEnvironmentPermissionsConfigurator
         using var scope = services.CreateScope();
         var provider = scope.ServiceProvider;
         using var context = provider.GetRequiredService<IUmbracoContextFactory>().EnsureUmbracoContext();
+
+        var schema = provider.GetRequiredService<ISyncConfigService>().GetSetSettings(SchemaSet);
+        if (schema.HandlerDefaults.Enabled || schema.Handlers.Count == 0)
+            throw new InvalidOperationException("GitSchema must explicitly enable its handlers.");
+
+        var options = new SyncHandlerOptions(SchemaSet, HandlerActions.Import);
         var files = provider.GetRequiredService<ISyncFileService>();
-        foreach (var type in SchemaTypes)
+        var handlers = provider.GetRequiredService<ISyncHandlerFactory>();
+        foreach (var alias in schema.Handlers.Keys)
         {
-            var errors = await files.VerifyFolderAsync($"{SchemaFolder}/{type}s", "config");
+            var handler = handlers.GetValidHandler(alias, options)?.Handler
+                ?? throw new InvalidOperationException($"Unavailable schema handler: {alias}.");
+            var errors = await files.VerifyFolderAsync($"{SchemaFolder}/{handler.DefaultFolder}", "config");
             if (errors.Count > 0)
-                throw new InvalidOperationException($"Invalid {type} schema: {string.Join("; ", errors)}");
+                throw new InvalidOperationException($"Invalid {alias} schema: {string.Join("; ", errors)}");
         }
 
         var sync = provider.GetRequiredService<ISyncService>();
-        var results = (await sync.StartupImportAsync([SchemaFolder], false,
-            new SyncHandlerOptions(SchemaSet))).ToList();
+        var results = (await sync.StartupImportAsync([SchemaFolder], false, options)).ToList();
 
-        var missing = SchemaTypes.Where(type => !results.Any(item => item.HandlerAlias == $"{type}Handler")).ToList();
+        var missing = schema.Handlers.Keys.Except(results.Select(item => item.HandlerAlias)).ToList();
         if (missing.Count > 0)
             throw new InvalidOperationException($"No schema results for: {string.Join(", ", missing)}.");
         if (results.ContainsErrors())

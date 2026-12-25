@@ -36,6 +36,7 @@ public static class SgfApplication
         var deploySchema = builder.Configuration.GetValue<bool>("SGFDevs:DeploySchema");
         if (deploySchema)
         {
+            builder.Configuration.AddJsonFile("appsettings.Deployed.json");
             DeployedSchema.Register(umbracoBuilder);
         }
 
