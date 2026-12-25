@@ -1,55 +1,58 @@
-# Springfield Devs Website
+# Springfield Devs
 
-![](https://pbs.twimg.com/profile_banners/2869149607/1567717351/1500x500)
+This is the source code for [sgf.dev](https://sgf.dev), the Springfield Devs community website. It's built with [Umbraco](https://umbraco.com/) and ASP.NET Core.
 
-## Prerequisites
-- [.NET SDK 10.x](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-- [Node.js 18.x](https://nodejs.org/en/download/)
+## Run the site locally
 
-## Local Installation Instructions
-
-There are a couple of ways to run this project depending on if you have a .NET IDE installed or just the CLI tools
-
-### Environment Specific Steps
-
-Local media uses SeaweedFS. With Docker Compose installed, run from the repo root:
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Docker with Compose](https://docs.docker.com/compose/install/). Start Docker, then run these commands from the root of a fresh clone:
 
 ```sh
 docker compose up -d
+dotnet run --project src/SgfDevs.Web
 ```
 
-The local bucket is created automatically at `http://localhost:8333`.
-The development launch profiles supply local-only credentials.
-Media persists across restarts; `docker compose down --volumes` deletes it.
+Umbraco installs automatically and imports the schema. Open the [local backoffice](http://localhost:15084/umbraco/) to create your first page.
 
-- Create an `Umbraco.sqlite.db` file in the `./src/SgfDevs.Web/umbraco/Data` directory
-  - Mac OS/Linux `mkdir -p ./src/SgfDevs.Web/umbraco/Data && touch ./src/SgfDevs.Web/umbraco/Data/Umbraco.sqlite.db`
-  - Windows `New-Item -ItemType Directory -Force -Path .\src\SgfDevs.Web\umbraco\Data; New-Item -ItemType File -Force -Path .\src\SgfDevs.Web\umbraco\Data\Umbraco.sqlite.db`
+To stop the site, press `Ctrl+C`, then run `docker compose down`. Your changes and uploads will still be there next time.
 
-#### CLI Tools
-- Navigate to the web project folder `cd src/SgfDevs.Web`
-- Use the `dotnet user-secrets` command to set your connection string
-  - `dotnet user-secrets set "ConnectionStrings:umbracoDbDSN" "Data Source=|DataDirectory|/Umbraco.sqlite.db;Cache=Shared;Foreign Keys=True;Pooling=True;Default Timeout=60"`
-- `dotnet run --launch-profile Umbraco.Web.UI`
-- Open the URL that's printed in the console in your browser
+## Local accounts and email
 
-#### .NET IDE e.g. Rider or Visual Studio (Windows)
-- Update your .NET User Secrets with a connection string
-  - Most IDEs have a shortcut to navigate to this file
-  - Reference `appsettings.json` for an example of the `ConnectionStrings` object
-    - Set `umbracoDbDSN` to something like `Data Source=|DataDirectory|/Umbraco.sqlite.db;Cache=Shared;Foreign Keys=True;Pooling=True;Default Timeout=60`
-  - You can also fall back to the CLI tools instructions
-- Your IDE will likely have some kind of run option, run this and it should launch your browser
+| Account | Sign in at | Username | Password |
+| --- | --- | --- | --- |
+| Umbraco admin | `/umbraco/` | `admin@example.test` | `LocalAdmin!123` |
 
-### Umbraco In-browser Steps
-- Once the site has been launched you should see an Umbraco screen to create a new account
-- Fill this out and wait a few seconds for Umbraco to install
-- Once you're redirected to the Admin, click on the Settings tab
-- Navigation to "uSync" under "Synchronization" in the left panel
-- Under the "Everything" card click the green "Import" button
-- Once this is finished navigate to the site's root url and you should see a functioning site
+Mailpit catches emails from the local site, including password resets. Open your inbox at [localhost:18025](http://localhost:18025/).
 
-## Building CSS
-- Navigate to the web project folder `cd src/SgfDevs.Web`
-- `npm install`
-- `npm run build` or to watch for changes `npm run css`
+## Working with Umbraco
+
+We use [uSync](https://docs.jumoo.co.uk/usync/) to keep the Umbraco schema in Git. For example, adding a field to the Event document type changes the schema. Filling in that field for a specific event changes the content.
+
+Make schema changes in your local backoffice. When you save, uSync writes the changes to [`uSync/v18`](src/SgfDevs.Web/uSync/v18). Review and commit those files with your code. After pulling changes, restart the site to import the latest schema.
+
+Each environment keeps its own content, media and member accounts. Never commit production data.
+
+## Running tests
+
+```sh
+dotnet test
+```
+
+## Editing styles
+
+You only need [Node.js](https://nodejs.org/) if you're editing styles. To recompile CSS whenever you save an SCSS file, run:
+
+```sh
+cd src/SgfDevs.Web
+npm ci
+npm run css
+```
+
+## Resetting your local site
+
+To start over, stop the site, delete `src/SgfDevs.Web/umbraco/Data` and run `docker compose down --volumes` from the repository root. This removes your local database and uploaded media.
+
+Run the [startup commands](#run-the-site-locally) again to create a fresh site.
+
+## Contributing
+
+Found a bug or have an idea for the site? [Open an issue](https://github.com/sgfdevs/sgf.dev/issues) or send us a pull request.
