@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
@@ -121,17 +122,12 @@ public class AccountController : SurfaceController
         if (!ModelState.IsValid)
             return CurrentUmbracoPage();
 
-        if (_memberService.GetByEmail(model.Email) != null)
-        {
-            ModelState.AddModelError("", "A member with that email already exists.");
-            return CurrentUmbracoPage();
-        }
+        var context = new ValidationContext(model, HttpContext.RequestServices, null);
+        await foreach (var error in model.ValidateAsync(context, HttpContext.RequestAborted))
+            ModelState.AddModelError(string.Empty, error.ErrorMessage);
 
-        if (_memberService.GetByUsername(model.Username) != null)
-        {
-            ModelState.AddModelError("", "Ope. This username is already taken.");
+        if (!ModelState.IsValid)
             return CurrentUmbracoPage();
-        }
 
         var fullName = model.FirstName + " " + model.LastName;
         var identityMember = MemberIdentityUser.CreateNew(model.Username, model.Email, "Member", true, fullName);
