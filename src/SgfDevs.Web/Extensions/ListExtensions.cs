@@ -18,7 +18,7 @@ public static class ListExtensions
 
         for (var i = 0; i < take; i++)
         {
-            var randomIndex = rng.Next(i, listCopy.Count);
+            var randomIndex = rng.Next(listCopy.Count);
 
             result.Add(listCopy[randomIndex]);
             listCopy.RemoveAt(randomIndex);
