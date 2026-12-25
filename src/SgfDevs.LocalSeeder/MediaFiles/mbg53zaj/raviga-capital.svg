@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="460" viewBox="0 0 640 460">
-  <title>Raviga Capital Management</title>
-  <path fill="#25394c" d="M0 0h640v460H0z"/>
-  <g transform="translate(84 190) scale(1.2)" fill="none" stroke="#fff" stroke-width="9">
-    <path d="M5 44V5h27q15 0 15 9t-15 10H5m25 0 20 20M76 44l25-38 26 38M84 32h34M141 2l24 37 25-37m37-2v44m81-34q-5-6-24-6-22 0-22 18t22 18q14 0 23-5V23h-23M336 44l26-38 26 38m-43-12h34"/>
-    <text x="0" y="66" stroke="none" fill="#fff" font-family="Arial, sans-serif" font-size="19" textLength="392" lengthAdjust="spacing">CAPITAL MANAGEMENT</text>
-  </g>
-</svg>

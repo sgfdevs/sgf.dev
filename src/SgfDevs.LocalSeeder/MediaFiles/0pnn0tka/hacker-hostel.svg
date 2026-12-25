@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="460" viewBox="0 0 640 460">
-  <title>Hacker Hostel</title>
-  <path fill="#19243a" d="M0 0h640v460H0z"/>
-  <circle fill="#fa9558" cx="381" cy="155" r="84"/>
-  <path fill="#19243a" stroke="#ffdc97" stroke-width="14" stroke-linejoin="round" d="M185 264V160l135-57 135 57v104z"/>
-  <path fill="#ffdc97" d="m145 169 175-75 175 75-6 14-169-72-169 72z"/>
-  <path stroke="#60dfc4" stroke-width="13" fill="none" d="m250 177 30 26-30 26m45-2h47"/>
-  <text x="320" y="358" text-anchor="middle" font-family="monospace" font-size="48" font-weight="bold" fill="#ffdc97">HACKER HOSTEL</text>
-</svg>
