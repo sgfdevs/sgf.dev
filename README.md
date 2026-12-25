@@ -17,7 +17,9 @@ Open [localhost:5173](http://localhost:5173).
 
 Run [the CMS locally](https://github.com/sgfdevs/cms.sgf.dev#run-the-site-locally) for pages that load content. The default CMS origin is `http://127.0.0.1:15084`. To use another instance, set `CMS_URL` in `.env` for development or in the server environment at runtime.
 
-Use `delivery` from `#lib/server/api/client.ts` in server code. The browser loads public media directly from the CDN.
+Use `getPageByPath` and `getContent` from `#lib/server/api/content.ts` for public content. Keep authenticated and preview requests on the uncached client. The browser loads media directly from the CDN.
+
+Outside development, all public reads share one in-memory cache of up to 200 results per server process. After 60 seconds, the next request returns the stored result and refreshes it in the background. Temporary CMS failures leave the last successful result available until eviction or restart. A confirmed removal or access change clears it.
 
 ### Updating the API client
 
@@ -32,6 +34,7 @@ Commit changes to `openapi/` and `src/lib/server/api/generated/` together. CI re
 - `npm run check` checks TypeScript and Svelte components. Warnings fail the check.
 - `npm run lint` runs Oxlint and checks formatting with Oxfmt.
 - `npm run format` formats the project and sorts Tailwind classes.
+- `npm test` runs the unit tests.
 - `npm run build` builds the Node.js server.
 - `npm start` runs the production build.
 

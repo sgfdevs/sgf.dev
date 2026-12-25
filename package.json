@@ -18,11 +18,13 @@
 		"api-client:generate": "orval",
 		"api-client:sync": "npm run openapi:fetch && npm run api-client:generate",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"test": "node --test tests/unit/*.test.ts",
 		"lint": "oxlint . && oxfmt --check .",
 		"format": "oxfmt --write ."
 	},
 	"dependencies": {
-		"cn": "^0.5.2"
+		"cn": "^0.5.2",
+		"lru-cache": "^11.6.6"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-node": "^6.0.8",
