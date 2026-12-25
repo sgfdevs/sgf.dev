@@ -18,6 +18,7 @@ updates:
   - package-ecosystem: "nuget"
     directories:
       - "/src/SgfDevs.Web"
+      - "/src/SgfDevs.LocalSeeder"
       - "/tests/SgfDevs.Tests"
     schedule:
       interval: "monthly"

@@ -6,6 +6,9 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/SgfDevs.LocalSeeder/SgfDevs.LocalSeeder.csproj">
+      <Build Solution="Release|*" Project="false" />
+    </Project>
     <Project Path="src/SgfDevs.Web/SgfDevs.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
