@@ -21,7 +21,10 @@ function validLink(href: string) {
 	if (href.startsWith('#') || href.startsWith('?')) return href !== '#';
 
 	const url = URL.parse(href);
-	return url && ['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol);
+	if (url?.protocol === 'http:' || url?.protocol === 'https:') {
+		return /^https?:\/\/[^/]/i.test(href.trimStart());
+	}
+	return url?.protocol === 'mailto:' || url?.protocol === 'tel:';
 }
 
 export function navigation(settings: SiteSettingsContentPropertiesModel, cmsOrigin: string) {
