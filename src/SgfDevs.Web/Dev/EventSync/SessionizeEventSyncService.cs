@@ -1,4 +1,3 @@
-#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -242,7 +241,7 @@ public class SessionizeEventSyncService
 
     private void SaveAndPublishContent(IContent content, string contentKind, bool clearSchedule = false)
     {
-        if (content.IsDirty() == false && content.IsCultureEdited(null!) == false)
+        if (!content.IsDirty())
         {
             return;
         }

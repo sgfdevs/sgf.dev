@@ -21,9 +21,9 @@ public class MemberConverter
         return new Member(publishedContent, _publishedValueFallback);
     }
 
-    public Member FromMember(IMember member)
+    public Member? FromMember(IMember member)
     {
         var content = _publishedMemberCache.Get(member);
-        return FromContent(content);
+        return content == null ? null : FromContent(content);
     }
 }

@@ -8,14 +8,14 @@
 @inject EventDisplayService _eventDisplayService;
 @{
     var now = _eventDisplayService.GetCurrentTime();
-    var upcomingPresentations = Umbraco.ContentAtRoot().First().Descendants<Presentation>()
-        .Where(p => p.Group?.Id == Model.Id)
-        .Where(p =>
-        {
-            var parentEvent = p.Parent<Event>();
-            return parentEvent != null && _eventDisplayService.IsCurrentOrUpcoming(parentEvent.Date, now);
-        })
-        .OrderBy(p => p.Parent<Event>()!.Date);
+    var upcomingPresentations = (
+        from presentation in Model.Root().Descendants<Presentation>()
+        where presentation.Group?.Id == Model.Id
+        let parentEvent = presentation.Parent<Event>()
+        where parentEvent != null && _eventDisplayService.IsCurrentOrUpcoming(parentEvent.Date, now)
+        orderby parentEvent.Date
+        select new { Presentation = presentation, EventName = parentEvent.Name }
+    ).ToList();
     var leaders = (Model.Leaders ?? []).ToArray();
 }
 
@@ -74,10 +74,10 @@
                     }
                 </div>
 
-                @if (Model.HasValue("GroupImage"))
+                @if (Model.GroupImage is { } image)
                 {
                     <div class="image">
-                        <img src="@Model.GroupImage.Url()" alt="@Model.Name" />
+                        <img src="@image.Url()" alt="@Model.Name" />
                     </div>
                 }
 
@@ -156,13 +156,13 @@
                 </div>
                 <!-- /.bio -->
 
-                @if (Model.HasValue("SkillTags"))
+                @if (Model.SkillTags is { } skills && skills.Any())
                 {
                     <div class="skills">
                         <h3>Skills</h3>
 
                         <div class="skill-list">
-                            @foreach (Tag skill in Model.SkillTags)
+                            @foreach (var skill in skills.OfType<Tag>())
                             {
                                 var skillName = string.IsNullOrEmpty(skill.DisplayName) ? skill.Name : skill.DisplayName;
                                 <a href="/directory/?skill=@skill.UrlSegment()" class="button outline skill">@skillName @*<span class="count">(0)</span>*@</a>
@@ -182,13 +182,13 @@
         @if (upcomingPresentations.Any())
         {
             <input name="tabs" type="radio" id="tab-2" class="tab" />
-            <label for="tab-2" class="label">Upcoming Events <span>@upcomingPresentations.Count()</span></label>
+            <label for="tab-2" class="label">Upcoming Events <span>@upcomingPresentations.Count</span></label>
             <div class="panel archive">
                 <h3>Events</h3>
                 <div class="cards grid">
-                    @foreach (Presentation presentation in upcomingPresentations)
+                    @foreach (var item in upcomingPresentations)
                     {
-                        var parentEvent = presentation.Parent<Event>();
+                        var presentation = item.Presentation;
                         var presenters = _presentationPresenterDisplayService.GetPresenters(presentation, 960);
                         var primaryPresenter = presenters.FirstOrDefault();
 
@@ -214,7 +214,7 @@
                                     {
                                         <dd>@presenter.Name</dd>
                                     }
-                                    <dd>@parentEvent.Name</dd>
+                                    <dd>@item.EventName</dd>
                                 </dl>
                                 <footer>
                                     <a href="#" class="button outline small">Details</a>
@@ -239,7 +239,7 @@
                         var memberTags = _memberTagDisplayService.GetDisplayMemberTags(leader);
                         <div class="card company_card">
                             <figure>
-                                <img src="@leader.ProfileImage.GetCropUrl(width: 960)" alt="@leader.Name">
+                                <img src="@(leader.ProfileImage?.GetCropUrl(width: 960) ?? "/images/pipey.jpg")" alt="@leader.Name">
                                 <figcaption>
                                     @foreach (var tagName in memberTags)
                                     {

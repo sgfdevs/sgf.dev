@@ -5,11 +5,11 @@
 
 @{
     var name = Model.FirstName + " " + Model.LastName;
-    var image = Model.ProfileImage != null ? Model.ProfileImage.GetCropUrl(width: 800) : "/images/pipey.jpg";
+    var image = Model.ProfileImage?.GetCropUrl(width: 800) ?? "/images/pipey.jpg";
     var memberTags = _memberTagDisplayService.GetDisplayMemberTags(Model);
     var joinDate = (Model.GetProperty("CreateDate")?.GetValue() as DateTime?)?.ToString("MMMM yyyy");
-    string url = null;
-    string urlDisplay = null;
+    string? url = null;
+    string? urlDisplay = null;
     if (Model.HasValue("WebsiteUrl") && !string.IsNullOrWhiteSpace(Model.WebsiteUrl))
     {
         url = Model.WebsiteUrl.StartsWith("http") ? Model.WebsiteUrl : $"https://{Model.WebsiteUrl}";
@@ -131,13 +131,13 @@
                     @Html.Raw(Model.AboutText)
                 </div>
 
-                @if (Model.HasValue("SkillsTags"))
+                @if (Model.SkillsTags is { } skills && skills.Any())
                 {
                     <div class="skills">
                         <h3>Skills</h3>
 
                         <div class="skill-list">
-                            @foreach (Tag skill in Model.SkillsTags)
+                            @foreach (var skill in skills.OfType<Tag>())
                             {
                                 var skillName = string.IsNullOrEmpty(skill.DisplayName) ? skill.Name : skill.DisplayName;
                                 <a href="/directory/?skill=@skill.UrlSegment()" class="button outline skill">@skillName @*<span class="count">(0)</span>*@</a>

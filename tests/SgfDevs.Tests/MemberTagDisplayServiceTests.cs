@@ -8,6 +8,13 @@ public class MemberTagDisplayServiceTests
     private readonly MemberTagDisplayService _service = new();
 
     [Fact]
+    public void GetDisplayMemberTags_IgnoresMissingTags()
+    {
+        Assert.Empty(_service.FormatDisplayMemberTags(null));
+        Assert.Equal(["Speaker"], _service.FormatDisplayMemberTags([null, "Speaker", " "]));
+    }
+
+    [Fact]
     public void GetDisplayMemberTags_KeepsNonSupportingTagsAndDedupesCaseInsensitive()
     {
         var result = _service.FormatDisplayMemberTags(["Founding Member", "founding member", "Speaker"]);

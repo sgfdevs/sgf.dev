@@ -1,4 +1,3 @@
-#nullable enable
 using System.Collections.Generic;
 using System.Linq;
 using Umbraco.Cms.Web.Common.PublishedModels;
@@ -37,11 +36,11 @@ public class PresentationPresenterDisplayService
                 case PresenterPicker presenterPicker when presenterPicker.Member != null:
                 {
                     var member = _memberConverter.FromContent(presenterPicker.Member);
-                    var memberUsername = member.Username?.ToLowerInvariant() ?? string.Empty;
+                    var memberUsername = member.Username?.ToLowerInvariant();
                     presenters.Add(new PresentationPresenterDisplay(
                         member.Name,
                         member.ProfileImage?.GetCropUrl(width: imageWidth) ?? FallbackImage,
-                        $"/member/{memberUsername}",
+                        string.IsNullOrWhiteSpace(memberUsername) ? null : $"/member/{memberUsername}",
                         _memberTagDisplayService.GetDisplayMemberTags(member).ToList()));
                     break;
                 }

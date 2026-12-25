@@ -11,8 +11,8 @@ namespace SgfDevs.Dev;
 public class NewsletterHelper
 {
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly string _endpoint;
-    private readonly string _listId;
+    private readonly string? _endpoint;
+    private readonly string? _listId;
 
     public NewsletterHelper(IConfiguration configuration, IHttpClientFactory httpClientFactory)
     {
@@ -23,6 +23,9 @@ public class NewsletterHelper
 
     public async Task<bool> Subscribe(string email)
     {
+        if (string.IsNullOrWhiteSpace(_endpoint) || string.IsNullOrWhiteSpace(_listId))
+            return false;
+
         try
         {
 
@@ -44,7 +47,7 @@ public class NewsletterHelper
 
             var result = await JsonSerializer.DeserializeAsync<SubscribeResponseDto>(jsonStream);
 
-            return result.Data;
+            return result?.Data == true;
         }
         catch (Exception e)
         {

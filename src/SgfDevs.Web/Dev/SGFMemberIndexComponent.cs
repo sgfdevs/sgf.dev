@@ -38,59 +38,38 @@ public class SGFMemberIndexComponent : IAsyncComponent
         return Task.CompletedTask;
     }
 
-    private void IndexProviderTransformingIndexValues(object sender, IndexingItemEventArgs e)
+    private void IndexProviderTransformingIndexValues(object? sender, IndexingItemEventArgs e)
     {
-        if (int.TryParse(e.ValueSet.Id, out var nodeId))
+        if (!int.TryParse(e.ValueSet.Id, out var nodeId))
+            return;
+
+        using var context = _umbracoContextFactory.EnsureUmbracoContext();
+        var skills = _memberService.GetById(nodeId)?.GetValue<string>("skillsTags");
+        if (skills == null)
+            return;
+
+        var names = new List<string>();
+        var keys = new List<string>();
+        var ids = new List<string>();
+        foreach (var value in skills.Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
-            //switch (e.ValueSet.ItemType)
-            //{
+            if (!UdiParser.TryParse(value, out var udi) || udi is not GuidUdi skillUdi ||
+                context.UmbracoContext.Content.GetById(skillUdi.Guid) is not Tag skill)
+                continue;
 
-            //}
-
-            using (var umbracoContext = _umbracoContextFactory.EnsureUmbracoContext())
-            {
-                var memberNode = _memberService.GetById(nodeId);
-
-                //if(memberNode != null && memberNode.Name.Contains("Myke"))
-                if(memberNode != null)
-                {
-                    //System.Diagnostics.Debugger.Launch();
-                    var skills = memberNode.GetValue("skillsTags");
-                    var skillsIndexValue = new List<string>();
-                    var skillKeysValue = new List<string>();
-                    var skillIdsValue = new List<string>();
-
-                    if (skills != null)
-                    {
-                        var skillGuids = skills.ToString().Split(',');
-
-                        foreach (var skillGuid in skillGuids)
-                        {
-                            //Udi.Parse(skillGuid)
-                            var udi = UdiParser.Parse(skillGuid);
-
-                            var skill = umbracoContext.UmbracoContext.Content.GetById(new GuidUdi(udi.UriValue).Guid) as Tag;
-                            skillsIndexValue.Add(string.IsNullOrEmpty(skill.DisplayName) ? skill.Name : skill.DisplayName);
-                            skillKeysValue.Add(skill.Key.ToString());
-                            skillIdsValue.Add(skill.Id.ToString());
-                        }
-
-                        var updatedValues = new Dictionary<string, IEnumerable<object>>();
-
-                        foreach (var kvp in e.ValueSet.Values)
-                        {
-                            updatedValues[kvp.Key] = kvp.Value;
-                        }
-
-                        updatedValues["skills"] = skillsIndexValue.ToArray();
-                        updatedValues["skillKeys"] = skillKeysValue.ToArray();
-                        updatedValues["skillIds"] = skillIdsValue.ToArray();
-
-                        e.SetValues(updatedValues);
-                    }
-                }
-            }
+            names.Add(string.IsNullOrEmpty(skill.DisplayName) ? skill.Name : skill.DisplayName);
+            keys.Add(skill.Key.ToString());
+            ids.Add(skill.Id.ToString());
         }
+
+        var updatedValues = new Dictionary<string, IEnumerable<object>>();
+        foreach (var (key, values) in e.ValueSet.Values)
+            updatedValues[key] = values;
+
+        updatedValues["skills"] = names;
+        updatedValues["skillKeys"] = keys;
+        updatedValues["skillIds"] = ids;
+        e.SetValues(updatedValues);
     }
 
     public Task TerminateAsync(bool isRestarting, CancellationToken cancellationToken)

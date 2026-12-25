@@ -4,7 +4,7 @@
 
 @{
     var company = Model.Parent<Company>();
-    ViewData["PageTitle"] = Model.Name + " at " + company.Name;
+    ViewData["PageTitle"] = company == null ? Model.Name : $"{Model.Name} at {company.Name}";
 }
 
 @section Head {
@@ -22,7 +22,10 @@
 }
 
 <div class="container job_details">
-    <h1>@company.Name</h1>
+    @if (company != null)
+    {
+        <h1>@company.Name</h1>
+    }
     <h2>@Model.Name</h2>
 
     <div>

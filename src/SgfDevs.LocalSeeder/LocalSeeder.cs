@@ -63,7 +63,8 @@ internal static class LocalSeeder
         var manager = provider.GetRequiredService<IMemberManager>();
         var secrets = new ConfigurationBuilder().AddUserSecrets("sgf-fixtures").Build();
         var password = secrets["MemberPassword"] ?? "LocalMember!123";
-        var profiles = JsonSerializer.Deserialize<Profile[]>(await File.ReadAllTextAsync("members.json"));
+        var profiles = JsonSerializer.Deserialize<Profile[]>(await File.ReadAllTextAsync("members.json"))
+            ?? throw new InvalidDataException("Expected an array of profiles in members.json.");
         foreach (var profile in profiles)
         {
             var member = members.CreateMember(profile.Username, $"{profile.Username}@example.test",
@@ -88,7 +89,8 @@ internal static class LocalSeeder
             }));
             members.Save(member);
 
-            var identity = await manager.FindByNameAsync(profile.Username);
+            var identity = await manager.FindByNameAsync(profile.Username)
+                ?? throw new InvalidOperationException($"Could not find the newly created member {profile.Username}.");
             if (!(await manager.AddPasswordAsync(identity, password)).Succeeded ||
                 !(await manager.AddToRolesAsync(identity, ["SGF Devs"])).Succeeded)
                 throw new InvalidOperationException($"Could not provision local member {profile.Username}. Check the password policy.");
@@ -109,5 +111,5 @@ internal static class LocalSeeder
 
     private sealed record Profile(Guid Key, string Username, string FirstName, string LastName,
         string JobTitle, string About, Guid Image, Guid Group, Guid Tag, Guid Skill,
-        string OfficerTitle = null, string OfficerBio = null);
+        string? OfficerTitle = null, string? OfficerBio = null);
 }

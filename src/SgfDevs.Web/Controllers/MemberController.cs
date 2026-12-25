@@ -39,7 +39,7 @@ public class MemberController : UmbracoPageController, IVirtualPageController
         _logger = logger;
     }
 
-    public IPublishedContent FindContent(ActionExecutingContext actionExecutingContext)
+    public IPublishedContent? FindContent(ActionExecutingContext actionExecutingContext)
     {
         var key = _documentUrlService.GetDocumentKeyByRoute("/member", null, null, false);
 
@@ -65,13 +65,11 @@ public class MemberController : UmbracoPageController, IVirtualPageController
         }
 
         var memberUser = await _memberManager.FindByNameAsync(username);
-        if (memberUser == null)
+        if (memberUser == null || _memberManager.AsPublishedMember(memberUser) is not { } content)
         {
             return NotFound();
         }
 
-        var member = _memberConverter.FromContent(_memberManager.AsPublishedMember(memberUser));
-
-        return View(member);
+        return View(_memberConverter.FromContent(content));
     }
 }
