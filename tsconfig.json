@@ -10,5 +10,5 @@
 			"package": "@sveltejs/ts-content-mapper"
 		}
 	],
-	"include": ["src", "scripts", "vite.config.ts", "orval.config.ts"]
+	"include": ["src", "scripts", "tests/unit", "vite.config.ts", "orval.config.ts"]
 }
