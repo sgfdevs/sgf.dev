@@ -365,46 +365,45 @@ for (const { name, read, good, malformed, replacement, expected } of [
 }
 
 test('member pickers follow approval changes without falling back to stale people', async (t) => {
+	const request = t.mock.method(globalThis, 'fetch');
+	const readOfficers = () => getPageByPath(homeId, '/officers/');
+	const readGroups = () => getContent({ filter: ['contentType:group'] });
+	const readPresentations = () => getContent({ filter: ['contentType:presentation'] });
+
 	const member = { name: 'Ada', tags: [] };
-	let approved = true;
-	let offline = false;
-	t.mock.method(globalThis, 'fetch', async (url: string) => {
-		if (offline) {
-			return new Response(null, { status: 503 });
-		}
-		const picks = approved ? [member] : [];
+	for (const { name, picks, picker } of [
+		{ name: 'approved', picks: [member], picker: { member } },
+		{ name: 'revoked', picks: [], picker: {} },
+		{ name: 'restored', picks: [member], picker: { member } }
+	]) {
+		const leadership = { ...page, contentType: 'leadership', properties: { officers: picks } };
 		const group = { ...page, contentType: 'group', properties: { leaders: picks } };
+		const presenter = { content: { contentType: 'presenterPicker', properties: picker } };
 		const presentation = {
 			...page,
 			contentType: 'presentation',
-			properties: {
-				presenters: {
-					items: [{ content: { contentType: 'presenterPicker', properties: { member: picks[0] } } }]
-				}
-			}
+			properties: { presenters: { items: [presenter] } }
 		};
-		if (url.includes('item/')) {
-			return Response.json({ ...page, contentType: 'leadership', properties: { officers: picks } });
-		}
-		return Response.json({
-			items: [url.includes('presentation') ? presentation : group],
-			total: 1
+		const groups = { items: [group], total: 1 };
+		const presentations = { items: [presentation], total: 1 };
+
+		request.mock.mockImplementation(async (input) => {
+			const url = new Request(input).url;
+			if (url.includes('item/')) {
+				return Response.json(leadership);
+			}
+			return Response.json(url.includes('presentation') ? presentations : groups);
 		});
-	});
-	const reads = [
-		() => getPageByPath(homeId, '/officers/'),
-		() => getContent({ filter: ['contentType:group'] }),
-		() => getContent({ filter: ['contentType:presentation'] })
-	];
-	for (approved of [true, false, true]) {
-		for (const read of reads) {
-			assert.equal(JSON.stringify((await read()).data).includes('Ada'), approved);
-		}
+
+		assert.deepEqual((await readOfficers()).data, leadership, `officers: ${name}`);
+		assert.deepEqual((await readGroups()).data, groups, `groups: ${name}`);
+		assert.deepEqual((await readPresentations()).data, presentations, `presentations: ${name}`);
 	}
-	offline = true;
-	for (const read of reads) {
-		assert.equal((await read()).status, 503);
-	}
+
+	request.mock.mockImplementation(async () => new Response(null, { status: 503 }));
+	assert.equal((await readOfficers()).status, 503, 'officers: offline');
+	assert.equal((await readGroups()).status, 503, 'groups: offline');
+	assert.equal((await readPresentations()).status, 503, 'presentations: offline');
 });
 
 test('discard permanent HTML responses without following redirects', async (t) => {
