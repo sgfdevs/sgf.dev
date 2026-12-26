@@ -43,6 +43,8 @@ export function renderMarkdown(source: string | null | undefined, cmsOrigin: str
 	return sanitizeContent(marked.parse(source ?? '', { async: false }), cmsOrigin);
 }
 
+export type PageBlocksData = ReturnType<typeof renderPageBlocks>;
+
 export function renderPageBlocks(blocks: ApiBlockListModel | null | undefined, cmsOrigin: string) {
 	return (blocks?.items ?? [])
 		.map(({ content: { contentType, properties } }) => {

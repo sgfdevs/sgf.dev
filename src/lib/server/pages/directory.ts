@@ -55,6 +55,8 @@ function publishedUrl(items: IApiContentModel[]) {
 	if (href?.startsWith('/') && validLink(href)) return href;
 }
 
+export type FeaturedMembersData = Awaited<ReturnType<typeof featuredMembers>>;
+
 export async function featuredMembers(home: IApiContentModel[]) {
 	const { total, members } = await getFeatured();
 	return {
@@ -63,6 +65,8 @@ export async function featuredMembers(home: IApiContentModel[]) {
 		directoryUrl: publishedUrl(home.filter((item) => item.contentType === 'directory'))
 	};
 }
+
+export type DirectoryData = Awaited<ReturnType<typeof loadDirectory>>;
 
 export async function loadDirectory(homeId: string, url: URL) {
 	const options = await getSkills().catch(handleContentError);

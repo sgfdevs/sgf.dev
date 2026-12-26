@@ -1,11 +1,11 @@
 <script lang="ts">
-	import type { jobListing } from '#lib/server/pages/jobs.ts';
+	import type { JobsData } from '#lib/server/pages/jobs.ts';
 
 	let {
 		jobs,
 		sponsorshipUrl
 	}: {
-		jobs: ReturnType<typeof jobListing>;
+		jobs: JobsData;
 		sponsorshipUrl: string | null;
 	} = $props();
 </script>

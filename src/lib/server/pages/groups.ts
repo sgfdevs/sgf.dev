@@ -8,6 +8,8 @@ import { renderMarkdown } from '#lib/server/page-blocks.ts';
 import { skills } from './skills.ts';
 import { presenters, upcomingEvents } from './events.ts';
 
+export type GroupsData = Awaited<ReturnType<typeof groupListing>>;
+
 export async function groupListing(id: string, hostGroupId?: string) {
 	const items = await getCollection({
 		fetch: `children:${id}`,
@@ -56,6 +58,8 @@ async function eventPresentations(event: { id: string; name?: string | null }, g
 	}
 	return talks;
 }
+
+export type GroupData = Awaited<ReturnType<typeof groupDetails>>;
 
 export async function groupDetails(group: GroupContentResponseModel) {
 	const items = await getCollection({

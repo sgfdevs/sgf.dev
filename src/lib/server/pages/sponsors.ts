@@ -4,6 +4,8 @@ import { imageSource } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { companiesInOrder } from './companies.ts';
 
+export type SponsorsData = ReturnType<typeof sponsorCards>;
+
 export function sponsorCards(items: IApiContentModel[], cmsOrigin: string) {
 	const sponsors = [];
 	for (const item of companiesInOrder(items)) {

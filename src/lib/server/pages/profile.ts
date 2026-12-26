@@ -8,6 +8,8 @@ import { sanitizeContent } from '#lib/server/page-blocks.ts';
 import { profileRoute, profileWebsite } from './profile-links.ts';
 import { skillHref } from './skills.ts';
 
+export type MemberProfileData = Awaited<ReturnType<typeof loadMemberProfile>>['profile'];
+
 export async function loadMemberProfile(path: string) {
 	const route = profileRoute(path);
 	if (!route) error(404);

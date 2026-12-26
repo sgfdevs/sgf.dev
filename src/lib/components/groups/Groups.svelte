@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { groupListing } from '#lib/server/pages/groups.ts';
+	import type { GroupsData } from '#lib/server/pages/groups.ts';
 
-	let { groups }: { groups: Awaited<ReturnType<typeof groupListing>> } = $props();
+	let { groups }: { groups: GroupsData } = $props();
 </script>
 
 <div

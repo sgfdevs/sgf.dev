@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { navigating, page } from '$app/state';
-	import type { loadDirectory } from '#lib/server/pages/directory.ts';
+	import type { DirectoryData } from '#lib/server/pages/directory.ts';
 	import { directoryFilters } from '#lib/directory-filters.ts';
 	import MemberCard from './MemberCard.svelte';
 
-	let { directory }: { directory: Awaited<ReturnType<typeof loadDirectory>> } = $props();
+	let { directory }: { directory: DirectoryData } = $props();
 
 	const pending = $derived(navigating.to?.url);
 	const { skills, filters } = $derived(

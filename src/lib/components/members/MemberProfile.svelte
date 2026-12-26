@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { snapshot } from '$app/navigation';
-	import type { loadMemberProfile } from '#lib/server/pages/profile.ts';
+	import type { MemberProfileData } from '#lib/server/pages/profile.ts';
 
-	let { profile }: { profile: Awaited<ReturnType<typeof loadMemberProfile>>['profile'] } = $props();
+	let { profile }: { profile: MemberProfileData } = $props();
 	let about: HTMLInputElement;
 	let archive: HTMLInputElement;
 

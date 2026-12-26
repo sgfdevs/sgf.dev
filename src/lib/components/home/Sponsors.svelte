@@ -1,11 +1,11 @@
 <script lang="ts">
-	import type { sponsorCards } from '#lib/server/pages/sponsors.ts';
+	import type { SponsorsData } from '#lib/server/pages/sponsors.ts';
 
 	let {
 		sponsors,
 		sponsorshipUrl
 	}: {
-		sponsors: ReturnType<typeof sponsorCards>;
+		sponsors: SponsorsData;
 		sponsorshipUrl: string | null;
 	} = $props();
 </script>

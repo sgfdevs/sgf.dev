@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { groupDetails } from '#lib/server/pages/groups.ts';
+	import type { GroupData } from '#lib/server/pages/groups.ts';
 
-	let { name, group }: { name: string; group: Awaited<ReturnType<typeof groupDetails>> } = $props();
+	let { name, group }: { name: string; group: GroupData } = $props();
 </script>
 
 <div class="mx-[5vmax] [&_a:focus-visible]:outline-none">

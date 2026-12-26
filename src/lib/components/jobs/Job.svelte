@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { loadJob } from '#lib/server/pages/details.ts';
+	import type { JobData } from '#lib/server/pages/details.ts';
 
-	let { job }: { job: Awaited<ReturnType<typeof loadJob>> } = $props();
+	let { job }: { job: JobData } = $props();
 </script>
 
 {#if job.company}

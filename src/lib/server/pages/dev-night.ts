@@ -4,6 +4,8 @@ import { getCollection } from '#lib/server/api/content.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { presenterHref, presenters, upcomingEvents } from './events.ts';
 
+export type DevNightData = NonNullable<Awaited<ReturnType<typeof devNight>>>;
+
 export async function devNight(items: IApiContentModel[], hostGroupId?: string) {
 	const [event] = upcomingEvents(items);
 	if (!event) return null;
