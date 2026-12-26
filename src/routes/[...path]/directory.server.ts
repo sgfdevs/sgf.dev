@@ -10,7 +10,24 @@ import { selectedSkills } from './directory-filters.ts';
 
 const getSkills = cachedContent(() => members.getApiDirectoryFiltersSkills());
 
-function memberCard({ name, location, image, url, tags }: DirectoryResult) {
+function isNonNegativeInteger(value: number | string) {
+	if (typeof value === 'string' && /^(0|[1-9]\d*)$/.test(value)) value = Number(value);
+	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function memberCard(member: DirectoryResult) {
+	if (!member) error(502, 'Invalid CMS response');
+	const { name, location, image, url, tags } = member;
+	if (
+		typeof name !== 'string' ||
+		typeof location !== 'string' ||
+		typeof image !== 'string' ||
+		(url !== null && typeof url !== 'string') ||
+		!Array.isArray(tags) ||
+		tags.some((tag) => typeof tag !== 'string')
+	)
+		error(502, 'Invalid CMS response');
+
 	return {
 		name,
 		location,
@@ -23,7 +40,7 @@ function memberCard({ name, location, image, url, tags }: DirectoryResult) {
 async function getFeatured() {
 	const result = await members.getApiDirectoryFeatured().catch(handleContentError);
 	if (result.status !== 200) error(503, 'Content is temporarily unavailable');
-	if (!Array.isArray(result.data?.members) || !/^\d+$/.test(String(result.data.total)))
+	if (!Array.isArray(result.data?.members) || !isNonNegativeInteger(result.data.total))
 		error(502, 'Invalid CMS response');
 	return result.data;
 }
@@ -31,7 +48,16 @@ async function getFeatured() {
 export async function loadDirectory(homeId: string, url: URL) {
 	const options = await getSkills().catch(handleContentError);
 	if (options.status !== 200) error(503, 'Content is temporarily unavailable');
-	if (!Array.isArray(options.data)) error(502, 'Invalid CMS response');
+	if (
+		!Array.isArray(options.data) ||
+		options.data.some(
+			(option) =>
+				typeof option?.name !== 'string' ||
+				!isNonNegativeInteger(option.id) ||
+				Number(option.id) === 0
+		)
+	)
+		error(502, 'Invalid CMS response');
 
 	const skills = selectedSkills(options.data, url);
 	const [registrations, results, featured] = await Promise.all([
