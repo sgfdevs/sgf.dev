@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { PageProps } from './$types';
+	import type { loadCompany } from '#lib/server/pages/details.ts';
 
-	let { company, name }: { company: NonNullable<PageProps['data']['company']>; name: string } =
+	let { company, name }: { company: Awaited<ReturnType<typeof loadCompany>>; name: string } =
 		$props();
 	const socials = $derived([
 		{ href: company.website, label: company.website, icon: '\uf0ac', globe: true },

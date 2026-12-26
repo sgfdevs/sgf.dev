@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { groupDetails } from '#lib/server/pages/groups.ts';
 
-	let { name, group }: { name: string; group: NonNullable<PageData['group']> } = $props();
+	let { name, group }: { name: string; group: Awaited<ReturnType<typeof groupDetails>> } = $props();
 </script>
 
 <div class="mx-[5vmax] [&_a:focus-visible]:outline-none">

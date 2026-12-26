@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { EventContentModel } from '#lib/server/api/generated/delivery.ts';
-import { presenterHref, presenters, upcomingEvents } from '../../src/routes/[...path]/events.ts';
+import { presenterHref, presenters, upcomingEvents } from '#lib/server/pages/events.ts';
 
 function event(id: string, date: string | null): EventContentModel {
 	return {

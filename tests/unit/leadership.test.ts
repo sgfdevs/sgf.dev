@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { PublicMember } from '#lib/server/api/generated/delivery.ts';
-import { leadershipMembers } from '../../src/routes/[...path]/leadership.server.ts';
+import { leadershipMembers } from '#lib/server/pages/leadership.ts';
 
 const cmsOrigin = 'https://cms.example.org';
 const member: PublicMember = {

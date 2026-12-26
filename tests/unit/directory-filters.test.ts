@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { directoryFilters } from '../../src/routes/[...path]/directory-filters.ts';
+import { directoryFilters } from '#lib/directory-filters.ts';
 
 const options = [
 	{ id: 42, name: 'Kotlin', key: 'k', isActive: false },

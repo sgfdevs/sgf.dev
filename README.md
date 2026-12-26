@@ -52,4 +52,4 @@ Commit changes to `openapi/` and `src/lib/server/api/generated/` together. CI re
 - `npm run build` builds the Node.js server.
 - `npm start` runs the production build.
 
-Use [shadcn-svelte](https://shadcn-svelte.com/) for UI components. Keep route-specific components next to the routes that use them.
+Use [shadcn-svelte](https://shadcn-svelte.com/) for UI components. Group page components by feature in `src/lib/components/`.

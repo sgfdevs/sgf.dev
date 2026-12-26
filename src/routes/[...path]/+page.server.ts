@@ -8,14 +8,14 @@ import {
 } from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
-import { loadCompany, loadJob } from './details.server.ts';
-import { devNight } from './dev-night.server.ts';
-import { featuredMembers, loadDirectory } from './directory.server.ts';
-import { groupDetails, groupListing } from './groups.server.ts';
-import { leadershipMembers } from './leadership.server.ts';
-import { jobListing } from './jobs.server.ts';
-import { loadMemberProfile } from './profile.server.ts';
-import { sponsorCards } from './sponsors.ts';
+import { loadCompany, loadJob } from '#lib/server/pages/details.ts';
+import { devNight } from '#lib/server/pages/dev-night.ts';
+import { featuredMembers, loadDirectory } from '#lib/server/pages/directory.ts';
+import { groupDetails, groupListing } from '#lib/server/pages/groups.ts';
+import { leadershipMembers } from '#lib/server/pages/leadership.ts';
+import { jobListing } from '#lib/server/pages/jobs.ts';
+import { loadMemberProfile } from '#lib/server/pages/profile.ts';
+import { sponsorCards } from '#lib/server/pages/sponsors.ts';
 import type { PageServerLoad } from './$types';
 
 export const trailingSlash = 'ignore';

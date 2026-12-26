@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { PageProps } from './$types';
+	import type { leadershipMembers } from '#lib/server/pages/leadership.ts';
 
-	type Members = NonNullable<PageProps['data']['leadership']>;
+	type Members = ReturnType<typeof leadershipMembers>;
 	let { members }: { members: Members } = $props();
 </script>
 

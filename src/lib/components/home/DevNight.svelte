@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { devNight } from '#lib/server/pages/dev-night.ts';
 
-	let { event }: { event: NonNullable<PageData['devNight']> } = $props();
+	let { event }: { event: NonNullable<Awaited<ReturnType<typeof devNight>>> } = $props();
 </script>
 
 <section

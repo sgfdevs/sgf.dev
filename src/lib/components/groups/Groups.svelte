@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { groupListing } from '#lib/server/pages/groups.ts';
 
-	let { groups }: { groups: NonNullable<PageData['groups']> } = $props();
+	let { groups }: { groups: Awaited<ReturnType<typeof groupListing>> } = $props();
 </script>
 
 <div

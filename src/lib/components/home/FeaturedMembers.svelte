@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import type { PageData } from './$types';
-	import MemberCard from './MemberCard.svelte';
+	import type { featuredMembers } from '#lib/server/pages/directory.ts';
+	import MemberCard from '#lib/components/members/MemberCard.svelte';
 
-	let { featured }: { featured: NonNullable<PageData['featured']> } = $props();
+	let { featured }: { featured: Awaited<ReturnType<typeof featuredMembers>> } = $props();
 	let scroller: HTMLDivElement;
 	let frame = 0;
 	let disabled = $state(0);

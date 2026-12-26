@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { sponsorCards } from '#lib/server/pages/sponsors.ts';
 
 	let {
 		sponsors,
 		sponsorshipUrl
 	}: {
-		sponsors: NonNullable<PageData['sponsors']>;
-		sponsorshipUrl: PageData['sponsorshipUrl'];
+		sponsors: ReturnType<typeof sponsorCards>;
+		sponsorshipUrl: string | null;
 	} = $props();
 </script>
 

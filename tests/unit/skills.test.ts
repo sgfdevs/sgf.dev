@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { skills } from '../../src/routes/[...path]/skills.ts';
+import { skills } from '#lib/server/pages/skills.ts';
 import type { TagContentModel } from '#lib/server/api/generated/delivery.ts';
 
 function directory(path: string) {

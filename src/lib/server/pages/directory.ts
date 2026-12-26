@@ -7,7 +7,7 @@ import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
 import type { DirectoryResult } from '#lib/server/api/generated/members.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
-import { selectedSkills } from './directory-filters.ts';
+import { selectedSkills } from '#lib/directory-filters.ts';
 
 const getSkills = cachedContent(() => members.getApiDirectoryFiltersSkills());
 
@@ -15,6 +15,8 @@ function isNonNegativeInteger(value: number | string) {
 	if (typeof value === 'string' && /^(0|[1-9]\d*)$/.test(value)) value = Number(value);
 	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
+
+export type MemberCardData = ReturnType<typeof memberCard>;
 
 function memberCard(member: DirectoryResult) {
 	if (!member) error(502, 'Invalid CMS response');
