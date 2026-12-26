@@ -323,17 +323,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeaturedMembers"
+                  "$ref": "#/components/schemas/DirectoryResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeaturedMembers"
+                  "$ref": "#/components/schemas/DirectoryResponse"
                 }
               },
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeaturedMembers"
+                  "$ref": "#/components/schemas/DirectoryResponse"
                 }
               }
             }
@@ -393,45 +393,33 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": [
+                  "integer",
+                  "string"
+                ],
+                "format": "int32"
               }
-            }
-          },
-          {
-            "name": "includeTotal",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "With includeTotal=true, the X-Directory-Total header contains the unfiltered directory count, even when no skills match.",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DirectoryResult"
-                  }
+                  "$ref": "#/components/schemas/DirectoryResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DirectoryResult"
-                  }
+                  "$ref": "#/components/schemas/DirectoryResponse"
                 }
               },
               "text/plain": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DirectoryResult"
-                  }
+                  "$ref": "#/components/schemas/DirectoryResponse"
                 }
               }
             }
@@ -571,12 +559,35 @@
           }
         }
       },
+      "DirectoryResponse": {
+        "required": [
+          "total",
+          "members"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DirectoryResult"
+            }
+          }
+        }
+      },
       "DirectoryResult": {
         "required": [
           "name",
           "location",
           "image",
-          "url",
+          "username",
           "tags"
         ],
         "type": "object",
@@ -590,11 +601,8 @@
           "image": {
             "type": "string"
           },
-          "url": {
-            "type": [
-              "null",
-              "string"
-            ]
+          "username": {
+            "type": "string"
           },
           "tags": {
             "type": "array",
@@ -639,29 +647,6 @@
           },
           "forward": {
             "type": "boolean"
-          }
-        }
-      },
-      "FeaturedMembers": {
-        "required": [
-          "total",
-          "members"
-        ],
-        "type": "object",
-        "properties": {
-          "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "members": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DirectoryResult"
-            }
           }
         }
       },
@@ -887,16 +872,11 @@
       "RedirectType": {},
       "SkillFilter": {
         "required": [
-          "name",
           "id",
-          "key",
-          "isActive"
+          "name"
         ],
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string"
-          },
           "id": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -905,12 +885,8 @@
             ],
             "format": "int32"
           },
-          "key": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "isActive": {
-            "type": "boolean"
+          "name": {
+            "type": "string"
           }
         }
       }

@@ -9,23 +9,20 @@ export interface DirectoryResult {
 	name: string;
 	location: string;
 	image: string;
-	/** @nullable */
-	url: string | null;
+	username: string;
 	tags: string[];
 }
 
-export interface FeaturedMembers {
+export interface DirectoryResponse {
 	/** @pattern ^-?(?:0|[1-9]\d*)$ */
 	total: number | string;
 	members: DirectoryResult[];
 }
 
 export interface SkillFilter {
-	name: string;
 	/** @pattern ^-?(?:0|[1-9]\d*)$ */
 	id: number | string;
-	key: string;
-	isActive: boolean;
+	name: string;
 }
 
 export interface ProblemDetails {
@@ -79,8 +76,8 @@ export interface MemberProfileResult {
 }
 
 export type GetApiDirectorySearchParams = {
-	skills?: string[];
-	includeTotal?: boolean;
+	/** @items.pattern ^-?(?:0|[1-9]\d*)$ */
+	skills?: (number | string)[];
 };
 
 export type GetApiMembersByUsernamePathParameters = {
@@ -195,10 +192,6 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 				});
 				return;
 			}
-
-			if (value !== undefined) {
-				normalizedParams.append(key, value === null ? 'null' : String(value));
-			}
 		});
 
 		const stringifiedParams = normalizedParams.toString();
@@ -269,17 +262,17 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 };
 
 export type getApiDirectoryFeaturedResponse200ApplicationJson = {
-	data: FeaturedMembers;
+	data: DirectoryResponse;
 	status: 200;
 };
 
 export type getApiDirectoryFeaturedResponse200TextJson = {
-	data: FeaturedMembers;
+	data: DirectoryResponse;
 	status: 200;
 };
 
 export type getApiDirectoryFeaturedResponse200TextPlain = {
-	data: FeaturedMembers;
+	data: DirectoryResponse;
 	status: 200;
 };
 
@@ -319,17 +312,17 @@ export type getApiDirectoryFiltersSkillsResponseSuccess = (
 export type getApiDirectoryFiltersSkillsResponse = getApiDirectoryFiltersSkillsResponseSuccess;
 
 export type getApiDirectorySearchResponse200ApplicationJson = {
-	data: DirectoryResult[];
+	data: DirectoryResponse;
 	status: 200;
 };
 
 export type getApiDirectorySearchResponse200TextJson = {
-	data: DirectoryResult[];
+	data: DirectoryResponse;
 	status: 200;
 };
 
 export type getApiDirectorySearchResponse200TextPlain = {
-	data: DirectoryResult[];
+	data: DirectoryResponse;
 	status: 200;
 };
 
