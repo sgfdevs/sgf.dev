@@ -992,6 +992,11 @@ export type getApiAccountProfileResponse401 = {
 	status: 401;
 };
 
+export type getApiAccountProfileResponse503 = {
+	data: ProblemDetails;
+	status: 503;
+};
+
 export type getApiAccountProfileResponseSuccess = (
 	| getApiAccountProfileResponse200ApplicationJson
 	| getApiAccountProfileResponse200TextJson
@@ -999,7 +1004,10 @@ export type getApiAccountProfileResponseSuccess = (
 ) & {
 	headers: Headers;
 };
-export type getApiAccountProfileResponseError = getApiAccountProfileResponse401 & {
+export type getApiAccountProfileResponseError = (
+	| getApiAccountProfileResponse401
+	| getApiAccountProfileResponse503
+) & {
 	headers: Headers;
 };
 
@@ -1022,12 +1030,18 @@ export type postApiAccountProfileResponse401 = {
 	status: 401;
 };
 
+export type postApiAccountProfileResponse503 = {
+	data: ProblemDetails;
+	status: 503;
+};
+
 export type postApiAccountProfileResponseSuccess = postApiAccountProfileResponse204 & {
 	headers: Headers;
 };
 export type postApiAccountProfileResponseError = (
 	| postApiAccountProfileResponse400
 	| postApiAccountProfileResponse401
+	| postApiAccountProfileResponse503
 ) & {
 	headers: Headers;
 };
