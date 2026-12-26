@@ -9,12 +9,12 @@ export function hasMemberCookie(cookies: Cookies) {
 	return Boolean(cookies.get(memberCookie));
 }
 
+function isMemberCookie(name: string) {
+	return name === memberCookie || /^\.AspNetCore\.Identity\.ApplicationC[1-9]\d*$/.test(name);
+}
+
 function isAccountCookie(name: string) {
-	return (
-		name === memberCookie ||
-		/^\.AspNetCore\.Identity\.ApplicationC[1-9]\d*$/.test(name) ||
-		/^\.AspNetCore\.Antiforgery\.[A-Za-z0-9_-]{11}$/.test(name)
-	);
+	return isMemberCookie(name) || /^\.AspNetCore\.Antiforgery\.[A-Za-z0-9_-]{11}$/.test(name);
 }
 
 function accountHeaders(cookies: Cookies, options: RequestInit) {
@@ -40,24 +40,73 @@ function accountHeaders(cookies: Cookies, options: RequestInit) {
 	return headers;
 }
 
-function relayCookies(cookies: Cookies, url: URL, headers: Headers) {
-	const localHttp =
-		url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+function hasCompleteIdentity(issued: Map<string, ReturnType<Cookies['parse']>>) {
+	const identity = issued.get(memberCookie)?.value;
+	if (!identity) {
+		return false;
+	}
+	if (!identity.startsWith('chunks-')) {
+		return true;
+	}
+	const chunks = /^chunks-([1-9]\d*)$/.exec(identity);
+	if (!chunks) {
+		return false;
+	}
 
-	for (const header of headers.getSetCookie()) {
-		const { name, value, expires, maxAge, sameSite, secure } = cookies.parse(header);
-		if (!isAccountCookie(name) || value === undefined) {
+	const count = Number(chunks[1]);
+	if (count > issued.size) {
+		return false;
+	}
+	for (let i = 1; i <= count; i++) {
+		if (!issued.get(`${memberCookie}C${i}`)?.value) {
+			return false;
+		}
+	}
+	return true;
+}
+
+function relayCookies(cookies: Cookies, url: URL, path: string, response: Response) {
+	const issued = new Map<string, ReturnType<Cookies['parse']>>();
+	for (const header of response.headers.getSetCookie()) {
+		const cookie = cookies.parse(header);
+		const { name, expires, maxAge } = cookie;
+		if (!isAccountCookie(name) || cookie.value === undefined) {
 			continue;
 		}
 
 		const expired = maxAge !== undefined ? maxAge <= 0 : expires && expires.getTime() <= Date.now();
-		cookies.set(name, value, {
+		if (expired) {
+			cookie.value = '';
+			cookie.maxAge = 0;
+		}
+		issued.set(name, cookie);
+	}
+
+	const signIn = path === '/api/account/login' || path === '/api/account/register';
+	if (response.status === 204 && signIn && !hasCompleteIdentity(issued)) {
+		throw new Error('Missing account identity');
+	}
+
+	if (response.status === 204 && path === '/api/account/logout') {
+		const incoming = cookies.getAll().map(({ name }) => name);
+		const names = new Set([memberCookie, ...incoming, ...issued.keys()]);
+		for (const name of names) {
+			if (isMemberCookie(name)) {
+				issued.set(name, { ...issued.get(name), name, value: '', maxAge: 0 });
+			}
+		}
+	}
+
+	const localHttp =
+		url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+	for (const { name, value, expires, maxAge, sameSite, secure } of issued.values()) {
+		cookies.set(name, value ?? '', {
 			path: '/',
 			httpOnly: true,
 			secure: secure || !localHttp,
 			sameSite: sameSite === 'strict' ? 'strict' : 'lax',
 			expires,
-			maxAge: expired ? 0 : maxAge
+			maxAge
 		});
 	}
 }
@@ -79,7 +128,7 @@ export function accountClient({ cookies, url }: Pick<RequestEvent, 'cookies' | '
 				redirect: 'manual',
 				signal
 			});
-			relayCookies(cookies, url, response.headers);
+			relayCookies(cookies, url, path, response);
 
 			const { status } = response;
 			const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();

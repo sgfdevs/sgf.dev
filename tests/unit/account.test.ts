@@ -85,7 +85,12 @@ test('rejects other generated APIs, absolute URLs and path escapes before sendin
 });
 
 test('POST forwards only account cookies and the supplied form token to the private origin', async (t) => {
-	const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }));
+	const headers = { 'set-cookie': `${member}=replacement; HttpOnly; SameSite=Lax` };
+	const fetch = t.mock.method(
+		globalThis,
+		'fetch',
+		async () => new Response(null, { status: 204, headers })
+	);
 	const { request } = browser({
 		[member]: 'chunks-2',
 		[`${member}C1`]: 'first',
@@ -120,6 +125,95 @@ test('POST forwards only account cookies and the supplied form token to the priv
 		requestverificationtoken: 'submitted',
 		cookie: `${member}=chunks-2; ${member}C1=first; ${member}C2=second; ${anti}=value%3B%20UMB_UCONTEXT%3Dother`
 	});
+});
+
+test('sign-in requires a complete live identity from the response before writing any cookies', async (t) => {
+	const prior = {
+		[member]: 'chunks-2',
+		[`${member}C1`]: 'old-first',
+		[`${member}C2`]: 'old-second'
+	};
+	const chunked = `${member}=chunks-2`;
+	const first = `${member}C1=first`;
+	const cases = {
+		missing: [],
+		'orphan chunks': [first, `${member}C2=second`],
+		empty: [`${member}=`],
+		expired: [`${member}=old; Expires=Thu, 01 Jan 1970 00:00:00 GMT`],
+		deleted: [`${member}=old; Max-Age=0`],
+		'invalid count': [`${member}=chunks-0`],
+		'missing second chunk': [`${anti}=new`, chunked, first],
+		'missing first chunk': [chunked, `${member}C2=second`, `${member}C3=extra`],
+		'empty chunk': [chunked, first, `${member}C2=`],
+		'expired chunk': [chunked, first, `${member}C2=second; Max-Age=-1`],
+		'deleted after issue': [`${member}=new`, `${member}=; Max-Age=0`]
+	};
+	const fetch = t.mock.method(globalThis, 'fetch');
+	for (const [reason, lines] of Object.entries(cases)) {
+		const headers = new Headers();
+		for (const line of lines) {
+			headers.append('set-cookie', line);
+		}
+		fetch.mock.mockImplementation(async () => new Response(null, { status: 204, headers }));
+		const { request, issued, cookies } = browser(prior);
+		await assert.rejects(
+			request('/api/account/login', { method: 'POST' }),
+			{ message: 'Account request failed' },
+			reason
+		);
+		assert.deepEqual(issued, [], reason);
+		assert.equal(cookies.get(`${member}C2`), 'old-second', reason);
+	}
+});
+
+test('registration accepts all declared chunks in any order and honors Max-Age over Expires', async (t) => {
+	const headers = new Headers();
+	headers.append('set-cookie', `${member}C2=second`);
+	headers.append(
+		'set-cookie',
+		`${member}=chunks-2; Max-Age=300; Expires=Thu, 01 Jan 1970 00:00:00 GMT`
+	);
+	headers.append('set-cookie', `${member}C1=first`);
+	t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204, headers }));
+	const { request, cookies } = browser({ [member]: 'old' });
+	const response = await request('/api/account/register', { method: 'POST' });
+	assert.equal(response.status, 204);
+	assert.equal(cookies.get(member), 'chunks-2');
+	assert.equal(cookies.get(`${member}C1`), 'first');
+	assert.equal(cookies.get(`${member}C2`), 'second');
+});
+
+test('logout clears incoming identity chunks even without Set-Cookie and leaves other cookies alone', async (t) => {
+	t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }));
+	const { request, issued, cookies } = browser({
+		[member]: 'chunks-1',
+		[`${member}C1`]: 'first',
+		[`${member}C3`]: 'orphan',
+		[`${member}C0`]: 'unrelated',
+		[anti]: 'token'
+	});
+	await request('/api/account/logout', { method: 'POST' });
+	assert.equal(hasMemberCookie(cookies), false);
+	assert.deepEqual(issued, [
+		`${member}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
+		`${member}C1=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
+		`${member}C3=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`
+	]);
+});
+
+test('logout preserves Secure deletions and relays antiforgery without renewing the identity', async (t) => {
+	const headers = new Headers();
+	headers.append('set-cookie', `${member}=; Max-Age=0; Secure`);
+	headers.append('set-cookie', `${member}C1=renewed; Secure`);
+	headers.append('set-cookie', `${anti}=new; SameSite=Strict`);
+	t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204, headers }));
+	const { request, issued } = browser({ [member]: 'old' }, 'http://localhost');
+	await request('/api/account/logout', { method: 'POST' });
+	assert.deepEqual(issued, [
+		`${member}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
+		`${member}C1=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
+		`${anti}=new; Path=/; HttpOnly; SameSite=Strict`
+	]);
 });
 
 test('sliding refresh stays host-only and affects only the originating request', async (t) => {

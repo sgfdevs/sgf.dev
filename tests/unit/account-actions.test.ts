@@ -22,6 +22,7 @@ const { submitAccount, logout } =
 env.deregister();
 
 const origin = 'https://site.test';
+const identity = '.AspNetCore.Identity.Application';
 const csrf = { __RequestVerificationToken: 'submitted' };
 
 function post(path: string, fields: Record<string, string> = csrf) {
@@ -37,8 +38,12 @@ function post(path: string, fields: Record<string, string> = csrf) {
 		getAll: () => Array.from(values, ([name, value]) => ({ name, value })),
 		parse: parseSetCookie,
 		serialize: (name, value, options) => stringifySetCookie({ name, value, ...options }),
-		set(name, value) {
-			values.set(name, value);
+		set(name, value, options) {
+			if (options?.maxAge === 0) {
+				values.delete(name);
+			} else {
+				values.set(name, value);
+			}
 		},
 		delete(name) {
 			values.delete(name);
@@ -58,6 +63,7 @@ const settings = {
 const pages = [
 	{ contentType: 'login', path: '/enter/', queryString: '?from=club' },
 	{ contentType: 'register', path: '/join/' },
+	{ contentType: 'profile', path: '/me/', queryString: '?from=join' },
 	{ contentType: 'forgottenPassword', path: '/recover/' },
 	{ contentType: 'resetPassword', path: '/choose/' }
 ].map(({ contentType, path, queryString }) => ({
@@ -66,7 +72,7 @@ const pages = [
 	route: { path, startItem, queryString }
 }));
 
-function mockCms(t: TestContext, respond: () => Response) {
+function mockCms(t: TestContext, respond: () => Response, published = pages) {
 	const accountCalls: Request[] = [];
 	t.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
 		const { pathname, searchParams } = new URL(url);
@@ -74,7 +80,7 @@ function mockCms(t: TestContext, respond: () => Response) {
 			accountCalls.push(new Request(url, options));
 			return respond();
 		}
-		const items = searchParams.has('fetch') ? pages : [settings, home];
+		const items = searchParams.has('fetch') ? published : [settings, home];
 		return Response.json(
 			{ items, total: items.length },
 			{ headers: { 'cache-control': 'no-store' } }
@@ -93,7 +99,7 @@ test('anonymous pages skip sessions; only GET forms fetch a token; member approv
 	assert.equal(await formToken(get, null), 'anonymous');
 	await assert.rejects(formToken(event, null), { status: 400 });
 
-	event.cookies.set('.AspNetCore.Identity.Application', 'member');
+	event.cookies.set(identity, 'member');
 	const member = { name: 'Example', requestToken: 'approved' };
 	data = { ...member, email: 'example@example.test' };
 	const session = await memberSession(get);
@@ -128,7 +134,8 @@ test('rejects cross-origin, missing and duplicate verification tokens before any
 });
 
 test('actions require their own published path and registration requires a profile destination', async (t) => {
-	const calls = mockCms(t, () => new Response(null, { status: 204 }));
+	const withoutProfile = pages.filter((page) => page.contentType !== 'profile');
+	const calls = mockCms(t, () => new Response(null, { status: 204 }), withoutProfile);
 	await assert.rejects(submitAccount(post('/join/'), 'login'), { status: 404 });
 	await assert.rejects(submitAccount(post('/join/'), 'register'), { status: 503 });
 	assert.equal(calls.length, 0);
@@ -212,16 +219,63 @@ test('recovery and reset use published redirects and show a static message once,
 	assert.equal(takeAccountMessage(reset, 'login'), undefined);
 });
 
-test('login and site-wide logout redirect to published Home only after CMS success', async (t) => {
-	let status = 204;
+test('login and registration do not redirect on a 204 with a missing or incomplete replacement', async (t) => {
+	const headers = new Headers();
+	const calls = mockCms(t, () => new Response(null, { status: 204, headers }));
+	const login = post('/enter/');
+	login.cookies.set(identity, 'prior');
+	await assert.rejects(submitAccount(login, 'login'), { status: 503 });
+	assert.equal(login.cookies.get(identity), 'prior');
+
+	const registration = post('/join/');
+	registration.cookies.set(identity, 'chunks-2');
+	registration.cookies.set(`${identity}C1`, 'old-first');
+	registration.cookies.set(`${identity}C2`, 'old-second');
+	headers.append('set-cookie', `${identity}=chunks-2`);
+	headers.append('set-cookie', `${identity}C1=new-first`);
+	await assert.rejects(submitAccount(registration, 'register'), { status: 503 });
+	assert.equal(registration.cookies.get(`${identity}C1`), 'old-first');
+	assert.deepEqual(
+		calls.map((request) => new URL(request.url).pathname),
+		['/api/account/login', '/api/account/register']
+	);
+});
+
+test('login and registration redirect to published destinations after setting the identity', async (t) => {
+	const headers = { 'set-cookie': `${identity}=signed-in; Path=/; HttpOnly; SameSite=Lax` };
+	mockCms(t, () => new Response(null, { status: 204, headers }));
+	const login = post('/enter/');
+	await assert.rejects(submitAccount(login, 'login'), { status: 303, location: '/club/' });
+	assert.equal(login.cookies.get(identity), 'signed-in');
+
+	const registration = post('/join/');
+	await assert.rejects(submitAccount(registration, 'register'), {
+		status: 303,
+		location: '/me/?from=join'
+	});
+	assert.equal(registration.cookies.get(identity), 'signed-in');
+});
+
+test('site-wide logout clears the identity and redirects home only after CMS success', async (t) => {
+	let status = 401;
 	mockCms(t, () => new Response(null, { status }));
-	const homeRedirect = { status: 303, location: '/club/' };
-	await assert.rejects(submitAccount(post('/enter/'), 'login'), homeRedirect);
-	await assert.rejects(logout(post('/events/')), homeRedirect);
-	status = 401;
-	await assert.rejects(logout(post('/events/')), { status });
-	status = 503;
-	await assert.rejects(submitAccount(post('/enter/'), 'login'), { status });
+	const denied = post('/events/');
+	denied.cookies.set(identity, 'prior');
+	await assert.rejects(logout(denied), { status });
+	assert.equal(denied.cookies.get(identity), 'prior');
+
+	status = 204;
+	const event = post('/events/');
+	event.cookies.set(identity, 'chunks-1');
+	event.cookies.set(`${identity}C1`, 'prior');
+	await assert.rejects(logout(event), { status: 303, location: '/club/' });
+	assert.equal(event.cookies.get(identity), undefined);
+	assert.equal(event.cookies.get(`${identity}C1`), undefined);
+});
+
+test('login preserves an unavailable CMS status', async (t) => {
+	mockCms(t, () => new Response(null, { status: 503 }));
+	await assert.rejects(submitAccount(post('/enter/'), 'login'), { status: 503 });
 });
 
 test('the conduct link uses the picked page or stays absent', () => {
