@@ -41,6 +41,10 @@ const settings = {
 	properties: { siteName: 'Published' }
 };
 
+function withSiteMetadata(metadata: object) {
+	return { ...settings, properties: { ...settings.properties, ...metadata } };
+}
+
 test('requires one published Home root and one Site Settings document', async (t) => {
 	const request = t.mock.method(globalThis, 'fetch');
 	async function read(items: unknown[], total = items.length) {
@@ -53,6 +57,14 @@ test('requires one published Home root and one Site Settings document', async (t
 	const published = { siteName: 'Published', homeId, homeUrl: '/' };
 	assert.deepEqual(await read([home, settings]), published);
 	assert.deepEqual(await read([settings, home]), published);
+	const defaults = { titleTemplate: null, defaultMetaDescription: null, defaultSocialImage: null };
+	assert.deepEqual(await read([home, withSiteMetadata(defaults)]), { ...published, ...defaults });
+	for (const invalid of [
+		{ defaultMetaDescription: false },
+		{ defaultSocialImage: [{ mediaType: 'Image', url: 1 }] }
+	]) {
+		await assert.rejects(read([home, withSiteMetadata(invalid)]), { status: 502 });
+	}
 	assert.deepEqual(
 		await read([{ ...home, route: { ...home.route, path: null } }, settings]),
 		published
@@ -141,61 +153,88 @@ test('malformed hero and card text never replace published blocks', async (t) =>
 	assert.equal((await read()).status, 200);
 });
 
-test('rejects invalid dates and routing metadata before caching pages and collections', async (t) => {
-	let item: unknown;
-	t.mock.method(globalThis, 'fetch', async (url: string) =>
-		Response.json(url.includes('take=') ? { items: [item], total: 1 } : item)
-	);
-	for (item of [
-		{ ...page, id: 'invalid' },
-		{ ...page, route: true },
-		{ ...page, properties: { blocks: { items: [null] } } },
-		{ ...settings, properties: { ...settings.properties, mainNavigation: { items: [null] } } },
-		{
-			...page,
-			contentType: 'presentation',
-			properties: { presenters: { items: [{ content: { contentType: 7 } }] } }
-		},
-		{
-			...page,
-			contentType: 'presentation',
-			properties: {
-				presenters: {
-					items: [
-						{
-							content: {
-								contentType: 'nonMemberPresenter',
-								properties: { profileImage: [{ url: 7 }] }
-							}
-						}
-					]
-				}
-			}
-		},
-		{ ...page, contentType: 'leadership', properties: { officers: {} } },
-		{ ...page, contentType: 'group', properties: { leaders: [null] } },
-		{ ...page, contentType: 'presentation', properties: { presenters: { items: [null] } } },
-		{ ...page, contentType: 'job' },
-		{ ...job, createDate: '2026-01-02[u-ca=hebrew]' },
-		{ ...event, properties: { date: '+275760-09-13T23:00:00' } },
-		{ ...job, route: { ...page.route, path: null } },
-		{ ...job, route: { ...page.route, path: '/', queryString: '/bad' } },
-		{ ...sponsor, name: null },
-		{ ...page, contentType: 'group', route: { ...page.route, path: null } },
-		{ ...page, route: {} },
-		{ ...page, route: { path: '/published/' } },
-		{ ...page, route: { ...page.route, startItem: { id: 42 } } },
-		{ ...page, route: { ...page.route, path: 42 } },
-		{ ...page, route: { ...page.route, path: '//bad' } },
-		{ ...page, route: { ...page.route, queryString: {} } }
-	]) {
-		await assert.rejects(getPageByPath(homeId, '/route/'), { status: 502 });
-		await assert.rejects(getContent({ take: 2 }), { status: 502 });
+test('rejects malformed content before caching pages and collections', async (t) => {
+	const request = t.mock.method(globalThis, 'fetch');
+	function respondWith(item: unknown) {
+		request.mock.mockImplementation(async (input) => {
+			const url = new Request(input).url;
+			return Response.json(url.includes('take=') ? { items: [item], total: 1 } : item);
+		});
 	}
 
-	item = settings;
-	await assert.rejects(getPageByPath(homeId, '/route/'), { status: 502 });
-	assert.deepEqual((await getContent({ take: 2 })).data, { items: [settings], total: 1 });
+	const invalidPresenter = { content: { contentType: 7 } };
+	const invalidGuest = {
+		content: {
+			contentType: 'nonMemberPresenter',
+			properties: { profileImage: [{ url: 7 }] }
+		}
+	};
+	const cases = {
+		'invalid content ID': { ...page, id: 'invalid' },
+		'boolean route': { ...page, route: true },
+		'null page block': { ...page, properties: { blocks: { items: [null] } } },
+		'array page title': { ...page, properties: { titleTag: [] } },
+		'numeric About description': { ...page, contentType: 'about', properties: { description: 1 } },
+		'boolean directory title': {
+			...page,
+			contentType: 'directory',
+			properties: { titleTag: false }
+		},
+		'object profile social image URL': {
+			...page,
+			contentType: 'memberProfile',
+			properties: { OgImage: [{ mediaType: 'Image', url: {} }] }
+		},
+		'null navigation block': {
+			...settings,
+			properties: { ...settings.properties, mainNavigation: { items: [null] } }
+		},
+		'numeric presenter content type': {
+			...page,
+			contentType: 'presentation',
+			properties: { presenters: { items: [invalidPresenter] } }
+		},
+		'numeric guest image URL': {
+			...page,
+			contentType: 'presentation',
+			properties: { presenters: { items: [invalidGuest] } }
+		},
+		'non-array officers': { ...page, contentType: 'leadership', properties: { officers: {} } },
+		'null group leader': { ...page, contentType: 'group', properties: { leaders: [null] } },
+		'null presenter block': {
+			...page,
+			contentType: 'presentation',
+			properties: { presenters: { items: [null] } }
+		},
+		'missing job creation date': { ...page, contentType: 'job' },
+		'non-ISO job calendar': { ...job, createDate: '2026-01-02[u-ca=hebrew]' },
+		'event date outside CMS range': { ...event, properties: { date: '+275760-09-13T23:00:00' } },
+		'null job path': { ...job, route: { ...page.route, path: null } },
+		'job query starting with a slash': {
+			...job,
+			route: { ...page.route, path: '/', queryString: '/bad' }
+		},
+		'null sponsor name': { ...sponsor, name: null },
+		'null group path': { ...page, contentType: 'group', route: { ...page.route, path: null } },
+		'empty route': { ...page, route: {} },
+		'missing start item': { ...page, route: { path: '/published/' } },
+		'numeric start item ID': { ...page, route: { ...page.route, startItem: { id: 42 } } },
+		'numeric path': { ...page, route: { ...page.route, path: 42 } },
+		'protocol-relative path': { ...page, route: { ...page.route, path: '//bad' } },
+		'object query string': { ...page, route: { ...page.route, queryString: {} } }
+	};
+
+	const readPage = () => getPageByPath(homeId, '/route/');
+	const readCollection = () => getContent({ take: 2 });
+	for (const [name, item] of Object.entries(cases)) {
+		respondWith(item);
+		await assert.rejects(readPage(), { status: 502 }, `page: ${name}`);
+		await assert.rejects(readCollection(), { status: 502 }, `collection: ${name}`);
+	}
+
+	respondWith(settings);
+	await assert.rejects(readPage(), { status: 502 }, 'page: settings without a path');
+	assert.deepEqual((await readCollection()).data, { items: [settings], total: 1 });
 });
 
 test('rejects pages beyond the requested limit or remaining total but allows removals', async (t) => {
@@ -252,6 +291,26 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		good: page,
 		malformed: { ...page, name: null },
 		replacement: { ...page, name: 'Updated' }
+	},
+	{
+		name: 'page metadata',
+		read: async () => (await getPageByPath(homeId, '/metadata/')).data,
+		good: {
+			...page,
+			properties: { titleTag: 'Published title', description: 'Published summary' }
+		},
+		malformed: { ...page, properties: { description: {} } },
+		replacement: { ...page, properties: { titleTag: null, description: null, OgImage: null } }
+	},
+	{
+		name: 'social image URL',
+		read: async () => (await getPageByPath(homeId, '/social-image/')).data,
+		good: {
+			...page,
+			properties: { OgImage: [{ mediaType: 'Image', url: '/published.jpg' }] }
+		},
+		malformed: { ...page, properties: { OgImage: [{ mediaType: 'Image' }] } },
+		replacement: { ...page, properties: { OgImage: [{ mediaType: 'Image', url: null }] } }
 	},
 	{
 		name: 'route only',
@@ -313,6 +372,14 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		malformed: { items: [settings] },
 		replacement: { items: [{ ...settings, properties: { siteName: 'Updated' } }, home], total: 2 },
 		expected: { siteName: 'Updated', homeId, homeUrl: '/' }
+	},
+	{
+		name: 'site metadata',
+		read: async () => (await getSiteSettings()).data,
+		good: { items: [home, withSiteMetadata({ titleTemplate: '{pageTitle}' })], total: 2 },
+		malformed: { items: [home, withSiteMetadata({ titleTemplate: 1 })], total: 2 },
+		replacement: { items: [home, withSiteMetadata({ defaultMetaDescription: 'New' })], total: 2 },
+		expected: { ...settings.properties, defaultMetaDescription: 'New', homeId, homeUrl: '/' }
 	},
 	{
 		name: 'skills',
