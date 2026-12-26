@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { profileRoute, profileWebsite } from '#lib/server/pages/profile-links.ts';
+import { profileHref, profileRoute, profileWebsite } from '#lib/server/pages/profile-links.ts';
 import { skillHref } from '#lib/server/pages/skills.ts';
 
 test('profile routes preserve the published parent and ASCII username case', () => {
@@ -39,6 +39,66 @@ test('profile paths decode ASCII letters and digits once without changing separa
 		'/people/%C3%A1/'
 	]) {
 		assert.equal(profileRoute(path), undefined);
+	}
+});
+
+const root = {
+	path: '/community/People/',
+	queryString: '?lang=en&from=A%2FB',
+	startItem: { id: 'site', path: null }
+};
+
+test('profile links keep the published root and query, lowercasing only presenter usernames', () => {
+	assert.equal(profileHref(root, 'Ada42'), '/community/People/Ada42?lang=en&from=A%2FB');
+	assert.equal(
+		profileHref({ ...root, path: '/community/People' }, 'Ada42', 'lowercase'),
+		'/community/People/ada42?lang=en&from=A%2FB'
+	);
+});
+
+test('profile links require an ASCII alphanumeric username before case conversion', () => {
+	for (const name of [
+		undefined,
+		null,
+		'',
+		' ',
+		' Ada',
+		'Ada\n',
+		'A/B',
+		'..',
+		'A-B',
+		'A_B',
+		'%41',
+		'Éva',
+		'K',
+		'Ada９'
+	]) {
+		assert.equal(profileHref(root, name), undefined);
+		assert.equal(profileHref(root, name, 'lowercase'), undefined);
+	}
+});
+
+test('profile links require a local navigable profile root and a safe query', () => {
+	assert.equal(profileHref(undefined, 'Ada'), undefined);
+	for (const path of [
+		null,
+		'',
+		'#',
+		'/',
+		'people/',
+		'//other/',
+		'/\\other/',
+		'/a//b/',
+		'/a/../b/',
+		'/people?lang=en',
+		'/people#bio',
+		'/a%2Fb/',
+		'/a\nb/'
+	]) {
+		assert.equal(profileHref({ ...root, path }, 'Ada'), undefined);
+	}
+	for (const queryString of ['/extra', 'lang=en', '?a=\\b', '?a=\nb']) {
+		assert.equal(profileHref({ ...root, queryString }, 'Ada'), undefined);
 	}
 });
 

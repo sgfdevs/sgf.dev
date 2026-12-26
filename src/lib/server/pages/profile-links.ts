@@ -1,3 +1,4 @@
+import type { IApiContentRouteModel } from '#lib/server/api/generated/delivery.ts';
 import { validLink } from '#lib/server/navigation.ts';
 
 export function profileRoute(path: string) {
@@ -8,6 +9,24 @@ export function profileRoute(path: string) {
 	if (decoded.includes('%')) return;
 	const match = decoded.match(/^(\/(?:[^/]+\/)+)([a-zA-Z0-9]+)\/$/);
 	if (match) return { parent: match[1], username: match[2] };
+}
+
+export function profileHref(
+	route: IApiContentRouteModel | undefined,
+	username?: string | null,
+	casing: 'preserve' | 'lowercase' = 'preserve'
+) {
+	if (!route?.path || !username) return;
+	const root = route.path.replace(/\/?$/, '/');
+	const path = root + username;
+	const parsed = profileRoute(path + '/');
+	if (parsed?.parent !== root || parsed.username !== username) return;
+	if (URL.parse(path, 'https://localhost')?.pathname !== path) return;
+
+	const query = route.queryString ?? '';
+	if (query && !query.startsWith('?')) return;
+	const href = root + (casing === 'lowercase' ? username.toLowerCase() : username) + query;
+	if (validLink(href)) return href;
 }
 
 export function profileWebsite(value: string | null) {

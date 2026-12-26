@@ -2,7 +2,8 @@ import { CMS_URL } from '$app/env/private';
 import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
 import { getCollection } from '#lib/server/api/content.ts';
 import { validLink } from '#lib/server/navigation.ts';
-import { presenterHref, presenters, upcomingEvents } from './events.ts';
+import { presenters, upcomingEvents } from './events.ts';
+import { profileHref } from './profile-links.ts';
 
 export type DevNightData = NonNullable<Awaited<ReturnType<typeof devNight>>>;
 
@@ -34,7 +35,7 @@ export async function devNight(items: IApiContentModel[], hostGroupId?: string) 
 			people: presenters(props?.presenters, CMS_URL).map(({ name, image, username }) => ({
 				name,
 				image,
-				href: presenterHref(profile, username)
+				href: profileHref(profile, username, 'lowercase')
 			}))
 		});
 	}
