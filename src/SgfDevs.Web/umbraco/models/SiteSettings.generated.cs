@@ -114,6 +114,14 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		public virtual global::System.Collections.Generic.IEnumerable<global::Umbraco.Cms.Core.Models.Link> SocialLinks => this.Value<global::System.Collections.Generic.IEnumerable<global::Umbraco.Cms.Core.Models.Link>>(_publishedValueFallback, "socialLinks");
 
 		///<summary>
+		/// Sponsorship page: Choose the published page for the Post a Job and Become a Sponsor links.
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "18.4.0+69c16c9")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("sponsorshipPage")]
+		public virtual global::Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent SponsorshipPage => this.Value<global::Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent>(_publishedValueFallback, "sponsorshipPage");
+
+		///<summary>
 		/// Title template: Example: {pageTitle} | {siteName}. A page's custom title tag overrides this template.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "18.4.0+69c16c9")]
