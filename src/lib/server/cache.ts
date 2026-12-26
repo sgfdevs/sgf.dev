@@ -9,14 +9,15 @@ type CacheOptions<T> = {
 type Entry = { value: unknown };
 type Refresh = () => Promise<Entry & { action: Action }>;
 
-// Rejecting a refresh tells lru-cache to evict it. Cold callers still need the value.
-class Discard {
+// lru-cache evicts rejected fetches but passes the rejection to callers without a stale entry.
+class UncachedResult {
 	value: unknown;
 	constructor(value: unknown) {
 		this.value = value;
 	}
 }
 
+const staleRetryDelayMs = 5_000;
 let nextId = 0;
 
 const cache = new LRUCache<string, Entry, Refresh>({
@@ -30,16 +31,17 @@ const cache = new LRUCache<string, Entry, Refresh>({
 			if (action === 'store') {
 				return { value };
 			}
+
 			if (action === 'discard' || !stale) {
-				throw new Discard(value);
+				throw new UncachedResult(value);
 			}
 		} catch (error) {
-			if (!stale || error instanceof Discard) {
+			if (!stale || error instanceof UncachedResult) {
 				throw error;
 			}
 		}
 
-		options.ttl = 5_000;
+		options.ttl = staleRetryDelayMs;
 		return stale;
 	}
 });
@@ -65,7 +67,7 @@ export function cached<Args extends unknown[], T>(
 				}
 			})
 			.catch((error: unknown) => {
-				if (error instanceof Discard) {
+				if (error instanceof UncachedResult) {
 					return error;
 				}
 				throw error;
