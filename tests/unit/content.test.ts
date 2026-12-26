@@ -562,6 +562,29 @@ test('group presentation batches omit unpublished events on the next read', asyn
 	]);
 });
 
+test('group details show the first talk in an empty batch on the next read', async (t) => {
+	const upcoming = { ...event, properties: { date: '2099-01-01T18:00:00' } };
+	let batch = Response.json(empty);
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		const query = new URL(url).searchParams.get('fetch');
+		return query === `descendants:${homeId}` ? collection([upcoming]) : batch;
+	});
+
+	assert.deepEqual((await groupDetails(group)).presentations, []);
+
+	const talk = {
+		...page,
+		id: crypto.randomUUID(),
+		contentType: 'presentation',
+		name: 'Opening',
+		properties: { group: [{ id: group.id }], parentEventId: upcoming.id }
+	};
+	batch = Response.json({ items: [talk], total: 1 });
+	const { presentations } = await groupDetails(group);
+	const titles = presentations.map((item) => item.title);
+	assert.deepEqual(titles, [talk.name]);
+});
+
 test('group talks reject an event in a presentation batch and retry the same batch', async (t) => {
 	const upcoming = {
 		...event,

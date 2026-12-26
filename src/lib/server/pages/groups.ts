@@ -44,7 +44,7 @@ export async function groupListing(id: string, hostGroupId?: string) {
 const eventBatchSize = 40;
 
 async function presentationsByEvent(eventIds: string[]) {
-	const items = await getCollection(presentationQuery(eventIds));
+	const items = await getCollection({ ...presentationQuery(eventIds), cache: 'no-store' });
 	const presentations = items.filter((item) => item.contentType === 'presentation');
 	return Map.groupBy(presentations, ({ properties }) => {
 		const parentId = properties?.parentEventId;
