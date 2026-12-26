@@ -17,9 +17,12 @@ const { getCollection, getContent, getPageByPath, getSiteSettings } =
 	await import('../../src/lib/server/api/content.ts');
 const { getSkillFilters } = await import('../../src/lib/server/pages/directory.ts');
 const { cachedContent } = await import('../../src/lib/server/api/cached-content.ts');
+const { loadMemberProfile } = await import('../../src/lib/server/pages/profile.ts');
 env.deregister();
 
-const startItem = { id: crypto.randomUUID(), path: 'root' };
+const homeId = crypto.randomUUID();
+const startItem = { id: homeId, path: 'renamed' };
+const home = { contentType: 'home', id: homeId, route: { path: '/', startItem } };
 const page = {
 	id: crypto.randomUUID(),
 	contentType: 'page',
@@ -37,6 +40,87 @@ const settings = {
 	properties: { siteName: 'Published' }
 };
 
+test('requires one published Home root and one Site Settings document', async (t) => {
+	const request = t.mock.method(globalThis, 'fetch');
+	async function read(items: unknown[], total = items.length) {
+		request.mock.mockImplementation(async () =>
+			Response.json({ items, total }, { headers: { 'cache-control': 'no-store' } })
+		);
+		return (await getSiteSettings()).data;
+	}
+
+	const published = { siteName: 'Published', homeId, homeUrl: '/' };
+	assert.deepEqual(await read([home, settings]), published);
+	assert.deepEqual(await read([settings, home]), published);
+	assert.deepEqual(
+		await read([{ ...home, route: { ...home.route, path: null } }, settings]),
+		published
+	);
+	assert.equal(await read([home]), null);
+	assert.equal(await read([settings]), null);
+	assert.equal(await read([settings, settings]), null);
+	assert.equal(await read([home, home]), null);
+	assert.equal(await read([home, settings], 3), null);
+	assert.equal(await read([{ ...home, id: crypto.randomUUID() }, settings]), null);
+
+	await assert.rejects(read([{ ...home, id: 'tags' }, settings]), { status: 502 });
+	await assert.rejects(read([{ ...home, route: { ...home.route, path: '//bad' } }, settings]), {
+		status: 502
+	});
+	await assert.rejects(read([home, { ...settings, properties: { siteName: 42 } }]), {
+		status: 502
+	});
+});
+
+test('the published Home GUID scopes both the Delivery request and the page cache', async (t) => {
+	const other = crypto.randomUUID();
+	const requested: (string | null)[] = [];
+	t.mock.method(globalThis, 'fetch', async (_url: string, options: RequestInit) => {
+		const id = new Headers(options.headers).get('Start-Item');
+		requested.push(id);
+		return Response.json({ ...page, route: { path: '/same/', startItem: { id } } });
+	});
+	await getPageByPath(home.id, '/same/');
+	await getPageByPath(home.id, '/same/');
+	await getPageByPath(other, '/same/');
+	assert.deepEqual(requested, [home.id, other]);
+});
+
+test('a different tree evicts the page and throws a 404 instead of triggering profile fallback', async (t) => {
+	let now = 100;
+	t.mock.method(performance, 'now', () => now);
+	let item: unknown = page;
+	t.mock.method(globalThis, 'fetch', async () => Response.json(item));
+	const read = () => getPageByPath(homeId, '/tree/');
+	assert.deepEqual((await read()).data, page);
+	now += 61_000;
+	item = {
+		...page,
+		route: { path: null, startItem: { ...startItem, id: crypto.randomUUID() } }
+	};
+	assert.deepEqual((await read()).data, page);
+	await setImmediate();
+	await assert.rejects(read(), { status: 404 });
+});
+
+test('a published profile root without a trailing slash resolves its virtual child', async (t) => {
+	const paths: string[] = [];
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		paths.push(decodeURIComponent(new URL(url).pathname));
+		if (url.includes('/api/members/')) return new Response(null, { status: 404 });
+		return Response.json({
+			...page,
+			contentType: 'memberProfile',
+			route: { path: '/club/People', startItem }
+		});
+	});
+	await assert.rejects(loadMemberProfile(homeId, '/club/People/MiXeD42/'), { status: 404 });
+	assert.deepEqual(paths, [
+		'/umbraco/delivery/api/v2/content/item//club/People/',
+		'/api/members/MiXeD42'
+	]);
+});
+
 test('malformed hero and card text never replace published blocks', async (t) => {
 	const block = (contentType: string, properties: unknown) => ({
 		content: { contentType, properties }
@@ -45,7 +129,7 @@ test('malformed hero and card text never replace published blocks', async (t) =>
 	t.mock.method(globalThis, 'fetch', async () =>
 		Response.json({ ...page, properties: { blocks: { items } } })
 	);
-	const read = () => getPageByPath('/blocks/');
+	const read = () => getPageByPath(homeId, '/blocks/');
 	items = [block('hero', { introduction: 1 })];
 	await assert.rejects(read(), { status: 502 });
 	items = [block('cardGrid', { cards: { items: [block('card', { description: {} })] } })];
@@ -102,12 +186,12 @@ test('rejects invalid dates and routing metadata before caching pages and collec
 		{ ...page, route: { ...page.route, path: '//bad' } },
 		{ ...page, route: { ...page.route, queryString: {} } }
 	]) {
-		await assert.rejects(getPageByPath('/route/'), { status: 502 });
+		await assert.rejects(getPageByPath(homeId, '/route/'), { status: 502 });
 		await assert.rejects(getContent({ take: 2 }), { status: 502 });
 	}
 
 	item = settings;
-	await assert.rejects(getPageByPath('/route/'), { status: 502 });
+	await assert.rejects(getPageByPath(homeId, '/route/'), { status: 502 });
 	assert.deepEqual((await getContent({ take: 2 })).data, { items: [settings], total: 1 });
 });
 
@@ -144,7 +228,7 @@ for (const [header, value] of [
 		t.mock.method(performance, 'now', () => now);
 		let next = () => Response.json(page);
 		t.mock.method(globalThis, 'fetch', async () => next());
-		const read = () => getPageByPath('/private/');
+		const read = () => getPageByPath(homeId, '/private/');
 
 		for (const body of ['{}', '', '{', 'null', JSON.stringify({ ...page, route: {} })]) {
 			next = () => Response.json(page);
@@ -161,14 +245,14 @@ for (const [header, value] of [
 for (const { name, read, good, malformed, replacement, expected } of [
 	{
 		name: 'page',
-		read: async () => (await getPageByPath('/published/')).data,
+		read: async () => (await getPageByPath(homeId, '/published/')).data,
 		good: page,
 		malformed: { ...page, name: null },
 		replacement: { ...page, name: 'Updated' }
 	},
 	{
 		name: 'route only',
-		read: async () => (await getPageByPath('/published/', { fields: 'route' })).data,
+		read: async () => (await getPageByPath(homeId, '/published/', { fields: 'route' })).data,
 		good: page,
 		malformed: { ...page, route: { path: '/published/' } },
 		replacement: { ...page, name: 'Updated' }
@@ -222,10 +306,10 @@ for (const { name, read, good, malformed, replacement, expected } of [
 	{
 		name: 'site settings',
 		read: async () => (await getSiteSettings()).data,
-		good: { items: [settings], total: 1 },
+		good: { items: [settings, home], total: 2 },
 		malformed: { items: [settings] },
-		replacement: { items: [{ ...settings, properties: { siteName: 'Updated' } }], total: 1 },
-		expected: { siteName: 'Updated', homeUrl: '/' }
+		replacement: { items: [{ ...settings, properties: { siteName: 'Updated' } }, home], total: 2 },
+		expected: { siteName: 'Updated', homeId, homeUrl: '/' }
 	},
 	{
 		name: 'skills',
@@ -300,7 +384,7 @@ test('member pickers follow approval changes without falling back to stale peopl
 		});
 	});
 	const reads = [
-		() => getPageByPath('/officers/'),
+		() => getPageByPath(homeId, '/officers/'),
 		() => getContent({ filter: ['contentType:group'] }),
 		() => getContent({ filter: ['contentType:presentation'] })
 	];
@@ -321,7 +405,7 @@ test('discard permanent HTML responses without following redirects', async (t) =
 		return next();
 	});
 	for (const status of [301, 410]) {
-		const read = () => getPageByPath('/moved-' + status + '/');
+		const read = () => getPageByPath(homeId, '/moved-' + status + '/');
 		next = () => Response.json(page);
 		await read();
 		now += 61_000;
