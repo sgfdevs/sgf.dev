@@ -6,7 +6,7 @@ import { getCollection, handleContentError } from '#lib/server/api/content.ts';
 import type { DirectoryResult } from '#lib/server/api/generated/members.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
-import { directoryFilters } from './directory-filters.ts';
+import { selectedSkills } from './directory-filters.ts';
 
 const getSkills = cachedContent(() => members.getApiDirectoryFiltersSkills());
 
@@ -33,7 +33,7 @@ export async function loadDirectory(homeId: string, url: URL) {
 	if (options.status !== 200) error(503, 'Content is temporarily unavailable');
 	if (!Array.isArray(options.data)) error(502, 'Invalid CMS response');
 
-	const { skills, filters } = directoryFilters(options.data, url);
+	const skills = selectedSkills(options.data, url);
 	const [registrations, results, featured] = await Promise.all([
 		getCollection({
 			fetch: `descendants:${homeId}`,
@@ -50,8 +50,7 @@ export async function loadDirectory(homeId: string, url: URL) {
 	const href = register?.path && register.path + (register.queryString ?? '');
 	return {
 		total: featured?.total ?? results.data.length,
-		selected: skills.length,
-		filters,
+		filters: options.data.map(({ id, name }) => ({ id, name })),
 		members: results.data.map(memberCard),
 		registerUrl: href?.startsWith('/') && validLink(href) ? href : undefined
 	};

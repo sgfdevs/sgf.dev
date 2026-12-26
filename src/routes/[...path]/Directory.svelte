@@ -1,8 +1,18 @@
 <script lang="ts">
+	import { navigating, page } from '$app/state';
 	import type { PageData } from './$types';
+	import { directoryFilters } from './directory-filters.ts';
 	import MemberCard from './MemberCard.svelte';
 
 	let { directory }: { directory: NonNullable<PageData['directory']> } = $props();
+
+	const pending = $derived(navigating.to?.url);
+	const { skills, filters } = $derived(
+		directoryFilters(
+			directory.filters,
+			pending?.pathname === page.url.pathname ? pending : page.url
+		)
+	);
 </script>
 
 <div class="rounded-[27px] bg-navy px-[46px] py-[30px]">
@@ -29,8 +39,7 @@
 		class="rounded-[27px] bg-[#f4f4f4]"
 		aria-label="Directory skills"
 		data-sveltekit-preload-data="off"
-		data-sveltekit-noscroll
-		data-sveltekit-keepfocus
+		data-sveltekit-reset="false"
 	>
 		<ul class="flex text-[14px] font-semibold tracking-[0.5px] text-navy uppercase">
 			<li class="flex items-center border-r border-[#e6e6e6] py-5 pr-[22px] pl-8">
@@ -40,18 +49,18 @@
 				class="flex cursor-pointer items-center border-r border-[#e6e6e6] bg-[#e6e6e6] px-[25px] py-5"
 			>
 				Skills
-				{#if directory.selected}
+				{#if skills.length}
 					<span
 						class="flex size-[18px] translate-x-[6px] -translate-y-0.5 items-center justify-center rounded-full bg-sky-blue text-[12px] font-bold text-white"
 					>
-						{directory.selected}
+						{skills.length}
 					</span>
 				{/if}
 				<span class="ml-[14px] translate-y-0.5 font-icon" aria-hidden="true">&#xf078;</span>
 			</li>
 		</ul>
 		<ul class="flex flex-wrap border-t border-[#e6e6e6] px-6 pt-6 pb-[14px]">
-			{#each directory.filters as filter}
+			{#each filters as filter}
 				<li class="mr-2.5 mb-2.5 flex">
 					<a
 						href={filter.href}
