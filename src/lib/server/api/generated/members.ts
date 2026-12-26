@@ -80,6 +80,7 @@ export interface MemberProfileResult {
 
 export type GetApiDirectorySearchParams = {
 	skills?: string[];
+	includeTotal?: boolean;
 };
 
 export type GetApiMembersByUsernamePathParameters = {
@@ -193,6 +194,10 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 					normalizedParams.append(key, v === null ? 'null' : String(v));
 				});
 				return;
+			}
+
+			if (value !== undefined) {
+				normalizedParams.append(key, value === null ? 'null' : String(value));
 			}
 		});
 
