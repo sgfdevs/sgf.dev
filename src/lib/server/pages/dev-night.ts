@@ -2,7 +2,7 @@ import { CMS_URL } from '$app/env/private';
 import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
 import { getCollection } from '#lib/server/api/content.ts';
 import { validLink } from '#lib/server/navigation.ts';
-import { presenters, upcomingEvents } from './events.ts';
+import { presentationQuery, presenters, upcomingEvents } from './events.ts';
 import { profileHref } from './profile-links.ts';
 
 export type DevNightData = NonNullable<Awaited<ReturnType<typeof devNight>>>;
@@ -12,11 +12,7 @@ export async function devNight(items: IApiContentModel[], hostGroupId?: string) 
 	if (!event) return null;
 
 	const profile = items.find((item) => item.contentType === 'memberProfile')?.route;
-	const children = await getCollection({
-		fetch: `children:${event.id}`,
-		filter: ['contentType:presentation'],
-		fields: 'properties[group,presenters,meetupURL]'
-	});
+	const children = await getCollection(presentationQuery(event.id));
 	const talks = [];
 	for (const item of children) {
 		if (item.contentType !== 'presentation') continue;
