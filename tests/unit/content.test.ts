@@ -465,7 +465,8 @@ test('serves stale pages through outages, retries and replaces them after recove
 test('propagates a cold failure and never caches an error response', async () => {
 	let calls = 0;
 	const read = cachedContent(async () => {
-		if (++calls === 1) {
+		calls += 1;
+		if (calls === 1) {
 			throw new Error('offline');
 		}
 		return calls === 2 ? response('offline', 503) : response('recovered');

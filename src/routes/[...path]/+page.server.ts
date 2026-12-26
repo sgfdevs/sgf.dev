@@ -8,12 +8,11 @@ import {
 } from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
-import { loadCompany, loadJob } from '#lib/server/pages/details.ts';
+import { loadCompany, loadJob, loadJobs } from '#lib/server/pages/details.ts';
 import { devNight } from '#lib/server/pages/dev-night.ts';
 import { featuredMembers, loadDirectory } from '#lib/server/pages/directory.ts';
 import { groupDetails, groupListing } from '#lib/server/pages/groups.ts';
 import { leadershipMembers } from '#lib/server/pages/leadership.ts';
-import { jobListing } from '#lib/server/pages/jobs.ts';
 import { loadMemberProfile } from '#lib/server/pages/profile.ts';
 import { sponsorCards } from '#lib/server/pages/sponsors.ts';
 import type { PageServerLoad } from './$types';
@@ -120,16 +119,7 @@ export const load = (async ({ url, parent }) => {
 		group: page.contentType === 'group' ? await groupDetails(page) : null,
 		company: page.contentType === 'company' ? await loadCompany(page) : null,
 		job,
-		jobs:
-			page.contentType === 'jobs'
-				? jobListing(
-						await getCollection({
-							fetch: `descendants:${homeId}`,
-							filter: ['contentType:companies,company,job'],
-							fields: 'properties[location,employmentType,compensation]'
-						})
-					)
-				: null,
+		jobs: page.contentType === 'jobs' ? await loadJobs(homeId) : null,
 		blocks:
 			page.contentType === 'page' ||
 			page.contentType === 'about' ||

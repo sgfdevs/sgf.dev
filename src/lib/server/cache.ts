@@ -52,7 +52,8 @@ export function cached<Args extends unknown[], T>(
 		return load;
 	}
 
-	const id = nextId++;
+	const id = nextId;
+	nextId += 1;
 	return async (...args: Args): Promise<T> => {
 		const key = JSON.stringify([id, ...args]);
 		const entry = await cache

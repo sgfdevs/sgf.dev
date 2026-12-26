@@ -22,6 +22,10 @@
 		}
 	}
 
+	function toggleDropdown(id: string) {
+		expanded = expanded === id ? undefined : id;
+	}
+
 	function dismiss(event: Event) {
 		const target = event.target;
 		if (!(target instanceof Element)) {
@@ -109,7 +113,7 @@
 							class="group inline-block w-fit text-left uppercase max-lg:pb-[7px] lg:leading-[normal]"
 							aria-expanded={expanded === item.id}
 							aria-controls="nav-{item.id}"
-							onclick={() => (expanded = expanded === item.id ? undefined : item.id)}
+							onclick={() => toggleDropdown(item.id)}
 						>
 							{item.label}
 							<span
