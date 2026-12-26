@@ -37,7 +37,6 @@ export const load = (async ({ url, parent }) => {
 	if (result.status !== 200) error(503, 'Content is temporarily unavailable');
 
 	const page = result.data;
-	if (!page?.route?.path || !page.name) error(502, 'Invalid CMS response');
 	if (page.route.path !== path) error(404);
 
 	let meta;

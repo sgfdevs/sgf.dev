@@ -1,17 +1,211 @@
 import { error } from '@sveltejs/kit';
-import { delivery } from './client';
-import { cachedContent } from './cached-content';
+import { validLink } from '../navigation.ts';
+import { cachedContent, type ContentClient } from './cached-content.ts';
 import type {
+	ApiBlockListModel,
+	ApiLinkModel,
 	GetContentItemByPathParams,
 	GetContentParams,
-	IApiContentResponseModel
-} from './generated/delivery';
+	IApiContentResponseModel,
+	PublicMember
+} from './generated/delivery.ts';
 
-export const getPageByPath = cachedContent((path: string, params?: GetContentItemByPathParams) =>
-	delivery.getContentItemByPath({ path }, params, { headers: { 'Start-Item': 'home' } })
+function hasText(value: unknown): value is string {
+	return typeof value === 'string' && value.length > 0;
+}
+
+function optionalText(value: unknown) {
+	return value == null || typeof value === 'string';
+}
+
+function validId(value: string) {
+	return (
+		hasText(value) &&
+		/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value) &&
+		value !== '00000000-0000-0000-0000-000000000000'
+	);
+}
+
+function canCache(item: IApiContentResponseModel) {
+	return (
+		item.contentType !== 'leadership' &&
+		item.contentType !== 'group' &&
+		item.contentType !== 'presentation'
+	);
+}
+
+function validMember(member: PublicMember) {
+	return (
+		typeof member?.name === 'string' &&
+		Array.isArray(member.tags) &&
+		member.tags.every((tag) => typeof tag === 'string') &&
+		[
+			member.username,
+			member.imageUrl,
+			member.firstName,
+			member.lastName,
+			member.city,
+			member.state,
+			member.officerTitle,
+			member.officerBio
+		].every(optionalText)
+	);
+}
+
+function validLinks(links: ApiLinkModel[] | null | undefined) {
+	return (
+		links == null ||
+		(Array.isArray(links) &&
+			links.every(
+				(link) =>
+					hasText(link?.linkType) &&
+					[link.title, link.url, link.queryString, link.route?.path, link.route?.queryString].every(
+						optionalText
+					)
+			))
+	);
+}
+
+function validBlocks(blocks: ApiBlockListModel | null | undefined): boolean {
+	if (blocks == null) return true;
+	if (!Array.isArray(blocks.items)) return false;
+	return blocks.items.every((block) => {
+		const content = block?.content;
+		if (!hasText(content?.contentType)) return false;
+		const { contentType, properties } = content;
+		switch (contentType) {
+			case 'navigationLink':
+				return validLinks(properties?.link);
+			case 'navigationDropdown':
+				return optionalText(properties?.label) && validLinks(properties?.links);
+			case 'cardGrid':
+				return validBlocks(properties?.cards);
+			case 'hero':
+				return (
+					optionalText(properties?.heading) &&
+					optionalText(properties?.introduction) &&
+					validLinks(properties?.button)
+				);
+			case 'card':
+				return (
+					optionalText(properties?.heading) &&
+					optionalText(properties?.description) &&
+					validLinks(properties?.button)
+				);
+			case 'markdown':
+				return optionalText(properties?.content);
+			case 'richTextEditor':
+				return properties?.content == null || typeof properties.content.markup === 'string';
+			case 'presenterPicker':
+				return properties?.member == null || validMember(properties.member);
+			case 'nonMemberPresenter': {
+				const images = properties?.profileImage;
+				return (
+					optionalText(properties?.presenterName) &&
+					(images == null ||
+						(Array.isArray(images) && images.every((image) => hasText(image?.url))))
+				);
+			}
+			default:
+				return true;
+		}
+	});
+}
+
+function validPickers(item: IApiContentResponseModel) {
+	if (item.contentType === 'siteSettings') {
+		const props = item.properties;
+		return (
+			validBlocks(props?.mainNavigation) &&
+			validLinks(props?.footerLinks) &&
+			validLinks(props?.socialLinks)
+		);
+	}
+	if (
+		item.contentType === 'page' ||
+		item.contentType === 'about' ||
+		item.contentType === 'memberProfile'
+	)
+		return validBlocks(item.properties?.blocks);
+	if (item.contentType === 'presentation') return validBlocks(item.properties?.presenters);
+	if (item.contentType === 'group' || item.contentType === 'leadership') {
+		const picks =
+			item.contentType === 'group'
+				? [item.properties?.leaders]
+				: [item.properties?.officers, item.properties?.boardOfDirectors, item.properties?.history];
+		return picks.every((list) => list == null || (Array.isArray(list) && list.every(validMember)));
+	}
+	return true;
+}
+
+function validContent(item: IApiContentResponseModel) {
+	const route = item?.route;
+	if (
+		item?.contentType === 'job' ||
+		item?.contentType === 'group' ||
+		(item?.contentType === 'company' && item.properties?.isSponsor)
+	) {
+		if (!route?.path || !hasText(item.name)) return false;
+	}
+	try {
+		let date;
+		if (item?.contentType === 'job') {
+			if (!hasText(item.createDate)) return false;
+			date = Temporal.PlainDate.from(item.createDate);
+		} else if (item?.contentType === 'event' && item.properties?.date != null) {
+			if (!hasText(item.properties.date)) return false;
+			date = Temporal.PlainDateTime.from(item.properties.date);
+		}
+		// Temporal accepts calendars and extended years outside Umbraco's DateTime range.
+		if (date && (date.calendarId !== 'iso8601' || date.year < 1 || date.year > 9999)) return false;
+	} catch {
+		return false;
+	}
+	return (
+		hasText(item?.contentType) &&
+		validPickers(item) &&
+		validId(item.id) &&
+		validId(route?.startItem?.id) &&
+		optionalText(route.queryString) &&
+		(route.path === null ||
+			(hasText(route.path) &&
+				route.path.startsWith('/') &&
+				validLink(route.path + (route.queryString ?? ''))))
+	);
+}
+
+export const getPageByPath = cachedContent(
+	async ({ delivery }, path: string, params?: GetContentItemByPathParams) => {
+		const result = await delivery.getContentItemByPath({ path }, params, {
+			headers: { 'Start-Item': 'home' }
+		});
+		if (result.status !== 200) return result;
+		const page = result.data;
+		if (!validContent(page) || !page.route.path || !hasText(page.name))
+			error(502, 'Invalid CMS response');
+		return { ...result, cacheable: canCache(page), data: { ...page, name: page.name } };
+	}
 );
 
-export const getContent = cachedContent((params: GetContentParams) => delivery.getContent(params));
+async function readContent({ delivery }: ContentClient, params: GetContentParams) {
+	const result = await delivery.getContent(params);
+	if (result.status !== 200) return result;
+	const page = result.data;
+	const { skip = 0, take } = params;
+	if (
+		!Array.isArray(page?.items) ||
+		!Number.isSafeInteger(page.total) ||
+		page.total < 0 ||
+		(take !== undefined && page.items.length > take) ||
+		page.items.length > Math.max(0, page.total - skip) ||
+		(!page.items.length && skip < page.total && take !== 0) ||
+		!page.items.every(validContent)
+	)
+		error(502, 'Invalid CMS response');
+	return { ...result, cacheable: page.items.every(canCache) };
+}
+
+export const getContent = cachedContent(readContent);
 
 export async function getCollection(params: GetContentParams) {
 	const items: IApiContentResponseModel[] = [];
@@ -24,22 +218,20 @@ export async function getCollection(params: GetContentParams) {
 		}).catch(handleContentError);
 		if (result.status !== 200) error(503, 'Content is temporarily unavailable');
 		const page = result.data;
-		if (!Array.isArray(page?.items) || !Number.isInteger(page.total) || page.total < 0)
-			error(502, 'Invalid CMS response');
 		items.push(...page.items);
 		if (items.length >= page.total) return items;
-		if (!page.items.length) error(502, 'Invalid CMS response');
 	}
 }
 
-export const getSiteSettings = cachedContent(async () => {
-	const result = await delivery.getContent({ filter: ['contentType:siteSettings,home'], take: 2 });
+export const getSiteSettings = cachedContent(async (client) => {
+	const result = await readContent(client, { filter: ['contentType:siteSettings,home'], take: 2 });
 	if (result.status !== 200) return result;
 
 	const { items, total } = result.data;
 	const settings = items.filter((item) => item.contentType === 'siteSettings');
 	const properties = settings[0]?.properties;
 	const siteName = properties?.siteName;
+	if (siteName != null && typeof siteName !== 'string') error(502, 'Invalid CMS response');
 
 	// Returning null evicts previously published settings, even during a background refresh.
 	if (total > items.length || settings.length !== 1 || !siteName?.trim()) {
