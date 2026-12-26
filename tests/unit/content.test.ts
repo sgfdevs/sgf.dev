@@ -16,6 +16,7 @@ const env = registerHooks({
 });
 const { getCollection, getContent, getPageByPath, getSiteSettings } =
 	await import('../../src/lib/server/api/content.ts');
+const { accountLinks } = await import('../../src/lib/server/pages/account-links.ts');
 const { getSkillFilters } = await import('../../src/lib/server/pages/directory.ts');
 const { cachedContent } = await import('../../src/lib/server/api/cached-content.ts');
 const { loadMemberProfile } = await import('../../src/lib/server/pages/profile.ts');
@@ -57,6 +58,11 @@ test('requires one published Home root and one Site Settings document', async (t
 	const published = { siteName: 'Published', homeId, homeUrl: '/' };
 	assert.deepEqual(await read([home, settings]), published);
 	assert.deepEqual(await read([settings, home]), published);
+	const linkedHome = { ...home, route: { startItem, path: '/club/', queryString: '?a=1&b=%2F' } };
+	assert.deepEqual(await read([settings, linkedHome]), {
+		...published,
+		homeUrl: '/club/?a=1&b=%2F'
+	});
 	const defaults = { titleTemplate: null, defaultMetaDescription: null, defaultSocialImage: null };
 	assert.deepEqual(await read([home, withSiteMetadata(defaults)]), { ...published, ...defaults });
 	for (const invalid of [
@@ -83,6 +89,78 @@ test('requires one published Home root and one Site Settings document', async (t
 	await assert.rejects(read([home, { ...settings, properties: { siteName: 42 } }]), {
 		status: 502
 	});
+});
+
+test('account links use one public route lookup for the published Home children', async (t) => {
+	const items = [
+		{
+			...page,
+			contentType: 'login',
+			route: { startItem, path: '/sign-in/', queryString: '?a=1&b=%2F' }
+		},
+		{ ...page, contentType: 'register', route: { startItem, path: '/join/' } },
+		{ ...page, contentType: 'profile', route: { startItem, path: '/settings/' } },
+		{ ...page, contentType: 'forgottenPassword', route: { startItem, path: '/recover/' } },
+		{ ...page, contentType: 'resetPassword', route: { startItem, path: '/choose/' } }
+	];
+	const request = t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+		const params = new URL(url).searchParams;
+		assert.equal(params.get('fetch'), `children:${homeId}`);
+		assert.deepEqual(params.getAll('filter'), [
+			'contentType:login,register,profile,forgottenPassword,resetPassword'
+		]);
+		assert.equal(params.get('fields'), 'route');
+		const headers = new Headers(init.headers);
+		assert.equal(headers.has('Preview'), false);
+		assert.equal(headers.has('Cookie'), false);
+		return Response.json(
+			{ items, total: items.length },
+			{ headers: { 'cache-control': 'no-store' } }
+		);
+	});
+
+	assert.deepEqual(await accountLinks(homeId), {
+		login: '/sign-in/?a=1&b=%2F',
+		register: '/join/',
+		profile: '/settings/',
+		forgottenPassword: '/recover/',
+		resetPassword: '/choose/'
+	});
+	assert.equal(request.mock.callCount(), 1);
+});
+
+test('account links omit missing, ambiguous and unrelated routes without guessing paths', async (t) => {
+	const otherRoot = { ...startItem, id: crypto.randomUUID() };
+	const items = [
+		{ ...page, contentType: 'login' },
+		{ ...page, contentType: 'register', route: { startItem, path: '/join/' } },
+		{ ...page, contentType: 'register', route: { startItem, path: '/another/' } },
+		{ ...page, contentType: 'profile', route: { startItem: otherRoot, path: '/settings/' } },
+		{ ...page, contentType: 'memberProfile' },
+		{ ...page, contentType: 'resetPassword', route: { startItem, path: null } }
+	];
+	t.mock.method(globalThis, 'fetch', async () =>
+		Response.json({ items, total: items.length }, { headers: { 'cache-control': 'no-store' } })
+	);
+
+	assert.deepEqual(await accountLinks(homeId), { login: '/published/' });
+});
+
+test('account links reject unsafe paths and invalid query suffixes', async (t) => {
+	const request = t.mock.method(globalThis, 'fetch');
+	async function read(path: string, queryString = '') {
+		const login = { ...page, contentType: 'login', route: { startItem, path, queryString } };
+		request.mock.mockImplementation(async () =>
+			Response.json({ items: [login], total: 1 }, { headers: { 'cache-control': 'no-store' } })
+		);
+		return accountLinks(homeId);
+	}
+
+	assert.deepEqual(await read('/sign-in/', '/other/'), {});
+	assert.deepEqual(await read('/sign-in/../other/'), {});
+	assert.deepEqual(await read('/sign-in//other/'), {});
+	await assert.rejects(read('//other.test/'), { status: 502 });
+	await assert.rejects(read('/sign-in/', '?a=\\bad'), { status: 502 });
 });
 
 test('the published Home GUID scopes both the Delivery request and the page cache', async (t) => {
