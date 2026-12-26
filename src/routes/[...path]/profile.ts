@@ -1,7 +1,12 @@
 import { validLink } from '#lib/server/navigation.ts';
 
 export function profileRoute(path: string) {
-	const match = path.match(/^(\/(?:[^/]+\/)+)([a-zA-Z0-9]+)\/$/);
+	const decoded = path.replace(/%[\da-f]{2}/gi, (escape) => {
+		const char = String.fromCharCode(parseInt(escape.slice(1), 16));
+		return /[a-zA-Z0-9]/.test(char) ? char : escape;
+	});
+	if (decoded.includes('%')) return;
+	const match = decoded.match(/^(\/(?:[^/]+\/)+)([a-zA-Z0-9]+)\/$/);
 	if (match) return { parent: match[1], username: match[2] };
 }
 

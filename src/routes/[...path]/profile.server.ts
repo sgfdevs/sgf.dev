@@ -12,12 +12,24 @@ export async function loadMemberProfile(path: string) {
 	const route = profileRoute(path);
 	if (!route) error(404);
 
-	const parent = await getPageByPath(route.parent, { fields: 'route' }).catch(handleContentError);
+	let parentPath = route.parent;
+	let parent = await getPageByPath(parentPath, { fields: 'route' }).catch(handleContentError);
+	if (parent.status === 404 && parentPath !== parentPath.toLowerCase()) {
+		parentPath = parentPath.toLowerCase();
+		parent = await getPageByPath(parentPath, { fields: 'route' }).catch(handleContentError);
+	}
 	if ([401, 403, 404].includes(parent.status)) error(404);
 	if (parent.status !== 200) error(503, 'Content is temporarily unavailable');
 	const root = parent.data;
 	if (!root?.route?.path) error(502, 'Invalid CMS response');
-	if (root.contentType !== 'memberProfile' || root.route.path !== route.parent) error(404);
+	if (root.contentType !== 'memberProfile' || root.route.path !== parentPath) error(404);
+
+	const candidate = parentPath + route.username + '/';
+	if (candidate !== path) {
+		const page = await getPageByPath(candidate, { fields: 'route' }).catch(handleContentError);
+		if ([200, 401, 403].includes(page.status)) error(404);
+		if (page.status !== 404) error(503, 'Content is temporarily unavailable');
+	}
 
 	const result = await members
 		.getApiMembersByUsername({ username: route.username })

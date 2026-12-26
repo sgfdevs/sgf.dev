@@ -20,6 +20,28 @@ test('profile routes preserve the published parent and ASCII username case', () 
 	}
 });
 
+test('profile paths decode ASCII letters and digits once without changing separators', () => {
+	assert.deepEqual(profileRoute('/M%45mb%65r/%52ichard%34%32/'), {
+		parent: '/MEmber/',
+		username: 'Richard42'
+	});
+	for (const path of [
+		'/people/%2fRichard/',
+		'/people/%2572ichard/',
+		'/people%2Frichard/',
+		'/community%2fpeople/richard/',
+		'/pe%5Cople/richard/',
+		'/pe%3Fople/richard/',
+		'/pe%23ople/richard/',
+		'/pe%ople/richard/',
+		'/people/%7/',
+		'/people/%gg/',
+		'/people/%C3%A1/'
+	]) {
+		assert.equal(profileRoute(path), undefined);
+	}
+});
+
 test('profile websites preserve the destination and show a lowercase host', () => {
 	assert.deepEqual(profileWebsite('www.Example.test/Work?x=1&y=2'), {
 		href: 'https://www.Example.test/Work?x=1&y=2',

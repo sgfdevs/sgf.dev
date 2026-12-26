@@ -32,7 +32,7 @@
 	<meta property="og:title" content={title} />
 	<meta property="og:site_name" content={data.siteName} />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content={data.pageUrl} />
+	<meta property="og:url" content={data.profile ? decodeURI(data.pageUrl) : data.pageUrl} />
 	{#if socialImage}
 		<meta property="og:image" content={socialImage} />
 	{/if}
