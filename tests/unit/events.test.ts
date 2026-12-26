@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { EventContentModel } from '#lib/server/api/generated/delivery.ts';
-import { presenters, upcomingEvents } from '../../src/routes/[...path]/events.ts';
+import { presenterHref, presenters, upcomingEvents } from '../../src/routes/[...path]/events.ts';
 
 function event(id: string, date: string | null): EventContentModel {
 	return {
@@ -37,6 +37,21 @@ test('uses Central standard time in winter, including across midnight', () => {
 	assert.equal(upcomingEvents(items, Temporal.Instant.from('2026-01-03T06:30:00Z')).length, 0);
 });
 
+test('lowercases presenter links under the published profile route', () => {
+	const route = {
+		path: '/people/',
+		queryString: '?lang=en',
+		startItem: { id: 'site', path: null }
+	};
+	assert.equal(presenterHref(route, 'SpeakerOne'), '/people/speakerone?lang=en');
+	assert.equal(presenterHref({ ...route, path: '/people' }, 'A/B'), '/people/a%2Fb?lang=en');
+	assert.equal(presenterHref(route, 'Éva'), '/people/%C3%A9va?lang=en');
+	assert.equal(presenterHref(undefined, 'SpeakerOne'), undefined);
+	assert.equal(presenterHref(route, ' '), undefined);
+	assert.equal(presenterHref(route, '..'), undefined);
+	assert.equal(presenterHref({ ...route, path: '//other' }, 'SpeakerOne'), undefined);
+});
+
 test('keeps presenter order and formatted tags while ignoring empty member pickers', () => {
 	const people = presenters(
 		{
@@ -64,7 +79,7 @@ test('keeps presenter order and formatted tags while ignoring empty member picke
 								tags: ['Volunteer', '2022-2024 Supporting Member'],
 								firstName: null,
 								lastName: null,
-								username: null,
+								username: 'SpeakerOne',
 								city: null,
 								state: null,
 								jobTitle: null,
@@ -85,6 +100,7 @@ test('keeps presenter order and formatted tags while ignoring empty member picke
 		{
 			name: 'Speaker',
 			image: 'https://cms.example.org/media/speaker.svg',
+			username: 'SpeakerOne',
 			tags: ['Volunteer', '2022-2024 Supporting Member']
 		}
 	]);

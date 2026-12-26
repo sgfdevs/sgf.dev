@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Company from './Company.svelte';
 	import Job from './Job.svelte';
+	import DevNight from './DevNight.svelte';
 	import Group from './Group.svelte';
 	import Groups from './Groups.svelte';
 	import Jobs from './Jobs.svelte';
@@ -37,11 +38,9 @@
 </svelte:head>
 
 {#if data.contentType === 'home'}
-	<div class="grid flex-1 place-items-center p-6">
-		<h1>
-			<img src="/images/logo.svg" alt={data.siteName} width="248" height="94" />
-		</h1>
-	</div>
+	{#if data.devNight}
+		<DevNight event={data.devNight} />
+	{/if}
 {:else if data.groups}
 	<Groups groups={data.groups} />
 {:else if data.group}

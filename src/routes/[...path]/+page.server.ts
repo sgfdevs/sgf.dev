@@ -4,6 +4,7 @@ import { getCollection, getPageByPath, handleContentError } from '#lib/server/ap
 import { imageSource } from '#lib/server/media.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
 import { loadCompany, loadJob } from './details.server.ts';
+import { devNight } from './dev-night.server.ts';
 import { groupDetails, groupListing } from './groups.server.ts';
 import { jobListing } from './jobs.server.ts';
 import type { PageServerLoad } from './$types';
@@ -58,6 +59,8 @@ export const load = (async ({ url, parent }) => {
 		titleTag: meta?.titleTag,
 		description: meta?.description,
 		socialImage: imageSource(meta?.OgImage?.[0], CMS_URL)?.src,
+		devNight:
+			page.contentType === 'home' ? await devNight(page.id, (await parent()).hostGroupId) : null,
 		groups:
 			page.contentType === 'groups'
 				? await groupListing(page.id, (await parent()).hostGroupId)

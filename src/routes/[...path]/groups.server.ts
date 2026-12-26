@@ -46,10 +46,11 @@ async function eventPresentations(event: { id: string; name?: string | null }, g
 		if (item.contentType !== 'presentation' || item.properties?.group?.[0]?.id !== groupId)
 			continue;
 		const people = presenters(item.properties.presenters, CMS_URL);
+		const primary = people[0];
 		talks.push({
 			title: item.name,
 			event: event.name,
-			primary: people[0],
+			primary: primary && { name: primary.name, image: primary.image, tags: primary.tags },
 			names: people.map((person) => person.name)
 		});
 	}
