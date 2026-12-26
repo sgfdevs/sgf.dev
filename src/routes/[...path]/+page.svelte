@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import Leadership from '#lib/components/editorial/Leadership.svelte';
 	import PageBlocks from '#lib/components/editorial/PageBlocks.svelte';
 	import CommunityBanner from '#lib/components/home/CommunityBanner.svelte';
@@ -62,15 +63,17 @@
 	<CommunityBanner />
 {:else if data.account}
 	{const attempt = $derived(form?.kind === data.account.kind ? form : null)}
-	<AccountForm
-		kind={data.account.kind}
-		links={{ ...data.accountLinks, codeOfConduct: data.account.codeOfConduct }}
-		requestToken={data.account.requestToken}
-		disabled={data.account.disabled}
-		message={data.account.message}
-		errors={attempt?.errors}
-		values={attempt?.values}
-	/>
+	{#key page.url.pathname + page.url.search}
+		<AccountForm
+			kind={data.account.kind}
+			links={{ ...data.accountLinks, codeOfConduct: data.account.codeOfConduct }}
+			requestToken={data.account.requestToken}
+			disabled={data.account.disabled}
+			message={data.account.message}
+			errors={attempt?.errors}
+			values={attempt?.values}
+		/>
+	{/key}
 {:else if data.directory}
 	<Directory directory={data.directory} />
 {:else if data.groups}

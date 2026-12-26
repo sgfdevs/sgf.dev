@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { page } from '$app/state';
+	import { beforeNavigate } from '$app/navigation';
+	import { navigating, page } from '$app/state';
 	import ChallengeHelp from './ChallengeHelp.svelte';
 	import { fieldError, fields, labels, type AccountKind, type Field } from './validation.ts';
 	import './forms.css';
@@ -15,7 +16,7 @@
 		message
 	}: {
 		kind: AccountKind;
-		links: { login?: string; forgottenPassword?: string; codeOfConduct?: string };
+		links: Partial<Record<AccountKind | 'codeOfConduct', string>>;
 		requestToken: string;
 		disabled: boolean;
 		errors?: Record<string, string[]>;
@@ -42,11 +43,21 @@
 	const memberId = $derived(page.url.searchParams.get('memberId'));
 	const token = $derived(page.url.searchParams.get('token'));
 	const invalidLink = $derived(kind === 'resetPassword' && (!memberId?.trim() || !token?.trim()));
+	const actionSearch = $derived.by(() => {
+		const link = new URL(links[kind] ?? '', page.url.origin);
+		const params = link.searchParams;
+		if (kind === 'resetPassword' && (params.has('memberId') || params.has('token'))) {
+			params.delete('memberId');
+			params.delete('token');
+		}
+		const query = link.search.slice(1);
+		return query ? `?/${kind}&${query}` : `?/${kind}`;
+	});
 	const formAction = $derived.by(() => {
 		if (kind === 'resetPassword' && memberId && token) {
-			return `?/${kind}&${new URLSearchParams({ memberId, token })}`;
+			return `${actionSearch}&${new URLSearchParams({ memberId, token })}`;
 		}
-		return `?/${kind}`;
+		return actionSearch;
 	});
 	const recovered = $derived(kind === 'forgottenPassword' && message === 'recovered');
 	let messages: Partial<Record<Field, string>> = $derived(
@@ -83,7 +94,21 @@
 		}
 	}
 
-	const submit: SubmitFunction = ({ action, formElement, cancel }) => {
+	let pending = $state<AbortController>();
+
+	function abortPending() {
+		pending?.abort();
+		pending = undefined;
+	}
+
+	beforeNavigate(abortPending);
+
+	const submit: SubmitFunction = ({ action, formElement, cancel, controller }) => {
+		if (disabled || pending || navigating.to) {
+			cancel();
+			return;
+		}
+
 		let firstInvalid: HTMLInputElement | undefined;
 		const next: Partial<Record<Field, string>> = {};
 		for (const name of fields[kind]) {
@@ -103,10 +128,21 @@
 			return;
 		}
 
-		if (kind === 'resetPassword') {
-			action.search = `?/${kind}`;
-			return ({ update }) => update({ navigate: false });
-		}
+		action.search = actionSearch;
+		pending = controller;
+		return async ({ update }) => {
+			if (controller.signal.aborted) {
+				return;
+			}
+
+			try {
+				await update({ navigate: false });
+			} finally {
+				if (pending === controller) {
+					pending = undefined;
+				}
+			}
+		};
 	};
 </script>
 
@@ -173,7 +209,13 @@
 			{/if}
 		{:else if !recovered}
 			{#key [kind, errors]}
-				<form method="post" action={formAction} novalidate {@attach enhance(submit)}>
+				<form
+					method="post"
+					action={formAction}
+					novalidate
+					{@attach enhance(submit)}
+					{@attach () => abortPending}
+				>
 					<input type="hidden" name="__RequestVerificationToken" value={requestToken} />
 					{#if kind === 'login' || kind === 'resetPassword'}
 						{@render summary()}
@@ -216,7 +258,7 @@
 						</div>
 					{/each}
 					<footer>
-						<button type="submit" {disabled}>{submitLabels[kind]}</button>
+						<button type="submit" disabled={disabled || !!pending}>{submitLabels[kind]}</button>
 						{#if kind === 'register'}
 							<p>
 								By clicking the "get started" button, you are creating a Springfield Devs account,
