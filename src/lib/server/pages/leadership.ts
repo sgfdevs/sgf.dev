@@ -5,6 +5,8 @@ import type {
 import { mediaUrl } from '#lib/server/media.ts';
 import { sanitizeContent } from '#lib/server/page-blocks.ts';
 
+export type LeadershipData = ReturnType<typeof leadershipMembers>;
+
 export function leadershipMembers(
 	properties: LeadershipContentPropertiesModel | null | undefined,
 	profileRoot: string | null | undefined,

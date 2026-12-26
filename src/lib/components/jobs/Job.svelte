@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { PageProps } from './$types';
+	import type { JobData } from '#lib/server/pages/details.ts';
 
-	let { job }: { job: NonNullable<PageProps['data']['job']> } = $props();
+	let { job }: { job: JobData } = $props();
 </script>
 
 {#if job.company}

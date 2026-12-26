@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Link } from '#lib/server/navigation.ts';
-	import type { PageData } from './$types';
+	import type { PageBlocksData } from '#lib/server/page-blocks.ts';
 
-	let { blocks }: Pick<PageData, 'blocks'> = $props();
+	let { blocks }: { blocks: PageBlocksData } = $props();
 </script>
 
 {#snippet button(link: Link, classes: string)}

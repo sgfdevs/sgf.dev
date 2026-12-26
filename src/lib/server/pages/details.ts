@@ -10,6 +10,8 @@ function link(url?: string | null) {
 	return url && validLink(url) ? url : undefined;
 }
 
+export type CompanyData = Awaited<ReturnType<typeof loadCompany>>;
+
 export async function loadCompany(page: CompanyContentModel) {
 	const company = page.properties;
 	const directories = company?.skillTags?.length
@@ -37,6 +39,8 @@ export async function loadCompany(page: CompanyContentModel) {
 		skills: skills(company?.skillTags, directories?.length === 1 ? directories[0].route : undefined)
 	};
 }
+
+export type JobData = Awaited<ReturnType<typeof loadJob>>;
 
 export async function loadJob(page: JobContentModel) {
 	const [parent] = await getCollection({

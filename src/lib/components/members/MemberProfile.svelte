@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { snapshot } from '$app/navigation';
-	import type { PageData } from './$types';
+	import type { MemberProfileData } from '#lib/server/pages/profile.ts';
 
-	let { profile }: { profile: NonNullable<PageData['profile']> } = $props();
+	let { profile }: { profile: MemberProfileData } = $props();
 	let about: HTMLInputElement;
 	let archive: HTMLInputElement;
 

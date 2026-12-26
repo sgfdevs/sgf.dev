@@ -1,8 +1,7 @@
 <script lang="ts">
-	import type { PageProps } from './$types';
+	import type { CompanyData } from '#lib/server/pages/details.ts';
 
-	let { company, name }: { company: NonNullable<PageProps['data']['company']>; name: string } =
-		$props();
+	let { company, name }: { company: CompanyData; name: string } = $props();
 	const socials = $derived([
 		{ href: company.website, label: company.website, icon: '\uf0ac', globe: true },
 		{ href: company.twitter, label: 'Twitter', icon: '\uf099' },

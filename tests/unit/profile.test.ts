@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { profileRoute, profileWebsite } from '../../src/routes/[...path]/profile.ts';
-import { skillHref } from '../../src/routes/[...path]/skills.ts';
+import { profileRoute, profileWebsite } from '#lib/server/pages/profile-links.ts';
+import { skillHref } from '#lib/server/pages/skills.ts';
 
 test('profile routes preserve the published parent and ASCII username case', () => {
 	assert.deepEqual(profileRoute('/community/people/MiXeD42/'), {

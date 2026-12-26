@@ -5,8 +5,10 @@ import { getCollection, getPageByPath, handleContentError } from '#lib/server/ap
 import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { sanitizeContent } from '#lib/server/page-blocks.ts';
-import { profileRoute, profileWebsite } from './profile.ts';
+import { profileRoute, profileWebsite } from './profile-links.ts';
 import { skillHref } from './skills.ts';
+
+export type MemberProfileData = Awaited<ReturnType<typeof loadMemberProfile>>['profile'];
 
 export async function loadMemberProfile(path: string) {
 	const route = profileRoute(path);

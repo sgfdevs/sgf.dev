@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
-import { jobListing } from '../../src/routes/[...path]/jobs.server.ts';
+import { jobListing } from '#lib/server/pages/jobs.ts';
 
 function item(
 	contentType: 'companies' | 'company' | 'job',

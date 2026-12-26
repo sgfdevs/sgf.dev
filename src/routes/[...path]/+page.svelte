@@ -1,17 +1,17 @@
 <script lang="ts">
-	import Leadership from './Leadership.svelte';
-	import PageBlocks from './PageBlocks.svelte';
-	import CommunityBanner from './CommunityBanner.svelte';
-	import Company from './Company.svelte';
-	import Job from './Job.svelte';
-	import Sponsors from './Sponsors.svelte';
-	import DevNight from './DevNight.svelte';
-	import Directory from './Directory.svelte';
-	import FeaturedMembers from './FeaturedMembers.svelte';
-	import Group from './Group.svelte';
-	import Groups from './Groups.svelte';
-	import Jobs from './Jobs.svelte';
-	import MemberProfile from './MemberProfile.svelte';
+	import Leadership from '#lib/components/editorial/Leadership.svelte';
+	import PageBlocks from '#lib/components/editorial/PageBlocks.svelte';
+	import CommunityBanner from '#lib/components/home/CommunityBanner.svelte';
+	import Company from '#lib/components/jobs/Company.svelte';
+	import Job from '#lib/components/jobs/Job.svelte';
+	import Sponsors from '#lib/components/home/Sponsors.svelte';
+	import DevNight from '#lib/components/home/DevNight.svelte';
+	import Directory from '#lib/components/members/Directory.svelte';
+	import FeaturedMembers from '#lib/components/home/FeaturedMembers.svelte';
+	import Group from '#lib/components/groups/Group.svelte';
+	import Groups from '#lib/components/groups/Groups.svelte';
+	import Jobs from '#lib/components/jobs/Jobs.svelte';
+	import MemberProfile from '#lib/components/members/MemberProfile.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

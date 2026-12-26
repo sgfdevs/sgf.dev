@@ -1,8 +1,7 @@
 <script lang="ts">
-	import type { PageProps } from './$types';
+	import type { LeadershipData } from '#lib/server/pages/leadership.ts';
 
-	type Members = NonNullable<PageProps['data']['leadership']>;
-	let { members }: { members: Members } = $props();
+	let { members }: { members: LeadershipData } = $props();
 </script>
 
 <header
@@ -67,7 +66,7 @@
 	</div>
 </div>
 
-{#snippet directors(list: Members['board'] | Members['history'])}
+{#snippet directors(list: LeadershipData['board'] | LeadershipData['history'])}
 	<ul class="grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
 		{#each list as member}
 			<li>

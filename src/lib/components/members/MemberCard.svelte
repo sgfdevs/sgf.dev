@@ -1,11 +1,7 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { MemberCardData } from '#lib/server/pages/directory.ts';
 
-	let {
-		member,
-		featured = false
-	}: { member: NonNullable<PageData['directory']>['members'][number]; featured?: boolean } =
-		$props();
+	let { member, featured = false }: { member: MemberCardData; featured?: boolean } = $props();
 </script>
 
 <div
