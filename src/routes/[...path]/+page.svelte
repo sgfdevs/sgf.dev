@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CommunityBanner from './CommunityBanner.svelte';
 	import Company from './Company.svelte';
 	import Job from './Job.svelte';
 	import Sponsors from './Sponsors.svelte';
@@ -45,6 +46,7 @@
 	{#if data.sponsors}
 		<Sponsors sponsors={data.sponsors} sponsorshipUrl={data.sponsorshipUrl} />
 	{/if}
+	<CommunityBanner />
 {:else if data.groups}
 	<Groups groups={data.groups} />
 {:else if data.group}
