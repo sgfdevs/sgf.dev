@@ -8,7 +8,8 @@
 	let frame = 0;
 	let disabled = $state(0);
 
-	function move(direction: number) {
+	function move(event: MouseEvent, direction: number) {
+		event.preventDefault();
 		cancelAnimationFrame(frame);
 		const start = performance.now();
 		const left = scroller.scrollLeft;
@@ -23,9 +24,9 @@
 			}
 
 			scroller.style.scrollSnapType = '';
+			const offset = Math.abs(scroller.children[0].getBoundingClientRect().left);
 			const edge =
-				scroller.scrollLeft === 0 ||
-				scroller.scrollLeft + scroller.clientWidth === scroller.scrollWidth;
+				offset === 50 || Math.abs(offset + scroller.clientWidth - scroller.scrollWidth) === 50;
 			disabled = edge ? direction : 0;
 		}
 		frame = requestAnimationFrame(step);
@@ -50,23 +51,20 @@
 			</span>
 		</section>
 	</header>
-	<div class="relative">
-		<button
-			type="button"
-			aria-label="Scroll left"
-			onclick={() => move(-1)}
-			disabled={disabled === -1}
-		>
-			<span class="font-icon leading-none" aria-hidden="true">&#xf053;</span>
-		</button>
-		<button
-			type="button"
-			aria-label="Scroll right"
-			onclick={() => move(1)}
-			disabled={disabled === 1}
-		>
-			<span class="font-icon leading-none" aria-hidden="true">&#xf054;</span>
-		</button>
+	<div class="relative" data-sveltekit-preload-data="off">
+		{#each [-1, 1] as direction}
+			<!-- svelte-ignore a11y_invalid_attribute (Keep native link focus and Space scrolling at both carousel edges.) -->
+			<a
+				href="#"
+				class={['scroll', { disabled: disabled === direction }]}
+				aria-label={direction === -1 ? 'Scroll left' : 'Scroll right'}
+				onclick={(event) => move(event, direction)}
+			>
+				<span class="font-icon leading-none" aria-hidden="true">
+					{direction === -1 ? '\uf053' : '\uf054'}
+				</span>
+			</a>
+		{/each}
 		<div
 			class="flex snap-x snap-mandatory gap-[30px] overflow-x-auto [&::-webkit-scrollbar]:hidden"
 			bind:this={scroller}
@@ -112,7 +110,7 @@
 		}
 	}
 
-	button {
+	.scroll {
 		position: absolute;
 		inset: 0 auto 0 0;
 		z-index: 10;
@@ -125,12 +123,12 @@
 		transition: opacity 0.25s;
 	}
 
-	button + button {
+	.scroll + .scroll {
 		inset-inline: auto 0;
 		background: linear-gradient(270deg, #ffffffe6 0%, #ffffffb3 70%, #ffffff66 100%);
 	}
 
-	button:disabled {
+	.disabled {
 		opacity: 0;
 		pointer-events: none;
 	}
