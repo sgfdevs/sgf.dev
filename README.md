@@ -35,13 +35,13 @@ Umbraco owns editorial URLs, including the homepage. Page requests use `Start-It
 
 By default, `/robots.txt` disallows crawling and pages include `noindex, nofollow`. Set `SEARCH_INDEXING_ENABLED=true` in the server environment to allow crawling and omit the robots meta tag.
 
-### Updating the API client
+### Updating the API clients
 
-- `npm run openapi:fetch` downloads the Delivery API specification from the configured CMS.
-- `npm run api-client:generate` runs Orval against the checked-in specification without contacting the CMS.
+- `npm run openapi:fetch` downloads the Delivery and default API specifications from the configured CMS.
+- `npm run api-client:generate` runs Orval against the checked-in specifications without contacting the CMS. Orval limits the default API client to public directory and member reads.
 - `npm run api-client:sync` runs both commands.
 
-Commit changes to `openapi/` and `src/lib/server/api/generated/` together. CI regenerates the client and checks for differences.
+Commit changes to `openapi/` and `src/lib/server/api/generated/` together. CI regenerates both clients and checks for differences.
 
 ## Development commands
 

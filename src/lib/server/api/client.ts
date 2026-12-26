@@ -1,5 +1,6 @@
 import { CMS_URL } from '$app/env/private';
 import { getUmbracoDeliveryAPI } from './generated/delivery';
+import { getDefaultAPI } from './generated/members';
 
 const cmsFetch: typeof fetch = async (path, options) => {
 	const timeout = AbortSignal.timeout(10_000);
@@ -16,3 +17,4 @@ const cmsFetch: typeof fetch = async (path, options) => {
 };
 
 export const delivery = getUmbracoDeliveryAPI(cmsFetch);
+export const members = getDefaultAPI(cmsFetch);
