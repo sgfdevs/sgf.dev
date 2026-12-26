@@ -630,6 +630,9 @@ export type SiteSettingsContentModelContentType = 'siteSettings';
 export interface SiteSettingsContentPropertiesModel {
 	/** @nullable */
 	siteName?: string | null;
+	sponsorshipPage?: IApiContentModel | null;
+	/** @nullable */
+	hostGroup?: IApiContentModel[] | null;
 	mainNavigation?: ApiBlockListModel | null;
 	/** @nullable */
 	footerLinks?: ApiLinkModel[] | null;

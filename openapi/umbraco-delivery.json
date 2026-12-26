@@ -4302,6 +4302,25 @@
               "string"
             ]
           },
+          "sponsorshipPage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IApiContentModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hostGroup": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IApiContentModel"
+            }
+          },
           "mainNavigation": {
             "oneOf": [
               {
