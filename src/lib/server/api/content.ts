@@ -7,6 +7,7 @@ import type {
 	GetContentItemByPathParams,
 	GetContentParams,
 	IApiContentResponseModel,
+	IApiMediaWithCropsModel,
 	PublicMember
 } from './generated/delivery.ts';
 
@@ -118,10 +119,24 @@ function validBlocks(blocks: ApiBlockListModel | null | undefined): boolean {
 	});
 }
 
-function validPickers(item: IApiContentResponseModel) {
+function validSocialImage(images: IApiMediaWithCropsModel[] | null | undefined) {
+	return (
+		images == null ||
+		(Array.isArray(images) &&
+			images.every(
+				(image) =>
+					hasText(image?.mediaType) && (image.url === null || typeof image.url === 'string')
+			))
+	);
+}
+
+function validProperties(item: IApiContentResponseModel) {
 	if (item.contentType === 'siteSettings') {
 		const props = item.properties;
 		return (
+			optionalText(props?.titleTemplate) &&
+			optionalText(props?.defaultMetaDescription) &&
+			validSocialImage(props?.defaultSocialImage) &&
 			validBlocks(props?.mainNavigation) &&
 			validLinks(props?.footerLinks) &&
 			validLinks(props?.socialLinks)
@@ -130,9 +145,16 @@ function validPickers(item: IApiContentResponseModel) {
 	if (
 		item.contentType === 'page' ||
 		item.contentType === 'about' ||
+		item.contentType === 'directory' ||
 		item.contentType === 'memberProfile'
 	) {
-		return validBlocks(item.properties?.blocks);
+		const props = item.properties;
+		return (
+			optionalText(props?.titleTag) &&
+			optionalText(props?.description) &&
+			validSocialImage(props?.OgImage) &&
+			(item.contentType === 'directory' || validBlocks(props?.blocks))
+		);
 	}
 	if (item.contentType === 'presentation') {
 		return validBlocks(item.properties?.presenters);
@@ -180,7 +202,7 @@ function validContent(item: IApiContentResponseModel) {
 	}
 	return (
 		hasText(item?.contentType) &&
-		validPickers(item) &&
+		validProperties(item) &&
 		validId(item.id) &&
 		validId(route?.startItem?.id) &&
 		optionalText(route.queryString) &&
