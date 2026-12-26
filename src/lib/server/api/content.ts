@@ -136,6 +136,8 @@ function validProperties(item: IApiContentResponseModel) {
 		return (
 			optionalText(props?.titleTemplate) &&
 			optionalText(props?.defaultMetaDescription) &&
+			optionalText(props?.newsletterHeading) &&
+			optionalText(props?.newsletterDescription) &&
 			validSocialImage(props?.defaultSocialImage) &&
 			validBlocks(props?.mainNavigation) &&
 			validLinks(props?.footerLinks) &&

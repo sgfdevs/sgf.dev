@@ -23,5 +23,7 @@
 		siteName={data.siteName}
 		links={data.navigation.footer}
 		social={data.navigation.social}
+		newsletterHeading={data.newsletterHeading}
+		newsletterDescription={data.newsletterDescription}
 	/>
 </div>
