@@ -1,21 +1,10 @@
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
-import type { ApiBlockListModel, IApiElementModel } from './api/generated/delivery.ts';
+import type { ApiBlockListModel } from './api/generated/delivery.ts';
 import { mediaUrl } from './media.ts';
 
-function blockHtml(block: IApiElementModel) {
-	switch (block.contentType) {
-		case 'markdown':
-			return marked.parse(block.properties?.content ?? '', { async: false });
-		case 'richTextEditor':
-			return block.properties?.content?.markup ?? '';
-		default:
-			return '';
-	}
-}
-
-function sanitizeOptions(cmsOrigin: string): sanitizeHtml.IOptions {
-	return {
+export function sanitizeContent(html: string, cmsOrigin: string) {
+	return sanitizeHtml(html, {
 		allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
 		transformTags: {
 			img(tagName, attribs) {
@@ -34,16 +23,21 @@ function sanitizeOptions(cmsOrigin: string): sanitizeHtml.IOptions {
 			}
 		},
 		exclusiveFilter: ({ tag, attribs }) => tag === 'img' && !attribs['src']
-	};
+	});
 }
 
 export function renderMarkdown(source: string | null | undefined, cmsOrigin: string) {
-	return sanitizeHtml(marked.parse(source ?? '', { async: false }), sanitizeOptions(cmsOrigin));
+	return sanitizeContent(marked.parse(source ?? '', { async: false }), cmsOrigin);
 }
 
 export function renderPageBlocks(blocks: ApiBlockListModel | null | undefined, cmsOrigin: string) {
-	const options = sanitizeOptions(cmsOrigin);
 	return (blocks?.items ?? [])
-		.map(({ content }) => sanitizeHtml(blockHtml(content), options))
+		.map(({ content }) => {
+			if (content.contentType === 'markdown')
+				return renderMarkdown(content.properties?.content, cmsOrigin);
+			if (content.contentType === 'richTextEditor')
+				return sanitizeContent(content.properties?.content?.markup ?? '', cmsOrigin);
+			return '';
+		})
 		.join('\n');
 }

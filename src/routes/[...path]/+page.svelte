@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Company from './Company.svelte';
+	import Job from './Job.svelte';
 	import Group from './Group.svelte';
 	import Groups from './Groups.svelte';
 	import type { PageProps } from './$types';
@@ -45,12 +47,19 @@
 	{#key data.pageUrl}
 		<Group name={data.name} group={data.group} />
 	{/key}
+{:else if data.company}
+	<article class="editorial isolate mx-[5vmax] [&_a]:outline-none">
+		{#key data.pageUrl}
+			<Company company={data.company} name={data.name} />
+		{/key}
+	</article>
+{:else if data.job}
+	<article class="editorial px-[30px] lg:px-[50px] [&_a]:outline-none">
+		<Job job={data.job} />
+	</article>
 {:else}
 	<div class="site-container">
 		<article class="editorial mx-auto max-w-[920px]">
-			{#if data.logo}
-				<img {...data.logo} alt="" class="mt-0 max-h-32 w-auto object-contain" />
-			{/if}
 			<h1>{data.name}</h1>
 			{#if data.body}
 				{@html data.body}

@@ -35,7 +35,7 @@
 		</div>
 	</header>
 
-	<section class="flex flex-wrap justify-center lg:justify-start">
+	<section class="detail-tabs flex flex-wrap justify-center lg:justify-start">
 		<input name="tabs" type="radio" id="tab-1" checked />
 		<label for="tab-1">About</label>
 		<div class="panel flex-col lg:flex-row">
@@ -163,44 +163,6 @@
 {/snippet}
 
 <style>
-	input {
-		position: absolute;
-		opacity: 0;
-	}
-	label {
-		color: #6e6d7a;
-		font-weight: bold;
-		cursor: pointer;
-		padding: 20px 30px;
-		transition:
-			background 0.1s,
-			color 0.1s;
-		@media (width < 600px) {
-			width: 100%;
-		}
-	}
-	label span {
-		font-weight: normal;
-		margin-left: 0.2rem;
-	}
-	input:focus + label {
-		z-index: 1;
-	}
-	input:checked + label {
-		color: inherit;
-	}
-	input:checked + label + .panel {
-		display: flex;
-	}
-	.panel {
-		display: none;
-		width: 100%;
-		padding: 2rem 0;
-		border-top: 2px solid #f3f3f3;
-		@media (width >= 600px) {
-			order: 99;
-		}
-	}
 	.cards {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));

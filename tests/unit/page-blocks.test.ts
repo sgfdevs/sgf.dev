@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { renderPageBlocks } from '#lib/server/page-blocks.ts';
+import { renderPageBlocks, sanitizeContent } from '#lib/server/page-blocks.ts';
 
 const cmsOrigin = 'http://127.0.0.1:15084';
+
+test('keeps safe company embed markup without frames, scripts or event handlers', () => {
+	const html = sanitizeContent(
+		'<iframe src="https://example.org"></iframe><script>bad()</script><img src="/media/feature.jpg" onerror="bad()">',
+		cmsOrigin
+	);
+	assert.match(html, /src="http:\/\/127\.0\.0\.1:15084\/media\/feature.jpg"/);
+	assert.doesNotMatch(html, /iframe|script|onerror|bad\(/);
+});
 
 test('renders Markdown and rich text in editorial order without running embedded HTML', () => {
 	const html = renderPageBlocks(

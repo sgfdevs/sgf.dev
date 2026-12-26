@@ -5,6 +5,7 @@ import type { GroupContentResponseModel } from '#lib/server/api/generated/delive
 import { imageSource, mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { renderMarkdown } from '#lib/server/page-blocks.ts';
+import { skills } from './skills.ts';
 import { presenters, upcomingEvents } from './events.ts';
 
 export async function groupListing(id: string, hostGroupId?: string) {
@@ -66,19 +67,6 @@ export async function groupDetails(group: GroupContentResponseModel) {
 	);
 	const props = group.properties;
 	const directory = items.find((item) => item.contentType === 'directory')?.route;
-	const skills = [];
-	for (const tag of props?.skillTags ?? []) {
-		if (tag.contentType !== 'tag') continue;
-		const segment = tag.route.path?.split('/').filter(Boolean).at(-1);
-		const path = directory?.path;
-		const query = new URLSearchParams(directory?.queryString ?? '');
-		if (segment) query.set('skill', decodeURIComponent(segment));
-		skills.push({
-			name: tag.properties?.displayName || tag.name,
-			href: path && validLink(path) && segment ? `${path}?${query}` : undefined
-		});
-	}
-
 	const website = props?.websiteUrl && validLink(props.websiteUrl) ? props.websiteUrl : null;
 	const socials = [
 		{ href: website, label: website, brand: false, icon: '\uf0ac' },
@@ -96,7 +84,7 @@ export async function groupDetails(group: GroupContentResponseModel) {
 		established: props?.establishedText,
 		website,
 		socials,
-		skills,
+		skills: skills(props?.skillTags, directory) ?? [],
 		presentations: presentations.flat(),
 		leaders: (props?.leaders ?? []).map(({ name, city, state, imageUrl, tags }) => ({
 			name,
