@@ -7,8 +7,9 @@ import type { LayoutServerLoad } from './$types';
 
 export const load = (async ({ url }) => {
 	const result = await getSiteSettings().catch(handleContentError);
-	if (result.status !== 200 || !result.data)
+	if (result.status !== 200 || !result.data) {
 		error(503, 'Site settings are temporarily unavailable');
+	}
 
 	const settings = result.data;
 	const sponsorship = settings.sponsorshipPage?.route;

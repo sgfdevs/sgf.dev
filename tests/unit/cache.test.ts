@@ -26,7 +26,9 @@ test('evicts the least recently used entry across functions', async (t) => {
 	await read(1);
 	await read(2);
 	await read(1);
-	for (let i = 0; i < 199; i++) await other(i);
+	for (let i = 0; i < 199; i++) {
+		await other(i);
+	}
 	await read(1);
 	await read(2);
 	assert.deepEqual(

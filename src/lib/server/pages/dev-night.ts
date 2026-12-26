@@ -9,13 +9,17 @@ export type DevNightData = NonNullable<Awaited<ReturnType<typeof devNight>>>;
 
 export async function devNight(items: IApiContentModel[], hostGroupId?: string) {
 	const [event] = upcomingEvents(items);
-	if (!event) return null;
+	if (!event) {
+		return null;
+	}
 
 	const profile = items.find((item) => item.contentType === 'memberProfile')?.route;
 	const children = await getCollection(presentationQuery(event.id));
 	const talks = [];
 	for (const item of children) {
-		if (item.contentType !== 'presentation') continue;
+		if (item.contentType !== 'presentation') {
+			continue;
+		}
 		const props = item.properties;
 		const group = props?.group?.[0];
 		const path = group?.route.path;
@@ -35,7 +39,9 @@ export async function devNight(items: IApiContentModel[], hostGroupId?: string) 
 			}))
 		});
 	}
-	if (!talks.length) return null;
+	if (!talks.length) {
+		return null;
+	}
 	return {
 		datetime: event.date.toString(),
 		date: event.date.toLocaleString('en-US', { dateStyle: 'medium' }),

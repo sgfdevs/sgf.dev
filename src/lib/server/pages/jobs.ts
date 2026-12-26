@@ -9,16 +9,24 @@ export function jobListing(items: IApiContentModel[]) {
 	const companies = new Map<string, { name?: string | null; order: number }>();
 	for (const company of companiesInOrder(items)) {
 		const path = company.route.path?.replace(/\/$/, '');
-		if (path) companies.set(path, { name: company.name, order: companies.size });
+		if (path) {
+			companies.set(path, { name: company.name, order: companies.size });
+		}
 	}
 
 	const jobs = [];
 	for (const job of items) {
-		if (job.contentType !== 'job') continue;
+		if (job.contentType !== 'job') {
+			continue;
+		}
 		const { path, queryString } = job.route;
-		if (!job.name || !path?.startsWith('/')) error(502, 'Invalid CMS response');
+		if (!job.name || !path?.startsWith('/')) {
+			error(502, 'Invalid CMS response');
+		}
 		const href = path + (queryString ?? '');
-		if (!validLink(href)) error(502, 'Invalid CMS response');
+		if (!validLink(href)) {
+			error(502, 'Invalid CMS response');
+		}
 		const company = companies.get(parentPath(path));
 		jobs.push({
 			companyOrder: company?.order ?? companies.size,

@@ -5,9 +5,13 @@ import { mediaUrl } from './media.ts';
 import { linkHref } from './navigation.ts';
 
 function button(link: ApiLinkModel | undefined, cmsOrigin: string) {
-	if (!link?.title?.trim()) return;
+	if (!link?.title?.trim()) {
+		return;
+	}
 	const href = linkHref(link, cmsOrigin);
-	if (!href || (link.linkType !== 'External' && /^[#?]/.test(href))) return;
+	if (!href || (link.linkType !== 'External' && /^[#?]/.test(href))) {
+		return;
+	}
 	return { href, label: link.title, newTab: link.target === '_blank' };
 }
 
@@ -33,7 +37,9 @@ export function sanitizeContent(html: string, cmsOrigin: string, richText = fals
 			}
 		},
 		exclusiveFilter({ tag, attribs }) {
-			if (richText && tag === 'a' && attribs['href']?.trim() === '#') return 'excludeTag';
+			if (richText && tag === 'a' && attribs['href']?.trim() === '#') {
+				return 'excludeTag';
+			}
 			return tag === 'img' && !attribs['src'];
 		}
 	});
@@ -53,7 +59,9 @@ export function renderPageBlocks(blocks: ApiBlockListModel | null | undefined, c
 					return { contentType, html: renderMarkdown(properties?.content, cmsOrigin) };
 				}
 				case 'richTextEditor':
-					if (!properties?.content) return;
+					if (!properties?.content) {
+						return;
+					}
 					return { contentType, html: sanitizeContent(properties.content.markup, cmsOrigin, true) };
 				case 'hero':
 					return {
@@ -63,10 +71,14 @@ export function renderPageBlocks(blocks: ApiBlockListModel | null | undefined, c
 						button: button(properties?.button?.[0], cmsOrigin)
 					};
 				case 'cardGrid': {
-					if (!properties?.cards?.items.length) return;
+					if (!properties?.cards?.items.length) {
+						return;
+					}
 					const cards = [];
 					for (const { content } of properties.cards.items) {
-						if (content.contentType !== 'card') continue;
+						if (content.contentType !== 'card') {
+							continue;
+						}
 						const card = content.properties;
 						cards.push({
 							heading: card?.heading,

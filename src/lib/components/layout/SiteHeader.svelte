@@ -14,9 +14,23 @@
 		open = false;
 	}
 
+	function toggleMenu() {
+		if (open) {
+			closeMenus();
+		} else {
+			open = true;
+		}
+	}
+
+	function toggleDropdown(id: string) {
+		expanded = expanded === id ? undefined : id;
+	}
+
 	function dismiss(event: Event) {
 		const target = event.target;
-		if (!(target instanceof Element)) return;
+		if (!(target instanceof Element)) {
+			return;
+		}
 		if (toggle.contains(target)) {
 			expanded = undefined;
 		} else if (!menu.contains(target) || (event.type === 'click' && target.closest('a'))) {
@@ -27,7 +41,9 @@
 	}
 
 	function escape(event: KeyboardEvent) {
-		if (event.key !== 'Escape') return;
+		if (event.key !== 'Escape') {
+			return;
+		}
 		if (expanded) {
 			menu.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
 			expanded = undefined;
@@ -58,10 +74,7 @@
 		class="peer group flex items-center gap-7.5 lg:hidden"
 		aria-controls="site-nav"
 		aria-expanded={open}
-		onclick={() => {
-			if (open) closeMenus();
-			else open = true;
-		}}
+		onclick={toggleMenu}
 	>
 		<span
 			aria-hidden="true"
@@ -100,7 +113,7 @@
 							class="group inline-block w-fit text-left uppercase max-lg:pb-[7px] lg:leading-[normal]"
 							aria-expanded={expanded === item.id}
 							aria-controls="nav-{item.id}"
-							onclick={() => (expanded = expanded === item.id ? undefined : item.id)}
+							onclick={() => toggleDropdown(item.id)}
 						>
 							{item.label}
 							<span

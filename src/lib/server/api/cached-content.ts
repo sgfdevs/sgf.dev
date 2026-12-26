@@ -8,13 +8,20 @@ export type ContentClient = ReturnType<typeof contentClient>;
 
 function contentCachePolicy(result: ContentResult | InvalidResult) {
 	const { status, headers } = result;
-	if (status >= 500 || status === 408 || status === 429) return 'retry';
-	if (status !== 200 || headers.has('set-cookie')) return 'discard';
+	if (status >= 500 || status === 408 || status === 429) {
+		return 'retry';
+	}
+	if (status !== 200 || headers.has('set-cookie')) {
+		return 'discard';
+	}
 
 	const control = headers.get('cache-control')?.toLowerCase() ?? '';
-	if (['private', 'no-store', 'no-cache'].some((directive) => control.includes(directive)))
+	if (['private', 'no-store', 'no-cache'].some((directive) => control.includes(directive))) {
 		return 'discard';
-	if ('cause' in result) return isHttpError(result.cause, 404) ? 'discard' : 'retry';
+	}
+	if ('cause' in result) {
+		return isHttpError(result.cause, 404) ? 'discard' : 'retry';
+	}
 	return result.data == null || result.cacheable === false ? 'discard' : 'store';
 }
 
@@ -30,7 +37,9 @@ export function cachedContent<Args extends unknown[], T extends ContentResult>(
 		try {
 			return await load(client, ...args);
 		} catch (cause) {
-			if (response?.status !== 200) throw cause;
+			if (response?.status !== 200) {
+				throw cause;
+			}
 			return { status: response.status, headers: response.headers, cause };
 		}
 	}
@@ -39,7 +48,9 @@ export function cachedContent<Args extends unknown[], T extends ContentResult>(
 	return async (...args: Args): Promise<T> => {
 		const result = await cachedRead(...args);
 		if ('cause' in result) {
-			if (result.cause instanceof SyntaxError) error(502, 'Invalid CMS response');
+			if (result.cause instanceof SyntaxError) {
+				error(502, 'Invalid CMS response');
+			}
 			throw result.cause;
 		}
 		return { ...result, data: structuredClone(result.data), headers: new Headers(result.headers) };

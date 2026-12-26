@@ -12,7 +12,9 @@ import { profileHref } from './profile-links.ts';
 
 export const getSkillFilters = cachedContent(async (client) => {
 	const options = await client.members.getApiDirectoryFiltersSkills();
-	if (options.status !== 200) return options;
+	if (options.status !== 200) {
+		return options;
+	}
 	if (
 		!Array.isArray(options.data) ||
 		options.data.some(
@@ -21,20 +23,25 @@ export const getSkillFilters = cachedContent(async (client) => {
 				!isNonNegativeInteger(option.id) ||
 				Number(option.id) === 0
 		)
-	)
+	) {
 		error(502, 'Invalid CMS response');
+	}
 	return options;
 });
 
 function isNonNegativeInteger(value: number | string) {
-	if (typeof value === 'string' && /^(0|[1-9]\d*)$/.test(value)) value = Number(value);
+	if (typeof value === 'string' && /^(0|[1-9]\d*)$/.test(value)) {
+		value = Number(value);
+	}
 	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
 export type MemberCardData = ReturnType<typeof memberCard>;
 
 function memberCard(member: DirectoryResult, profile: IApiContentModel | undefined) {
-	if (!member) error(502, 'Invalid CMS response');
+	if (!member) {
+		error(502, 'Invalid CMS response');
+	}
 	const { name, location, image, username, tags } = member;
 	if (
 		typeof name !== 'string' ||
@@ -43,8 +50,9 @@ function memberCard(member: DirectoryResult, profile: IApiContentModel | undefin
 		typeof username !== 'string' ||
 		!Array.isArray(tags) ||
 		tags.some((tag) => typeof tag !== 'string')
-	)
+	) {
 		error(502, 'Invalid CMS response');
+	}
 
 	return {
 		name,
@@ -56,8 +64,9 @@ function memberCard(member: DirectoryResult, profile: IApiContentModel | undefin
 }
 
 function directoryCards(data: DirectoryResponse, routes: IApiContentModel[]) {
-	if (!Array.isArray(data?.members) || !isNonNegativeInteger(data.total))
+	if (!Array.isArray(data?.members) || !isNonNegativeInteger(data.total)) {
 		error(502, 'Invalid CMS response');
+	}
 	const profile = routes.find((item) => item.contentType === 'memberProfile');
 	return {
 		total: Number(data.total),
@@ -66,17 +75,23 @@ function directoryCards(data: DirectoryResponse, routes: IApiContentModel[]) {
 }
 
 function publishedUrl(items: IApiContentModel[]) {
-	if (items.length !== 1) return;
+	if (items.length !== 1) {
+		return;
+	}
 	const { path, queryString } = items[0].route;
 	const href = path && path + (queryString ?? '');
-	if (href?.startsWith('/') && validLink(href)) return href;
+	if (href?.startsWith('/') && validLink(href)) {
+		return href;
+	}
 }
 
 export type FeaturedMembersData = Awaited<ReturnType<typeof featuredMembers>>;
 
 export async function featuredMembers(home: IApiContentModel[]) {
 	const result = await members.getApiDirectoryFeatured().catch(handleContentError);
-	if (result.status !== 200) error(503, 'Content is temporarily unavailable');
+	if (result.status !== 200) {
+		error(503, 'Content is temporarily unavailable');
+	}
 	return {
 		...directoryCards(result.data, home),
 		directoryUrl: publishedUrl(home.filter((item) => item.contentType === 'directory'))
@@ -87,7 +102,9 @@ export type DirectoryData = Awaited<ReturnType<typeof loadDirectory>>;
 
 export async function loadDirectory(homeId: string, url: URL) {
 	const options = await getSkillFilters().catch(handleContentError);
-	if (options.status !== 200) error(503, 'Content is temporarily unavailable');
+	if (options.status !== 200) {
+		error(503, 'Content is temporarily unavailable');
+	}
 	const skills = selectedSkills(options.data, url);
 	const [routes, results] = await Promise.all([
 		getCollection({
@@ -97,7 +114,9 @@ export async function loadDirectory(homeId: string, url: URL) {
 		}),
 		members.getApiDirectorySearch({ skills }).catch(handleContentError)
 	]);
-	if (results.status !== 200) error(503, 'Content is temporarily unavailable');
+	if (results.status !== 200) {
+		error(503, 'Content is temporarily unavailable');
+	}
 
 	return {
 		...directoryCards(results.data, routes),

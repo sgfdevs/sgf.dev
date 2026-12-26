@@ -17,8 +17,12 @@
 	let { data }: PageProps = $props();
 
 	const title = $derived.by(() => {
-		if (data.titleTag?.trim()) return data.titleTag;
-		if (!data.titleTemplate?.trim()) return data.name;
+		if (data.titleTag?.trim()) {
+			return data.titleTag;
+		}
+		if (!data.titleTemplate?.trim()) {
+			return data.name;
+		}
 		return data.titleTemplate.replace(/\{pageTitle\}|\{siteName\}/g, (token) =>
 			token === '{pageTitle}' ? data.name : data.siteName
 		);

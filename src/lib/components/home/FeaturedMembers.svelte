@@ -3,6 +3,10 @@
 	import type { FeaturedMembersData } from '#lib/server/pages/directory.ts';
 	import MemberCard from '#lib/components/members/MemberCard.svelte';
 
+	const scrollDistancePx = 300;
+	const scrollDurationMs = 100;
+	const edgeInsetPx = 50;
+
 	let { featured }: { featured: FeaturedMembersData } = $props();
 	let scroller: HTMLDivElement;
 	let frame = 0;
@@ -16,8 +20,9 @@
 		scroller.style.scrollSnapType = 'none';
 
 		function step(now: number) {
-			const progress = Math.min(1, (now - start) / 100);
-			scroller.scrollLeft = left + (direction * 300 * (1 - Math.cos(progress * Math.PI))) / 2;
+			const progress = Math.min(1, (now - start) / scrollDurationMs);
+			const easedProgress = (1 - Math.cos(progress * Math.PI)) / 2;
+			scroller.scrollLeft = left + direction * scrollDistancePx * easedProgress;
 			if (progress < 1) {
 				frame = requestAnimationFrame(step);
 				return;
@@ -25,15 +30,18 @@
 
 			scroller.style.scrollSnapType = '';
 			const offset = Math.abs(scroller.children[0].getBoundingClientRect().left);
-			const edge =
-				offset === 50 || Math.abs(offset + scroller.clientWidth - scroller.scrollWidth) === 50;
-			disabled = edge ? direction : 0;
+			const atEdge =
+				offset === edgeInsetPx ||
+				Math.abs(offset + scroller.clientWidth - scroller.scrollWidth) === edgeInsetPx;
+			disabled = atEdge ? direction : 0;
 		}
 		frame = requestAnimationFrame(step);
 	}
 
 	onDestroy(() => {
-		if (frame) cancelAnimationFrame(frame);
+		if (frame) {
+			cancelAnimationFrame(frame);
+		}
 	});
 </script>
 

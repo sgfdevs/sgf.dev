@@ -67,11 +67,17 @@ function validLinks(links: ApiLinkModel[] | null | undefined) {
 }
 
 function validBlocks(blocks: ApiBlockListModel | null | undefined): boolean {
-	if (blocks == null) return true;
-	if (!Array.isArray(blocks.items)) return false;
+	if (blocks == null) {
+		return true;
+	}
+	if (!Array.isArray(blocks.items)) {
+		return false;
+	}
 	return blocks.items.every((block) => {
 		const content = block?.content;
-		if (!hasText(content?.contentType)) return false;
+		if (!hasText(content?.contentType)) {
+			return false;
+		}
 		const { contentType, properties } = content;
 		switch (contentType) {
 			case 'navigationLink':
@@ -125,9 +131,12 @@ function validPickers(item: IApiContentResponseModel) {
 		item.contentType === 'page' ||
 		item.contentType === 'about' ||
 		item.contentType === 'memberProfile'
-	)
+	) {
 		return validBlocks(item.properties?.blocks);
-	if (item.contentType === 'presentation') return validBlocks(item.properties?.presenters);
+	}
+	if (item.contentType === 'presentation') {
+		return validBlocks(item.properties?.presenters);
+	}
 	if (item.contentType === 'group' || item.contentType === 'leadership') {
 		const picks =
 			item.contentType === 'group'
@@ -145,19 +154,27 @@ function validContent(item: IApiContentResponseModel) {
 		item?.contentType === 'group' ||
 		(item?.contentType === 'company' && item.properties?.isSponsor)
 	) {
-		if (!route?.path || !hasText(item.name)) return false;
+		if (!route?.path || !hasText(item.name)) {
+			return false;
+		}
 	}
 	try {
 		let date;
 		if (item?.contentType === 'job') {
-			if (!hasText(item.createDate)) return false;
+			if (!hasText(item.createDate)) {
+				return false;
+			}
 			date = Temporal.PlainDate.from(item.createDate);
 		} else if (item?.contentType === 'event' && item.properties?.date != null) {
-			if (!hasText(item.properties.date)) return false;
+			if (!hasText(item.properties.date)) {
+				return false;
+			}
 			date = Temporal.PlainDateTime.from(item.properties.date);
 		}
 		// Temporal accepts calendars and extended years outside Umbraco's DateTime range.
-		if (date && (date.calendarId !== 'iso8601' || date.year < 1 || date.year > 9999)) return false;
+		if (date && (date.calendarId !== 'iso8601' || date.year < 1 || date.year > 9999)) {
+			return false;
+		}
 	} catch {
 		return false;
 	}
@@ -179,19 +196,26 @@ export const getPageByPath = cachedContent(
 		const result = await delivery.getContentItemByPath({ path }, params, {
 			headers: { 'Start-Item': homeId }
 		});
-		if (result.status !== 200) return result;
+		if (result.status !== 200) {
+			return result;
+		}
 		const page = result.data;
 		const rootId = page?.route?.startItem?.id;
-		if (validId(rootId) && rootId !== homeId) error(404);
-		if (!validContent(page) || !page.route.path || !hasText(page.name))
+		if (validId(rootId) && rootId !== homeId) {
+			error(404);
+		}
+		if (!validContent(page) || !page.route.path || !hasText(page.name)) {
 			error(502, 'Invalid CMS response');
+		}
 		return { ...result, cacheable: canCache(page), data: { ...page, name: page.name } };
 	}
 );
 
 async function readContent({ delivery }: ContentClient, params: GetContentParams) {
 	const result = await delivery.getContent(params);
-	if (result.status !== 200) return result;
+	if (result.status !== 200) {
+		return result;
+	}
 	const page = result.data;
 	const { skip = 0, take } = params;
 	if (
@@ -202,8 +226,9 @@ async function readContent({ delivery }: ContentClient, params: GetContentParams
 		page.items.length > Math.max(0, page.total - skip) ||
 		(!page.items.length && skip < page.total && take !== 0) ||
 		!page.items.every(validContent)
-	)
+	) {
 		error(502, 'Invalid CMS response');
+	}
 	return { ...result, cacheable: page.items.every(canCache) };
 }
 
@@ -218,26 +243,35 @@ export async function getCollection(params: GetContentParams) {
 			skip: items.length,
 			take: 100
 		}).catch(handleContentError);
-		if (result.status !== 200) error(503, 'Content is temporarily unavailable');
+		if (result.status !== 200) {
+			error(503, 'Content is temporarily unavailable');
+		}
 		const page = result.data;
 		items.push(...page.items);
-		if (items.length >= page.total) return items;
+		if (items.length >= page.total) {
+			return items;
+		}
 	}
 }
 
 export const getSiteSettings = cachedContent(async (client) => {
 	const result = await readContent(client, { filter: ['contentType:siteSettings,home'], take: 2 });
-	if (result.status !== 200) return result;
+	if (result.status !== 200) {
+		return result;
+	}
 
 	const { items, total } = result.data;
 	const home = items.find((item) => item.contentType === 'home');
 	const properties = items.find((item) => item.contentType === 'siteSettings')?.properties;
 	const siteName = properties?.siteName;
-	if (siteName != null && typeof siteName !== 'string') error(502, 'Invalid CMS response');
+	if (siteName != null && typeof siteName !== 'string') {
+		error(502, 'Invalid CMS response');
+	}
 
 	// Returning null evicts previously published settings, even during a background refresh.
-	if (total !== 2 || !home || home.id !== home.route.startItem.id || !siteName?.trim())
+	if (total !== 2 || !home || home.id !== home.route.startItem.id || !siteName?.trim()) {
 		return { ...result, data: null };
+	}
 
 	return {
 		...result,
@@ -246,7 +280,9 @@ export const getSiteSettings = cachedContent(async (client) => {
 });
 
 export function handleContentError(cause: unknown): never {
-	if (cause instanceof SyntaxError) error(502, 'Invalid CMS response');
+	if (cause instanceof SyntaxError) {
+		error(502, 'Invalid CMS response');
+	}
 	if (cause instanceof TypeError || cause instanceof DOMException) {
 		error(503, 'Content is temporarily unavailable');
 	}

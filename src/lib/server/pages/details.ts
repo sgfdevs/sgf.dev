@@ -4,6 +4,7 @@ import type { CompanyContentModel, JobContentModel } from '#lib/server/api/gener
 import { imageSource } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { renderMarkdown, sanitizeContent } from '#lib/server/page-blocks.ts';
+import { jobListing } from './jobs.ts';
 import { skills } from './skills.ts';
 
 function link(url?: string | null) {
@@ -38,6 +39,15 @@ export async function loadCompany(page: CompanyContentModel) {
 		biography: renderMarkdown(company?.aboutText, CMS_URL),
 		skills: skills(company?.skillTags, directories?.length === 1 ? directories[0].route : undefined)
 	};
+}
+
+export async function loadJobs(homeId: string) {
+	const items = await getCollection({
+		fetch: `descendants:${homeId}`,
+		filter: ['contentType:companies,company,job'],
+		fields: 'properties[location,employmentType,compensation]'
+	});
+	return jobListing(items);
 }
 
 export type JobData = Awaited<ReturnType<typeof loadJob>>;

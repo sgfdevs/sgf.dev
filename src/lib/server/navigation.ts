@@ -16,9 +16,15 @@ function destination(link: ApiLinkModel, cmsOrigin: string) {
 }
 
 export function validLink(href: string) {
-	if (href.includes('\\') || /\p{Cc}/u.test(href)) return false;
-	if (href.startsWith('/')) return !href.startsWith('//');
-	if (href.startsWith('#') || href.startsWith('?')) return href !== '#';
+	if (href.includes('\\') || /\p{Cc}/u.test(href)) {
+		return false;
+	}
+	if (href.startsWith('/')) {
+		return !href.startsWith('//');
+	}
+	if (href.startsWith('#') || href.startsWith('?')) {
+		return href !== '#';
+	}
 
 	const url = URL.parse(href);
 	if (url?.protocol === 'http:' || url?.protocol === 'https:') {
@@ -29,9 +35,13 @@ export function validLink(href: string) {
 
 export function linkHref(link: ApiLinkModel, cmsOrigin: string) {
 	const path = destination(link, cmsOrigin);
-	if (!path) return;
+	if (!path) {
+		return;
+	}
 	const href = path + (link.queryString || link.route?.queryString || '');
-	if (validLink(href)) return href;
+	if (validLink(href)) {
+		return href;
+	}
 }
 
 export function navigation(settings: SiteSettingsContentPropertiesModel, cmsOrigin: string) {
@@ -57,7 +67,9 @@ export function navigation(settings: SiteSettingsContentPropertiesModel, cmsOrig
 		} else if (content.contentType === 'navigationDropdown') {
 			const label = content.properties?.label;
 			const children = links(content.properties?.links);
-			if (label?.trim() && children.length) main.push({ id: content.id, label, children });
+			if (label?.trim() && children.length) {
+				main.push({ id: content.id, label, children });
+			}
 		}
 	}
 
