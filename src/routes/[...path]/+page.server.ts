@@ -92,17 +92,22 @@ export const load = (async ({ url, parent }) => {
 		leadership = leadershipMembers(page.properties, profileRoot, CMS_URL);
 	}
 
-	const home =
-		page.contentType === 'home'
-			? await getCollection({
-					fetch: `descendants:${homeId}`,
-					filter: ['contentType:event,memberProfile,companies,company,directory'],
-					fields: 'properties[date,image,isSponsor,isFoundingSponsor,websiteUrl]'
-				})
-			: null;
-	const [event, featured] = home
-		? await Promise.all([devNight(home, hostGroupId), featuredMembers(home)])
-		: [null, null];
+	let event = null;
+	let featured = null;
+	let sponsors = null;
+	if (page.contentType === 'home') {
+		const homeItems = await getCollection({
+			fetch: `descendants:${homeId}`,
+			filter: ['contentType:event,memberProfile,companies,company,directory'],
+			fields: 'properties[date,image,isSponsor,isFoundingSponsor,websiteUrl]'
+		});
+		[event, featured] = await Promise.all([
+			devNight(homeItems, hostGroupId),
+			featuredMembers(homeItems)
+		]);
+		sponsors = sponsorCards(homeItems, CMS_URL);
+	}
+
 	const job = page.contentType === 'job' ? await loadJob(page) : null;
 	return {
 		contentType: page.contentType,
@@ -114,7 +119,7 @@ export const load = (async ({ url, parent }) => {
 		socialImage: imageSource(meta?.OgImage?.[0], CMS_URL)?.src,
 		devNight: event,
 		featured,
-		sponsors: home ? sponsorCards(home, CMS_URL) : null,
+		sponsors,
 		groups: page.contentType === 'groups' ? await groupListing(page.id, hostGroupId) : null,
 		group: page.contentType === 'group' ? await groupDetails(page) : null,
 		company: page.contentType === 'company' ? await loadCompany(page) : null,

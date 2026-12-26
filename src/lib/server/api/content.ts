@@ -238,17 +238,23 @@ async function readContent({ delivery }: ContentClient, params: GetContentParams
 	if (result.status !== 200) {
 		return result;
 	}
+
 	const page = result.data;
+	if (!Array.isArray(page?.items) || !Number.isSafeInteger(page.total) || page.total < 0) {
+		error(502, 'Invalid CMS response');
+	}
+
 	const { skip = 0, take } = params;
-	if (
-		!Array.isArray(page?.items) ||
-		!Number.isSafeInteger(page.total) ||
-		page.total < 0 ||
-		(take !== undefined && page.items.length > take) ||
-		page.items.length > Math.max(0, page.total - skip) ||
-		(!page.items.length && skip < page.total && take !== 0) ||
-		!page.items.every(validContent)
-	) {
+	const remaining = Math.max(0, page.total - skip);
+	const count = page.items.length;
+	const exceedsRequestedSize = take !== undefined && count > take;
+	const stalled = count === 0 && remaining > 0 && take !== 0;
+
+	if (count > remaining || exceedsRequestedSize || stalled) {
+		error(502, 'Invalid CMS response');
+	}
+
+	if (!page.items.every(validContent)) {
 		error(502, 'Invalid CMS response');
 	}
 	return { ...result, cacheable: page.items.every(canCache) };

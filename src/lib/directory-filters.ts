@@ -10,15 +10,23 @@ export function directoryFilters(options: SkillFilter[], url: ReadonlyURL) {
 	const skills = selectedSkills(options, url);
 	const selected = new Set(skills);
 	const ids = options.map(({ id }) => String(id));
-	const query = new URLSearchParams(url.search);
-	query.delete('skill');
+	const baseParams = new URLSearchParams(url.search);
+	baseParams.delete('skill');
+	baseParams.delete('skills');
+
 	const filters = options.map(({ name, id: value }) => {
 		const id = String(value);
 		const active = selected.has(id);
-		const next = ids.filter((other) => (other === id ? !active : selected.has(other)));
-		query.delete('skills');
-		if (next.length) {
-			query.set('skills', next.join(','));
+		const nextSkillIds = ids.filter((optionId) => {
+			if (optionId === id) {
+				return !active;
+			}
+			return selected.has(optionId);
+		});
+
+		const query = new URLSearchParams(baseParams);
+		if (nextSkillIds.length) {
+			query.set('skills', nextSkillIds.join(','));
 		}
 		return { name, active, href: query.size ? `?${query}` : url.pathname };
 	});
