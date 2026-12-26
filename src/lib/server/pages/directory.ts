@@ -83,20 +83,24 @@ export async function loadDirectory(homeId: string, url: URL) {
 		error(502, 'Invalid CMS response');
 
 	const skills = selectedSkills(options.data, url);
-	const [registrations, results, featured] = await Promise.all([
+	const [registrations, results] = await Promise.all([
 		getCollection({
 			fetch: `descendants:${homeId}`,
 			filter: ['contentType:register'],
 			fields: 'route'
 		}),
-		members.getApiDirectorySearch({ skills }).catch(handleContentError),
-		skills.length ? getFeatured() : null
+		members
+			.getApiDirectorySearch(skills.length ? { skills, includeTotal: true } : undefined)
+			.catch(handleContentError)
 	]);
 	if (results.status !== 200) error(503, 'Content is temporarily unavailable');
 	if (!Array.isArray(results.data)) error(502, 'Invalid CMS response');
 
+	const total = skills.length ? results.headers.get('X-Directory-Total') : results.data.length;
+	if (total === null || !isNonNegativeInteger(total)) error(502, 'Invalid CMS response');
+
 	return {
-		total: featured?.total ?? results.data.length,
+		total: Number(total),
 		filters: options.data.map(({ id, name }) => ({ id, name })),
 		members: results.data.map(memberCard),
 		registerUrl: publishedUrl(registrations)
