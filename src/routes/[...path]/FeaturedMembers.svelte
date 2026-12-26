@@ -51,7 +51,7 @@
 			</span>
 		</section>
 	</header>
-	<div class="relative" data-sveltekit-preload-data="off">
+	<div class="relative">
 		{#each [-1, 1] as direction}
 			<!-- svelte-ignore a11y_invalid_attribute (Keep native link focus and Space scrolling at both carousel edges.) -->
 			<a
