@@ -9,6 +9,7 @@
 	import Group from './Group.svelte';
 	import Groups from './Groups.svelte';
 	import Jobs from './Jobs.svelte';
+	import MemberProfile from './MemberProfile.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -54,6 +55,10 @@
 {:else if data.group}
 	{#key data.pageUrl}
 		<Group name={data.name} group={data.group} />
+	{/key}
+{:else if data.profile}
+	{#key data.pageUrl}
+		<MemberProfile profile={data.profile} />
 	{/key}
 {:else if data.company}
 	<article class="editorial isolate mx-[5vmax] [&_a]:outline-none">
