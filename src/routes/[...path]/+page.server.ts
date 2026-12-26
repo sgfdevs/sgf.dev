@@ -3,6 +3,7 @@ import { error, redirect } from '@sveltejs/kit';
 import { getPageByPath, handleContentError } from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
+import { loadCompany, loadJob } from './details.server.ts';
 import { groupDetails, groupListing } from './groups.server.ts';
 import type { PageServerLoad } from './$types';
 
@@ -14,7 +15,9 @@ export const load = (async ({ url, parent }) => {
 
 	const result = await getPageByPath(path, {
 		fields:
-			'properties[titleTag,description,OgImage,blocks,image,aboutText,groupImage,leaders,location,establishedText,websiteUrl,twitterUrl,linkedInUrl,facebookUrl,instagramUrl,youTubeUrl,skillTags[properties[displayName]]]',
+			'properties[titleTag,description,OgImage,blocks,image,aboutText,groupImage,leaders,location,establishedText,' +
+			'websiteUrl,twitterUrl,linkedInUrl,facebookUrl,instagramUrl,youTubeUrl,skillTags[properties[displayName]],' +
+			'headline,featuredImage,featuredEmbed,isFoundingSponsor,employmentType,compensation,jobDescription,applyURL]',
 		expand: 'properties[skillTags]'
 	}).catch(handleContentError);
 
@@ -47,9 +50,10 @@ export const load = (async ({ url, parent }) => {
 
 	if (url.pathname !== path) redirect(308, path + url.search);
 
+	const job = page.contentType === 'job' ? await loadJob(page) : null;
 	return {
 		contentType: page.contentType,
-		name: page.name,
+		name: job?.company ? `${page.name} at ${job.company}` : page.name,
 		titleTag: meta?.titleTag,
 		description: meta?.description,
 		socialImage: imageSource(meta?.OgImage?.[0], CMS_URL)?.src,
@@ -58,7 +62,8 @@ export const load = (async ({ url, parent }) => {
 				? await groupListing(page.id, (await parent()).hostGroupId)
 				: null,
 		group: page.contentType === 'group' ? await groupDetails(page) : null,
-		logo: page.contentType === 'company' ? imageSource(page.properties?.image?.[0], CMS_URL) : null,
+		company: page.contentType === 'company' ? await loadCompany(page) : null,
+		job,
 		body: page.contentType === 'page' ? renderPageBlocks(page.properties?.blocks, CMS_URL) : null
 	};
 }) satisfies PageServerLoad;
