@@ -3958,6 +3958,11 @@
             "items": {
               "$ref": "#/components/schemas/IApiContentModel"
             }
+          },
+          "parentEventId": {
+            "type": "string",
+            "description": "Direct parent event ID for eventPresentations queries.",
+            "format": "uuid"
           }
         }
       },
