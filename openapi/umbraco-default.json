@@ -396,11 +396,19 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "name": "includeTotal",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "With includeTotal=true, the X-Directory-Total header contains the unfiltered directory count, even when no skills match.",
             "content": {
               "application/json": {
                 "schema": {
