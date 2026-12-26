@@ -87,6 +87,9 @@ export const load = (async ({ url, parent }) => {
 						})
 					)
 				: null,
-		body: page.contentType === 'page' ? renderPageBlocks(page.properties?.blocks, CMS_URL) : null
+		blocks:
+			page.contentType === 'page' || page.contentType === 'about'
+				? renderPageBlocks(page.properties?.blocks, CMS_URL)
+				: []
 	};
 }) satisfies PageServerLoad;

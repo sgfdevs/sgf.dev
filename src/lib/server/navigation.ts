@@ -27,14 +27,19 @@ export function validLink(href: string) {
 	return url?.protocol === 'mailto:' || url?.protocol === 'tel:';
 }
 
+export function linkHref(link: ApiLinkModel, cmsOrigin: string) {
+	const path = destination(link, cmsOrigin);
+	if (!path) return;
+	const href = path + (link.queryString || link.route?.queryString || '');
+	if (validLink(href)) return href;
+}
+
 export function navigation(settings: SiteSettingsContentPropertiesModel, cmsOrigin: string) {
 	function links(items?: ApiLinkModel[] | null) {
 		const result: Link[] = [];
 		for (const item of items ?? []) {
-			const path = destination(item, cmsOrigin);
-			if (!path) continue;
-			const href = path + (item.queryString || item.route?.queryString || '');
-			if (validLink(href)) {
+			const href = linkHref(item, cmsOrigin);
+			if (href) {
 				result.push({
 					href,
 					label: item.title?.trim() ? item.title : href,

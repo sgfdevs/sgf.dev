@@ -1,9 +1,17 @@
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
-import type { ApiBlockListModel } from './api/generated/delivery.ts';
+import type { ApiBlockListModel, ApiLinkModel } from './api/generated/delivery.ts';
 import { mediaUrl } from './media.ts';
+import { linkHref } from './navigation.ts';
 
-export function sanitizeContent(html: string, cmsOrigin: string) {
+function button(link: ApiLinkModel | undefined, cmsOrigin: string) {
+	if (!link?.title?.trim()) return;
+	const href = linkHref(link, cmsOrigin);
+	if (!href || (link.linkType !== 'External' && /^[#?]/.test(href))) return;
+	return { href, label: link.title, newTab: link.target === '_blank' };
+}
+
+export function sanitizeContent(html: string, cmsOrigin: string, richText = false) {
 	return sanitizeHtml(html, {
 		allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
 		transformTags: {
@@ -18,11 +26,16 @@ export function sanitizeContent(html: string, cmsOrigin: string) {
 				const href = attribs['href'];
 				if (href?.startsWith('/media/') || href?.startsWith('media/')) {
 					attribs['href'] = mediaUrl(href, cmsOrigin) ?? '';
+				} else if (richText && href !== undefined && !href.trim()) {
+					attribs['href'] = '#';
 				}
 				return { tagName, attribs };
 			}
 		},
-		exclusiveFilter: ({ tag, attribs }) => tag === 'img' && !attribs['src']
+		exclusiveFilter({ tag, attribs }) {
+			if (richText && tag === 'a' && attribs['href']?.trim() === '#') return 'excludeTag';
+			return tag === 'img' && !attribs['src'];
+		}
 	});
 }
 
@@ -32,12 +45,37 @@ export function renderMarkdown(source: string | null | undefined, cmsOrigin: str
 
 export function renderPageBlocks(blocks: ApiBlockListModel | null | undefined, cmsOrigin: string) {
 	return (blocks?.items ?? [])
-		.map(({ content }) => {
-			if (content.contentType === 'markdown')
-				return renderMarkdown(content.properties?.content, cmsOrigin);
-			if (content.contentType === 'richTextEditor')
-				return sanitizeContent(content.properties?.content?.markup ?? '', cmsOrigin);
-			return '';
+		.map(({ content: { contentType, properties } }) => {
+			switch (contentType) {
+				case 'markdown': {
+					return { contentType, html: renderMarkdown(properties?.content, cmsOrigin) };
+				}
+				case 'richTextEditor':
+					if (!properties?.content) return;
+					return { contentType, html: sanitizeContent(properties.content.markup, cmsOrigin, true) };
+				case 'hero':
+					return {
+						contentType,
+						heading: properties?.heading,
+						introduction: properties?.introduction,
+						button: button(properties?.button?.[0], cmsOrigin)
+					};
+				case 'cardGrid': {
+					if (!properties?.cards?.items.length) return;
+					const cards = [];
+					for (const { content } of properties.cards.items) {
+						if (content.contentType !== 'card') continue;
+						const card = content.properties;
+						cards.push({
+							heading: card?.heading,
+							description: card?.description,
+							featured: card?.featured,
+							button: button(card?.button?.[0], cmsOrigin)
+						});
+					}
+					return { contentType, cards };
+				}
+			}
 		})
-		.join('\n');
+		.filter((block) => block !== undefined);
 }

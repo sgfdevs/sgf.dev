@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageBlocks from './PageBlocks.svelte';
 	import CommunityBanner from './CommunityBanner.svelte';
 	import Company from './Company.svelte';
 	import Job from './Job.svelte';
@@ -65,13 +66,21 @@
 	</article>
 {:else if data.jobs}
 	<Jobs jobs={data.jobs} sponsorshipUrl={data.sponsorshipUrl} />
+{:else if data.contentType === 'about'}
+	<PageBlocks blocks={data.blocks} />
+{:else if data.contentType === 'page'}
+	<div class="px-[30px] lg:px-[50px]">
+		<div class="mx-auto max-w-[920px]">
+			<header>
+				<h1 class="my-[0.67em] text-[2em]">{data.name}</h1>
+			</header>
+			<PageBlocks blocks={data.blocks} />
+		</div>
+	</div>
 {:else}
 	<div class="site-container">
-		<article class="editorial mx-auto max-w-[920px]">
-			<h1>{data.name}</h1>
-			{#if data.body}
-				{@html data.body}
-			{/if}
+		<article class="mx-auto max-w-[920px]">
+			<h1 class="my-[0.67em] text-[2em]">{data.name}</h1>
 		</article>
 	</div>
 {/if}
