@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/state';
+	import { afterNavigate } from '$app/navigation';
 	import type { Link } from '#lib/server/navigation.ts';
 	import NavigationLink from './NavigationLink.svelte';
 	import NewsletterSignup from './NewsletterSignup.svelte';
@@ -19,6 +19,14 @@
 		newsletterHeading?: string | null;
 		newsletterDescription?: string | null;
 	} = $props();
+
+	let signupKey = $state(0);
+
+	afterNavigate(({ type, shallow }) => {
+		if (type !== 'enter' && !shallow) {
+			signupKey += 1;
+		}
+	});
 </script>
 
 <footer class="rounded-t-[27px] bg-[#f4f4f4] pt-[57px] pb-7.5 text-black">
@@ -58,7 +66,7 @@
 		>
 			<h5 class="text-2xl leading-6 text-[#153558]">{newsletterHeading}</h5>
 			<p class="my-[1em]">{newsletterDescription}</p>
-			{#key page.url.href}
+			{#key signupKey}
 				<NewsletterSignup />
 			{/key}
 		</div>
