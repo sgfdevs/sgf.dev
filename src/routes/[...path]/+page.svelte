@@ -6,6 +6,7 @@
 	import Job from './Job.svelte';
 	import Sponsors from './Sponsors.svelte';
 	import DevNight from './DevNight.svelte';
+	import Directory from './Directory.svelte';
 	import Group from './Group.svelte';
 	import Groups from './Groups.svelte';
 	import Jobs from './Jobs.svelte';
@@ -50,6 +51,8 @@
 		<Sponsors sponsors={data.sponsors} sponsorshipUrl={data.sponsorshipUrl} />
 	{/if}
 	<CommunityBanner />
+{:else if data.directory}
+	<Directory directory={data.directory} />
 {:else if data.groups}
 	<Groups groups={data.groups} />
 {:else if data.group}

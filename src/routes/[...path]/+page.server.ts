@@ -10,6 +10,7 @@ import { imageSource } from '#lib/server/media.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
 import { loadCompany, loadJob } from './details.server.ts';
 import { devNight } from './dev-night.server.ts';
+import { loadDirectory } from './directory.server.ts';
 import { groupDetails, groupListing } from './groups.server.ts';
 import { leadershipMembers } from './leadership.server.ts';
 import { jobListing } from './jobs.server.ts';
@@ -89,6 +90,8 @@ export const load = (async ({ url, parent }) => {
 	return {
 		contentType: page.contentType,
 		leadership,
+		directory:
+			page.contentType === 'directory' ? await loadDirectory(page.route.startItem.id, url) : null,
 		name: job?.company ? `${page.name} at ${job.company}` : page.name,
 		titleTag: meta?.titleTag,
 		description: meta?.description,
