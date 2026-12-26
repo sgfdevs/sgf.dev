@@ -41,23 +41,28 @@
 				>
 					{#each block.cards as card}
 						<article
-							class="flex min-h-[284px] flex-col rounded-[27px] border border-[#f5f7f7] px-[23px] py-7 {card.featured
-								? 'bg-[#f5f7f7] text-[27px] text-navy'
-								: 'bg-sky-blue text-[14px] text-white'}"
+							class={[
+								'flex min-h-[284px] flex-col rounded-[27px] border border-[#f5f7f7] px-[23px] py-7',
+								card.featured
+									? 'bg-[#f5f7f7] text-[27px] text-navy'
+									: 'bg-sky-blue text-[14px] text-white'
+							]}
 						>
 							<dl class="m-0 text-navy">
 								<dt
-									class="mb-[15px] pb-4 text-[14px] leading-[1.5em] {card.featured
-										? 'font-semibold text-black'
-										: 'font-bold'}"
+									class={[
+										'mb-[15px] pb-4 text-[14px] leading-[1.5em]',
+										card.featured ? 'font-semibold text-black' : 'font-bold'
+									]}
 								>
 									{card.heading}
 								</dt>
 								{#if card.description?.trim()}
 									<dd
-										class="ml-0 text-[27px] font-bold tracking-[-0.32px] {card.featured
-											? 'leading-[35px] text-black'
-											: 'leading-[34px] text-white'}"
+										class={[
+											'ml-0 text-[27px] font-bold tracking-[-0.32px]',
+											card.featured ? 'leading-[35px] text-black' : 'leading-[34px] text-white'
+										]}
 									>
 										{card.description}
 									</dd>
