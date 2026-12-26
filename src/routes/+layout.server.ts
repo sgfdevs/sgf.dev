@@ -1,4 +1,4 @@
-import { CMS_URL } from '$app/env/private';
+import { CMS_URL, SEARCH_INDEXING_ENABLED } from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import { getSiteSettings, handleContentError } from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
@@ -13,6 +13,7 @@ export const load = (async ({ url }) => {
 	const settings = result.data;
 	return {
 		pageUrl: url.origin + url.pathname,
+		searchIndexingEnabled: SEARCH_INDEXING_ENABLED,
 		homeUrl: settings.homeUrl,
 		siteName: settings.siteName,
 		navigation: navigation(settings, CMS_URL),

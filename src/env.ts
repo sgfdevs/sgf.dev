@@ -9,5 +9,6 @@ export function cmsOrigin(value = 'http://127.0.0.1:15084') {
 }
 
 export const variables = defineEnvVars({
-	CMS_URL: { schema: cmsOrigin }
+	CMS_URL: { schema: cmsOrigin },
+	SEARCH_INDEXING_ENABLED: { schema: (value?: string) => value?.toLowerCase() === 'true' }
 });
