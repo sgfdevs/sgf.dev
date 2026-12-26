@@ -37,8 +37,34 @@ export async function loadMemberProfile(path: string) {
 	if ([401, 403, 404].includes(result.status)) error(404);
 	if (result.status !== 200) error(503, 'Content is temporarily unavailable');
 	const member = result.data;
-	if (!member?.displayName || !Array.isArray(member.tags) || !Array.isArray(member.skills))
+	if (
+		typeof member?.name !== 'string' ||
+		typeof member.displayName !== 'string' ||
+		typeof member.location !== 'string' ||
+		typeof member.image !== 'string' ||
+		typeof member.availableForWork !== 'boolean' ||
+		[
+			member.jobTitle,
+			member.memberSince,
+			member.websiteUrl,
+			member.twitterUrl,
+			member.linkedInUrl,
+			member.facebookUrl,
+			member.instagramUrl,
+			member.youTubeUrl,
+			member.aboutText
+		].some((value) => value !== null && typeof value !== 'string') ||
+		!Array.isArray(member.tags) ||
+		member.tags.some((tag) => typeof tag !== 'string') ||
+		!Array.isArray(member.skills) ||
+		member.skills.some(
+			(skill) =>
+				typeof skill?.label !== 'string' ||
+				(skill.segment !== null && typeof skill.segment !== 'string')
+		)
+	) {
 		error(502, 'Invalid CMS response');
+	}
 
 	const directories = member.skills.length
 		? await getCollection({

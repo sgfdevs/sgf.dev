@@ -21,7 +21,9 @@
 				<div class="members absolute -top-10 flex">
 					{#each talk.people as { name, image: src = '/images/pipey.jpg', href }}
 						{#if href}
-							<a class="shrink-0 text-sky-blue" {href}><img {src} alt={name} /></a>
+							<a class="shrink-0 text-sky-blue" {href} data-sveltekit-preload-data="off">
+								<img {src} alt={name} />
+							</a>
 						{:else}
 							<img {src} alt={name} />
 						{/if}
@@ -46,7 +48,7 @@
 						{' '}
 						<dd>
 							{#if person.href}
-								<a href={person.href}>{person.name}</a>
+								<a href={person.href} data-sveltekit-preload-data="off">{person.name}</a>
 							{:else}
 								{person.name}
 							{/if}
