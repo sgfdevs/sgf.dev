@@ -55,14 +55,15 @@ function validContent(item: IApiContentResponseModel) {
 }
 
 export const getPageByPath = cachedContent(
-	async ({ delivery }, path: string, params?: GetContentItemByPathParams) => {
+	async ({ delivery }, homeId: string, path: string, params?: GetContentItemByPathParams) => {
 		const result = await delivery.getContentItemByPath({ path }, params, {
-			headers: { 'Start-Item': 'home' }
+			headers: { 'Start-Item': homeId }
 		});
 		if (result.status !== 200) return result;
 		const page = result.data;
 		if (!validContent(page) || !page.route.path || !hasText(page.name))
 			error(502, 'Invalid CMS response');
+		if (page.route.startItem.id !== homeId) error(404);
 		return { ...result, data: { ...page, name: page.name } };
 	}
 );
@@ -108,18 +109,19 @@ export const getSiteSettings = cachedContent(async (client) => {
 	if (result.status !== 200) return result;
 
 	const { items, total } = result.data;
-	const settings = items.filter((item) => item.contentType === 'siteSettings');
-	const properties = settings[0]?.properties;
+	const home = items.find((item) => item.contentType === 'home');
+	const properties = items.find((item) => item.contentType === 'siteSettings')?.properties;
 	const siteName = properties?.siteName;
 	if (siteName != null && typeof siteName !== 'string') error(502, 'Invalid CMS response');
 
 	// Returning null evicts previously published settings, even during a background refresh.
-	if (total > items.length || settings.length !== 1 || !siteName?.trim()) {
+	if (total !== 2 || !home || home.id !== home.route.startItem.id || !siteName?.trim())
 		return { ...result, data: null };
-	}
 
-	const homeUrl = items.find((item) => item.contentType === 'home')?.route.path || '/';
-	return { ...result, data: { ...properties, siteName, homeUrl } };
+	return {
+		...result,
+		data: { ...properties, siteName, homeId: home.id, homeUrl: home.route.path || '/' }
+	};
 });
 
 export function handleContentError(cause: unknown): never {

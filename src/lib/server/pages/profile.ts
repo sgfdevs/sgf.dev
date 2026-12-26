@@ -10,15 +10,17 @@ import { skillHref } from './skills.ts';
 
 export type MemberProfileData = Awaited<ReturnType<typeof loadMemberProfile>>['profile'];
 
-export async function loadMemberProfile(path: string) {
+export async function loadMemberProfile(homeId: string, path: string) {
 	const route = profileRoute(path);
 	if (!route) error(404);
 
 	let parentPath = route.parent;
-	let parent = await getPageByPath(parentPath, { fields: 'route' }).catch(handleContentError);
+	let parent = await getPageByPath(homeId, parentPath, { fields: 'route' }).catch(
+		handleContentError
+	);
 	if (parent.status === 404 && parentPath !== parentPath.toLowerCase()) {
 		parentPath = parentPath.toLowerCase();
-		parent = await getPageByPath(parentPath, { fields: 'route' }).catch(handleContentError);
+		parent = await getPageByPath(homeId, parentPath, { fields: 'route' }).catch(handleContentError);
 	}
 	if ([401, 403, 404].includes(parent.status)) error(404);
 	if (parent.status !== 200) error(503, 'Content is temporarily unavailable');
@@ -27,7 +29,9 @@ export async function loadMemberProfile(path: string) {
 
 	const candidate = parentPath + route.username + '/';
 	if (candidate !== path) {
-		const page = await getPageByPath(candidate, { fields: 'route' }).catch(handleContentError);
+		const page = await getPageByPath(homeId, candidate, { fields: 'route' }).catch(
+			handleContentError
+		);
 		if ([200, 401, 403].includes(page.status)) error(404);
 		if (page.status !== 404) error(503, 'Content is temporarily unavailable');
 	}
@@ -69,7 +73,7 @@ export async function loadMemberProfile(path: string) {
 
 	const directories = member.skills.length
 		? await getCollection({
-				fetch: `descendants:${root.route.startItem.id}`,
+				fetch: `descendants:${homeId}`,
 				filter: ['contentType:directory'],
 				fields: 'route'
 			})

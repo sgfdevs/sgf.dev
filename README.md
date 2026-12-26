@@ -29,7 +29,7 @@ After 60 seconds, the next request returns the stored result and refreshes it in
 
 ### Routing
 
-Umbraco owns editorial URLs, including the homepage. Page requests use `Start-Item: home` to distinguish the website from the separate Tags tree, which can contain identical paths.
+Umbraco owns editorial URLs, including the homepage. The layout reads the published Home GUID alongside Site Settings. Page requests send that GUID in `Start-Item` to distinguish the website from the separate Tags tree, which can contain identical paths. Without exactly one published Home root and one Site Settings document, the server returns 503 before looking up a page.
 
 `src/routes/[...path]/+page.server.ts` resolves published paths and selects pages by document type. Explicit SvelteKit routes, such as the health endpoints, take precedence over the catch-all.
 
