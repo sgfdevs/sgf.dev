@@ -23,7 +23,6 @@
 		"format": "oxfmt --write ."
 	},
 	"dependencies": {
-		"cn": "^0.5.2",
 		"lru-cache": "^11.6.6",
 		"marked": "^18.4.4",
 		"sanitize-html": "^2.19.0"

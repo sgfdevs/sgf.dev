@@ -6,8 +6,7 @@
 	"printWidth": 100,
 	"sortPackageJson": false,
 	"sortTailwindcss": {
-		"stylesheet": "./src/app.css",
-		"functions": ["cn"]
+		"stylesheet": "./src/app.css"
 	},
 	"ignorePatterns": ["package-lock.json", "static/**", "openapi/**"]
 }

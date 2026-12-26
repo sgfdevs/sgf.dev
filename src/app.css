@@ -50,26 +50,9 @@
 	--color-sky-blue: #619ece;
 }
 
-@theme inline {
-	--color-background: var(--color-white);
-	--color-foreground: var(--color-navy);
-	--color-primary: var(--color-navy);
-	--color-primary-foreground: var(--color-white);
-	--color-secondary: var(--color-sky-blue);
-	--color-secondary-foreground: var(--color-navy);
-	--color-muted: var(--color-neutral-100);
-	--color-muted-foreground: var(--color-neutral-600);
-	--color-accent: var(--color-sky-100);
-	--color-accent-foreground: var(--color-navy);
-	--color-border: var(--color-neutral-200);
-	--color-input: var(--color-neutral-300);
-	--color-ring: var(--color-sky-blue);
-	--color-destructive: var(--color-red-700);
-}
-
 @layer base {
 	body {
-		@apply bg-background text-lg text-body antialiased;
+		@apply bg-white text-lg text-body antialiased;
 		line-height: 1.666em;
 	}
 
