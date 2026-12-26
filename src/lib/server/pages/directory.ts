@@ -9,7 +9,21 @@ import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { selectedSkills } from '#lib/directory-filters.ts';
 
-const getSkills = cachedContent(() => members.getApiDirectoryFiltersSkills());
+const getSkills = cachedContent(async (client) => {
+	const options = await client.members.getApiDirectoryFiltersSkills();
+	if (options.status !== 200) return options;
+	if (
+		!Array.isArray(options.data) ||
+		options.data.some(
+			(option) =>
+				typeof option?.name !== 'string' ||
+				!isNonNegativeInteger(option.id) ||
+				Number(option.id) === 0
+		)
+	)
+		error(502, 'Invalid CMS response');
+	return options;
+});
 
 function isNonNegativeInteger(value: number | string) {
 	if (typeof value === 'string' && /^(0|[1-9]\d*)$/.test(value)) value = Number(value);
@@ -71,17 +85,6 @@ export type DirectoryData = Awaited<ReturnType<typeof loadDirectory>>;
 export async function loadDirectory(homeId: string, url: URL) {
 	const options = await getSkills().catch(handleContentError);
 	if (options.status !== 200) error(503, 'Content is temporarily unavailable');
-	if (
-		!Array.isArray(options.data) ||
-		options.data.some(
-			(option) =>
-				typeof option?.name !== 'string' ||
-				!isNonNegativeInteger(option.id) ||
-				Number(option.id) === 0
-		)
-	)
-		error(502, 'Invalid CMS response');
-
 	const skills = selectedSkills(options.data, url);
 	const [registrations, results, featured] = await Promise.all([
 		getCollection({
