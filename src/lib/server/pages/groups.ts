@@ -6,7 +6,7 @@ import { imageSource, mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { renderMarkdown } from '#lib/server/page-blocks.ts';
 import { skills } from './skills.ts';
-import { presenters, upcomingEvents } from './events.ts';
+import { presentationQuery, presenters, upcomingEvents } from './events.ts';
 
 export type GroupsData = Awaited<ReturnType<typeof groupListing>>;
 
@@ -38,11 +38,7 @@ export async function groupListing(id: string, hostGroupId?: string) {
 }
 
 async function eventPresentations(event: { id: string; name?: string | null }, groupId: string) {
-	const items = await getCollection({
-		fetch: `children:${event.id}`,
-		filter: ['contentType:presentation'],
-		fields: 'properties[group,presenters]'
-	});
+	const items = await getCollection(presentationQuery(event.id));
 	const talks = [];
 	for (const item of items) {
 		if (item.contentType !== 'presentation' || item.properties?.group?.[0]?.id !== groupId)
