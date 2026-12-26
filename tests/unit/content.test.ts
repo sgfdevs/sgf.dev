@@ -45,6 +45,29 @@ test('rejects invalid dates and routing metadata before caching pages and collec
 	for (item of [
 		{ ...page, id: 'invalid' },
 		{ ...page, route: true },
+		{ ...page, properties: { blocks: { items: [null] } } },
+		{ ...settings, properties: { ...settings.properties, mainNavigation: { items: [null] } } },
+		{
+			...page,
+			contentType: 'presentation',
+			properties: { presenters: { items: [{ content: { contentType: 7 } }] } }
+		},
+		{
+			...page,
+			contentType: 'presentation',
+			properties: {
+				presenters: {
+					items: [
+						{
+							content: {
+								contentType: 'nonMemberPresenter',
+								properties: { profileImage: [{ url: 7 }] }
+							}
+						}
+					]
+				}
+			}
+		},
 		{ ...page, contentType: 'leadership', properties: { officers: {} } },
 		{ ...page, contentType: 'group', properties: { leaders: [null] } },
 		{ ...page, contentType: 'presentation', properties: { presenters: { items: [null] } } },
