@@ -25,7 +25,7 @@
 					<img class="min-h-[305px]" src={officer.image} alt={officer.name} />
 				</figure>
 				<h2 class="text-4xl leading-10 text-[#153558]">
-					<a href={officer.href} data-sveltekit-preload-data="off">{officer.name}</a>
+					<a href={officer.href}>{officer.name}</a>
 				</h2>
 				<h3 class="text-base leading-[30px] font-normal tracking-[1.78px] text-sky-blue uppercase">
 					{officer.title}
@@ -71,7 +71,7 @@
 	<ul class="grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
 		{#each list as member}
 			<li>
-				<a class="text-sky-blue" href={member.href} data-sveltekit-preload-data="off">
+				<a class="text-sky-blue" href={member.href}>
 					<figure>
 						<img class="min-h-[200px]" src={member.image} alt={member.name} />
 					</figure>

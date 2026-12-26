@@ -46,7 +46,7 @@
 </div>
 
 <div class="my-[75px] px-[30px] lg:px-[50px]">
-	<table class="w-full text-left text-[#212529]" data-sveltekit-preload-data="off">
+	<table class="w-full text-left text-[#212529]">
 		<thead>
 			<tr>
 				<th scope="col">Position</th>

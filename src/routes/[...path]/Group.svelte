@@ -150,11 +150,7 @@
 			</dl>
 			<footer class="mt-5 flex">
 				<!-- svelte-ignore a11y_invalid_attribute (Razor links to the top of this page.) -->
-				<a
-					class="button small border border-sky-blue text-navy"
-					href="#"
-					data-sveltekit-preload-data="off"
-				>
+				<a class="button small border border-sky-blue text-navy" href="#">
 					{action}
 				</a>
 			</footer>
