@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { EventContentModel } from '#lib/server/api/generated/delivery.ts';
+import type {
+	ApiBlockItemModel,
+	EventContentModel,
+	PublicMember
+} from '#lib/server/api/generated/delivery.ts';
 import { presenters, upcomingEvents } from '#lib/server/pages/events.ts';
 
 function event(id: string, date: string | null): EventContentModel {
@@ -38,45 +42,38 @@ test('uses Central standard time in winter, including across midnight', () => {
 });
 
 test('keeps presenter order and formatted tags while ignoring empty member pickers', () => {
-	const people = presenters(
-		{
-			items: [
-				{
-					content: { id: 'empty', contentType: 'presenterPicker', properties: { member: null } },
-					settings: null
-				},
-				{
-					content: {
-						id: 'guest',
-						contentType: 'nonMemberPresenter',
-						properties: { presenterName: 'Guest' }
-					},
-					settings: null
-				},
-				{
-					content: {
-						id: 'member',
-						contentType: 'presenterPicker',
-						properties: {
-							member: {
-								name: 'Speaker',
-								imageUrl: '/media/speaker.svg',
-								tags: ['Volunteer', '2022-2024 Supporting Member'],
-								firstName: null,
-								lastName: null,
-								username: 'SpeakerOne',
-								city: null,
-								state: null,
-								jobTitle: null,
-								officerTitle: null,
-								officerBio: null
-							}
-						}
-					},
-					settings: null
-				}
-			]
+	const member: PublicMember = {
+		name: 'Speaker',
+		imageUrl: '/media/speaker.svg',
+		tags: ['Volunteer', '2022-2024 Supporting Member'],
+		firstName: null,
+		lastName: null,
+		username: 'SpeakerOne',
+		city: null,
+		state: null,
+		jobTitle: null,
+		officerTitle: null,
+		officerBio: null
+	};
+	const emptyPicker: ApiBlockItemModel = {
+		content: { id: 'empty', contentType: 'presenterPicker', properties: { member: null } },
+		settings: null
+	};
+	const guest: ApiBlockItemModel = {
+		content: {
+			id: 'guest',
+			contentType: 'nonMemberPresenter',
+			properties: { presenterName: 'Guest' }
 		},
+		settings: null
+	};
+	const memberPicker: ApiBlockItemModel = {
+		content: { id: 'member', contentType: 'presenterPicker', properties: { member } },
+		settings: null
+	};
+
+	const people = presenters(
+		{ items: [emptyPicker, guest, memberPicker] },
 		'https://cms.example.org'
 	);
 
