@@ -1,0 +1,136 @@
+.account-form {
+	max-width: 675px;
+	margin: 0 auto;
+
+	header {
+		margin-bottom: 1.5em;
+	}
+
+	header h1 {
+		font-size: 2em;
+		margin: 0.67em 0 0;
+	}
+
+	p {
+		margin-block: 1em;
+	}
+
+	a {
+		color: var(--color-sky-blue);
+		outline: none;
+	}
+
+	.field {
+		display: grid;
+		grid-template-areas:
+			'label message'
+			'input input';
+		margin-bottom: 35px;
+	}
+
+	.field label,
+	.field .label {
+		grid-area: label;
+	}
+
+	.field input,
+	.field textarea,
+	.field .input {
+		grid-area: input;
+	}
+
+	label,
+	.label {
+		display: block;
+		margin-bottom: 3px;
+		font-size: 18px;
+		font-weight: 900;
+		letter-spacing: 0.5px;
+		color: black;
+	}
+
+	label span {
+		font-weight: 300;
+	}
+
+	.field-validation-error {
+		grid-area: message;
+		text-align: right;
+		font-size: 18px;
+		letter-spacing: 0.5px;
+		color: #d23634;
+	}
+
+	.validation-summary-errors {
+		color: red;
+		font-weight: bold;
+	}
+
+	input,
+	textarea,
+	button[type='submit'] {
+		font-family: sans-serif;
+		line-height: normal;
+	}
+
+	input[type='text'],
+	input[type='password'],
+	input[type='email'],
+	textarea {
+		width: 100%;
+		height: 64px;
+		border: 1px solid #c1c1c1;
+		border-radius: 3px;
+		padding: 0 16px;
+		color: black;
+		outline: none;
+
+		&[aria-invalid='true'],
+		&.input-validation-error {
+			border-color: #d23634;
+		}
+
+		&::placeholder {
+			color: revert;
+		}
+	}
+
+	textarea {
+		padding-block: 25px;
+		min-height: 160px;
+		resize: vertical;
+	}
+
+	footer {
+		display: flex;
+	}
+
+	footer p {
+		flex: 1;
+		margin-top: 0;
+	}
+
+	footer button[type='submit'] {
+		display: inline-flex;
+		align-items: center;
+		flex-shrink: 0;
+		height: 64px;
+		margin-right: 25px;
+		padding: 0 36px;
+		border-radius: 33px;
+		background: var(--color-sky-blue);
+		color: white;
+		font-size: 14px;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.57px;
+
+		&:disabled {
+			background: #e0e0e0;
+		}
+
+		@media (max-width: 767px) {
+			padding: 0 24px;
+		}
+	}
+}

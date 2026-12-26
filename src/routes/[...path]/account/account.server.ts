@@ -1,0 +1,123 @@
+import { error, type RequestEvent } from '@sveltejs/kit';
+import { accountClient, hasMemberCookie } from '#lib/server/api/account.ts';
+import { getSiteSettings, handleContentError } from '#lib/server/api/content.ts';
+import type { IApiContentRouteModel } from '#lib/server/api/generated/delivery.ts';
+import { validLink } from '#lib/server/navigation.ts';
+import type { accountLinks } from '#lib/server/pages/account-links.ts';
+import type { AccountKind } from './validation.ts';
+
+export async function siteSettings() {
+	const result = await getSiteSettings().catch(handleContentError);
+	if (result.status !== 200 || !result.data) {
+		error(503, 'Site settings are temporarily unavailable');
+	}
+	return result.data;
+}
+
+export function accountUnavailable(): never {
+	error(503, 'Accounts are temporarily unavailable');
+}
+
+export async function memberSession(event: Pick<RequestEvent, 'cookies' | 'url'>) {
+	if (!hasMemberCookie(event.cookies)) {
+		return null;
+	}
+
+	const { status, data } = await accountClient(event)
+		.getApiAccountSession()
+		.catch(accountUnavailable);
+	if (status !== 200 || !data || typeof data !== 'object' || Array.isArray(data)) {
+		accountUnavailable();
+	}
+	if (data.name == null) {
+		return null;
+	}
+	if (
+		typeof data.name !== 'string' ||
+		typeof data.requestToken !== 'string' ||
+		!data.requestToken
+	) {
+		accountUnavailable();
+	}
+	return { name: data.name, requestToken: data.requestToken };
+}
+
+export async function formToken(
+	event: Pick<RequestEvent, 'cookies' | 'url' | 'request' | 'locals'>,
+	sessionToken: string | null
+) {
+	if (sessionToken) {
+		return sessionToken;
+	}
+	if (event.request.method === 'POST') {
+		if (!event.locals.submittedRequestToken) {
+			error(400);
+		}
+		return event.locals.submittedRequestToken;
+	}
+
+	const { status, data } = await accountClient(event)
+		.getApiAccountAntiforgery()
+		.catch(accountUnavailable);
+	if (status !== 200 || typeof data?.requestToken !== 'string' || !data.requestToken) {
+		accountUnavailable();
+	}
+	return data.requestToken;
+}
+
+export function codeOfConductLink(route: IApiContentRouteModel | undefined) {
+	if (typeof route?.path !== 'string' || !route.path.startsWith('/')) {
+		return;
+	}
+	const href = route.path + (route.queryString ?? '');
+	if (validLink(href)) {
+		return href;
+	}
+}
+
+type AccountLinks = Awaited<ReturnType<typeof accountLinks>>;
+
+export function isAccountPage(links: AccountLinks, kind: AccountKind, path: string) {
+	return links[kind]?.split('?')[0] === path;
+}
+
+export function destination(kind: AccountKind, links: AccountLinks, homeUrl: string) {
+	switch (kind) {
+		case 'login':
+			return homeUrl;
+		case 'register':
+			return links.profile;
+		case 'forgottenPassword':
+			return links.forgottenPassword;
+		case 'resetPassword':
+			return links.login;
+	}
+}
+
+const messageCookie = 'sgf-account-message';
+
+export function setAccountMessage(
+	{ cookies, url }: Pick<RequestEvent, 'cookies' | 'url'>,
+	message: 'recovered' | 'reset'
+) {
+	cookies.set(messageCookie, message, {
+		path: '/',
+		maxAge: 60,
+		httpOnly: true,
+		sameSite: 'lax',
+		secure: url.protocol === 'https:'
+	});
+}
+
+export function takeAccountMessage(
+	{ cookies, url }: Pick<RequestEvent, 'cookies' | 'url'>,
+	kind: AccountKind
+) {
+	const message = cookies.get(messageCookie);
+	const recovered = message === 'recovered' && kind === 'forgottenPassword';
+	const reset = message === 'reset' && kind === 'login';
+	if (recovered || reset) {
+		cookies.delete(messageCookie, { path: '/', secure: url.protocol === 'https:' });
+		return message;
+	}
+}

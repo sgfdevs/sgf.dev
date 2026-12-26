@@ -12,9 +12,10 @@
 	import Groups from '#lib/components/groups/Groups.svelte';
 	import Jobs from '#lib/components/jobs/Jobs.svelte';
 	import MemberProfile from '#lib/components/members/MemberProfile.svelte';
+	import AccountForm from './account/AccountForm.svelte';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	const title = $derived.by(() => {
 		if (data.titleTag?.trim()) {
@@ -59,6 +60,17 @@
 		<Sponsors sponsors={data.sponsors} sponsorshipUrl={data.sponsorshipUrl} />
 	{/if}
 	<CommunityBanner />
+{:else if data.account}
+	{const attempt = $derived(form?.kind === data.account.kind ? form : null)}
+	<AccountForm
+		kind={data.account.kind}
+		links={{ ...data.accountLinks, codeOfConduct: data.account.codeOfConduct }}
+		requestToken={data.account.requestToken}
+		disabled={data.account.disabled}
+		message={data.account.message}
+		errors={attempt?.errors}
+		values={attempt?.values}
+	/>
 {:else if data.directory}
 	<Directory directory={data.directory} />
 {:else if data.groups}
@@ -87,7 +99,7 @@
 	<Leadership members={data.leadership} />
 {:else if data.contentType === 'about'}
 	<PageBlocks blocks={data.blocks} />
-{:else}
+{:else if data.contentType !== 'profile'}
 	<div class="px-[30px] lg:px-[50px]">
 		<div class="mx-auto max-w-[920px]">
 			<header>
