@@ -117,7 +117,9 @@ export const load = (async ({ url, parent }) => {
 					)
 				: null,
 		blocks:
-			page.contentType === 'page' || page.contentType === 'about'
+			page.contentType === 'page' ||
+			page.contentType === 'about' ||
+			page.contentType === 'memberProfile'
 				? renderPageBlocks(page.properties?.blocks, CMS_URL)
 				: []
 	};
