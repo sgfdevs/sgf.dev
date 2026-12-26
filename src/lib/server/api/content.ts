@@ -1,17 +1,91 @@
 import { error } from '@sveltejs/kit';
-import { delivery } from './client';
-import { cachedContent } from './cached-content';
+import { validLink } from '../navigation.ts';
+import { cachedContent, type ContentClient } from './cached-content.ts';
 import type {
 	GetContentItemByPathParams,
 	GetContentParams,
 	IApiContentResponseModel
-} from './generated/delivery';
+} from './generated/delivery.ts';
 
-export const getPageByPath = cachedContent((path: string, params?: GetContentItemByPathParams) =>
-	delivery.getContentItemByPath({ path }, params, { headers: { 'Start-Item': 'home' } })
+function hasText(value: unknown): value is string {
+	return typeof value === 'string' && value.length > 0;
+}
+
+function validId(value: string) {
+	return (
+		hasText(value) &&
+		/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value) &&
+		value !== '00000000-0000-0000-0000-000000000000'
+	);
+}
+
+function validContent(item: IApiContentResponseModel) {
+	const route = item?.route;
+	if (
+		item?.contentType === 'job' ||
+		item?.contentType === 'group' ||
+		(item?.contentType === 'company' && item.properties?.isSponsor)
+	) {
+		if (!route?.path || !hasText(item.name)) return false;
+	}
+	try {
+		let date;
+		if (item?.contentType === 'job') {
+			if (!hasText(item.createDate)) return false;
+			date = Temporal.PlainDate.from(item.createDate);
+		} else if (item?.contentType === 'event' && item.properties?.date != null) {
+			if (!hasText(item.properties.date)) return false;
+			date = Temporal.PlainDateTime.from(item.properties.date);
+		}
+		// Temporal accepts calendars and extended years outside Umbraco's DateTime range.
+		if (date && (date.calendarId !== 'iso8601' || date.year < 1 || date.year > 9999)) return false;
+	} catch {
+		return false;
+	}
+	return (
+		hasText(item?.contentType) &&
+		validId(item.id) &&
+		validId(route?.startItem?.id) &&
+		(route.queryString == null || typeof route.queryString === 'string') &&
+		(route.path === null ||
+			(hasText(route.path) &&
+				route.path.startsWith('/') &&
+				validLink(route.path + (route.queryString ?? ''))))
+	);
+}
+
+export const getPageByPath = cachedContent(
+	async ({ delivery }, path: string, params?: GetContentItemByPathParams) => {
+		const result = await delivery.getContentItemByPath({ path }, params, {
+			headers: { 'Start-Item': 'home' }
+		});
+		if (result.status !== 200) return result;
+		const page = result.data;
+		if (!validContent(page) || !page.route.path || !hasText(page.name))
+			error(502, 'Invalid CMS response');
+		return { ...result, data: { ...page, name: page.name } };
+	}
 );
 
-export const getContent = cachedContent((params: GetContentParams) => delivery.getContent(params));
+async function readContent({ delivery }: ContentClient, params: GetContentParams) {
+	const result = await delivery.getContent(params);
+	if (result.status !== 200) return result;
+	const page = result.data;
+	const { skip = 0, take } = params;
+	if (
+		!Array.isArray(page?.items) ||
+		!Number.isSafeInteger(page.total) ||
+		page.total < 0 ||
+		(take !== undefined && page.items.length > take) ||
+		page.items.length > Math.max(0, page.total - skip) ||
+		(!page.items.length && skip < page.total && take !== 0) ||
+		!page.items.every(validContent)
+	)
+		error(502, 'Invalid CMS response');
+	return result;
+}
+
+export const getContent = cachedContent(readContent);
 
 export async function getCollection(params: GetContentParams) {
 	const items: IApiContentResponseModel[] = [];
@@ -24,22 +98,20 @@ export async function getCollection(params: GetContentParams) {
 		}).catch(handleContentError);
 		if (result.status !== 200) error(503, 'Content is temporarily unavailable');
 		const page = result.data;
-		if (!Array.isArray(page?.items) || !Number.isInteger(page.total) || page.total < 0)
-			error(502, 'Invalid CMS response');
 		items.push(...page.items);
 		if (items.length >= page.total) return items;
-		if (!page.items.length) error(502, 'Invalid CMS response');
 	}
 }
 
-export const getSiteSettings = cachedContent(async () => {
-	const result = await delivery.getContent({ filter: ['contentType:siteSettings,home'], take: 2 });
+export const getSiteSettings = cachedContent(async (client) => {
+	const result = await readContent(client, { filter: ['contentType:siteSettings,home'], take: 2 });
 	if (result.status !== 200) return result;
 
 	const { items, total } = result.data;
 	const settings = items.filter((item) => item.contentType === 'siteSettings');
 	const properties = settings[0]?.properties;
 	const siteName = properties?.siteName;
+	if (siteName != null && typeof siteName !== 'string') error(502, 'Invalid CMS response');
 
 	// Returning null evicts previously published settings, even during a background refresh.
 	if (total > items.length || settings.length !== 1 || !siteName?.trim()) {

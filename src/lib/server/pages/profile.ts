@@ -23,7 +23,6 @@ export async function loadMemberProfile(path: string) {
 	if ([401, 403, 404].includes(parent.status)) error(404);
 	if (parent.status !== 200) error(503, 'Content is temporarily unavailable');
 	const root = parent.data;
-	if (!root?.route?.path) error(502, 'Invalid CMS response');
 	if (root.contentType !== 'memberProfile' || root.route.path !== parentPath) error(404);
 
 	const candidate = parentPath + route.username + '/';

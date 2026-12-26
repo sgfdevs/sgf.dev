@@ -23,7 +23,9 @@ Use `getPageByPath`, `getContent` and `getSiteSettings` from `#lib/server/api/co
 
 Relative media paths resolve against `CMS_URL`. If the CMS is private, configure Umbraco to return absolute CDN URLs for the browser.
 
-Outside development, all public reads share one in-memory cache of up to 200 results per server process. After 60 seconds, the next request returns the stored result and refreshes it in the background. Temporary CMS failures leave the last successful result available until eviction or restart. A confirmed removal or access change clears it.
+Outside development, public reads wrapped in `cachedContent` share an in-memory cache of up to 200 results per server process. This includes published content and directory skill filters. Requests for directory search results, featured members and individual member records bypass the cache.
+
+After 60 seconds, the next request returns the stored result and refreshes it in the background. Temporary CMS failures leave the last successful result available until eviction or restart. A confirmed removal or access change clears it.
 
 ### Routing
 
