@@ -43,26 +43,33 @@
 	const memberId = $derived(page.url.searchParams.get('memberId'));
 	const token = $derived(page.url.searchParams.get('token'));
 	const invalidLink = $derived(kind === 'resetPassword' && (!memberId?.trim() || !token?.trim()));
-	const actionSearch = $derived.by(() => {
-		const link = new URL(links[kind] ?? '', page.url.origin);
-		const params = link.searchParams;
-		if (kind === 'resetPassword' && (params.has('memberId') || params.has('token'))) {
-			params.delete('memberId');
-			params.delete('token');
-		}
-		const query = link.search.slice(1);
-		return query ? `?/${kind}&${query}` : `?/${kind}`;
-	});
-	const formAction = $derived.by(() => {
-		if (kind === 'resetPassword' && memberId && token) {
-			return `${actionSearch}&${new URLSearchParams({ memberId, token })}`;
-		}
-		return actionSearch;
-	});
 	const recovered = $derived(kind === 'forgottenPassword' && message === 'recovered');
 	let messages: Partial<Record<Field, string>> = $derived(
 		Object.fromEntries(fields[kind].map((name) => [name, errors[name]?.[0]]))
 	);
+
+	function actionSearch(mode: 'native' | 'enhanced') {
+		const native = mode === 'native';
+		const params = new URLSearchParams(native ? page.url.search : '');
+		const published = new URL(links[kind] ?? '', page.url.origin).searchParams;
+		for (const [name, value] of published) {
+			if (!native || !page.url.searchParams.has(name)) {
+				params.append(name, value);
+			}
+		}
+
+		for (const name of new Set(params.keys())) {
+			if (name.startsWith('/') || name === 'memberId' || name === 'token') {
+				params.delete(name);
+			}
+		}
+		if (native && kind === 'resetPassword' && memberId && token) {
+			params.set('memberId', memberId);
+			params.set('token', token);
+		}
+
+		return params.size ? `?/${kind}&${params}` : `?/${kind}`;
+	}
 
 	function validate(name: Field, input: HTMLInputElement) {
 		const password =
@@ -128,7 +135,7 @@
 			return;
 		}
 
-		action.search = actionSearch;
+		action.search = actionSearch('enhanced');
 		pending = controller;
 		return async ({ result, update }) => {
 			if (controller.signal.aborted) {
@@ -214,7 +221,7 @@
 			{#key [kind, errors]}
 				<form
 					method="post"
-					action={formAction}
+					action={actionSearch('native')}
 					novalidate
 					{@attach enhance(submit)}
 					{@attach () => abortPending}
