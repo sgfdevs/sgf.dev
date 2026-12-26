@@ -69,11 +69,12 @@ export const load = (async ({ url, parent }) => {
 			const profiles = await getContent({
 				fetch: `descendants:${page.route.startItem.id}`,
 				filter: ['contentType:memberProfile'],
+				sort: ['sortOrder:asc'],
 				fields: 'route',
 				take: 1
 			}).catch(handleContentError);
 			if (profiles.status !== 200) error(503, 'Content is temporarily unavailable');
-			if (profiles.data.total === 1) profileRoot = profiles.data.items[0]?.route.path;
+			profileRoot = profiles.data.items[0]?.route;
 		}
 		leadership = leadershipMembers(page.properties, profileRoot, CMS_URL);
 	}
