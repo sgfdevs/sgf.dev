@@ -10,7 +10,7 @@ import { imageSource } from '#lib/server/media.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
 import { loadCompany, loadJob } from './details.server.ts';
 import { devNight } from './dev-night.server.ts';
-import { loadDirectory } from './directory.server.ts';
+import { featuredMembers, loadDirectory } from './directory.server.ts';
 import { groupDetails, groupListing } from './groups.server.ts';
 import { leadershipMembers } from './leadership.server.ts';
 import { jobListing } from './jobs.server.ts';
@@ -82,10 +82,15 @@ export const load = (async ({ url, parent }) => {
 		page.contentType === 'home'
 			? await getCollection({
 					fetch: `descendants:${page.id}`,
-					filter: ['contentType:event,memberProfile,companies,company'],
+					filter: ['contentType:event,memberProfile,companies,company,directory'],
 					fields: 'properties[date,image,isSponsor,isFoundingSponsor,websiteUrl]'
 				})
 			: null;
+	const hostGroupId =
+		home || page.contentType === 'groups' ? (await parent()).hostGroupId : undefined;
+	const [event, featured] = home
+		? await Promise.all([devNight(home, hostGroupId), featuredMembers(home)])
+		: [null, null];
 	const job = page.contentType === 'job' ? await loadJob(page) : null;
 	return {
 		contentType: page.contentType,
@@ -96,12 +101,10 @@ export const load = (async ({ url, parent }) => {
 		titleTag: meta?.titleTag,
 		description: meta?.description,
 		socialImage: imageSource(meta?.OgImage?.[0], CMS_URL)?.src,
-		devNight: home ? await devNight(home, (await parent()).hostGroupId) : null,
+		devNight: event,
+		featured,
 		sponsors: home ? sponsorCards(home, CMS_URL) : null,
-		groups:
-			page.contentType === 'groups'
-				? await groupListing(page.id, (await parent()).hostGroupId)
-				: null,
+		groups: page.contentType === 'groups' ? await groupListing(page.id, hostGroupId) : null,
 		group: page.contentType === 'group' ? await groupDetails(page) : null,
 		company: page.contentType === 'company' ? await loadCompany(page) : null,
 		job,

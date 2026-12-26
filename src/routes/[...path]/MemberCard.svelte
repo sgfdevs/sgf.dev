@@ -1,17 +1,26 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 
-	let { member }: { member: NonNullable<PageData['directory']>['members'][number] } = $props();
+	let {
+		member,
+		featured = false
+	}: { member: NonNullable<PageData['directory']>['members'][number]; featured?: boolean } =
+		$props();
 </script>
 
-<div class="max-w-full rounded-[27px] border border-[#f5f7f7] [&_a:focus-visible]:outline-none">
+<div
+	class={[
+		'rounded-[27px] border border-[#f5f7f7] [&_a:focus-visible]:outline-none',
+		featured ? 'max-w-[316px] shrink-0 snap-end' : 'max-w-full'
+	]}
+>
 	<figure class="relative h-[228px] overflow-hidden rounded-t-[27px]">
 		{#snippet portrait()}
 			<img
 				class="inline size-full object-cover align-baseline"
 				src={member.image}
-				alt={`${member.name} Profile Image`}
-				loading="lazy"
+				alt={featured ? member.name : `${member.name} Profile Image`}
+				loading={featured ? undefined : 'lazy'}
 			/>
 		{/snippet}
 		{#if member.href}
@@ -29,7 +38,13 @@
 	</figure>
 	<div class="rounded-b-[27px] bg-white px-4 pt-[14px] pb-[13px] text-navy">
 		<dl class="text-center leading-[1.5]">
-			<dt class="font-semibold">{member.name}</dt>
+			<dt class="font-semibold">
+				{#if featured && member.href}
+					<a href={member.href}>{member.name}</a>
+				{:else}
+					{member.name}
+				{/if}
+			</dt>
 			<dd class="text-[15px]">{member.location}</dd>
 		</dl>
 		{#if member.href}
