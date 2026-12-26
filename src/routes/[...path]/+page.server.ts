@@ -1,11 +1,17 @@
 import { CMS_URL } from '$app/env/private';
 import { error, redirect } from '@sveltejs/kit';
-import { getCollection, getPageByPath, handleContentError } from '#lib/server/api/content.ts';
+import {
+	getCollection,
+	getContent,
+	getPageByPath,
+	handleContentError
+} from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
 import { loadCompany, loadJob } from './details.server.ts';
 import { devNight } from './dev-night.server.ts';
 import { groupDetails, groupListing } from './groups.server.ts';
+import { leadershipMembers } from './leadership.server.ts';
 import { jobListing } from './jobs.server.ts';
 import { sponsorCards } from './sponsors.ts';
 import type { PageServerLoad } from './$types';
@@ -18,7 +24,7 @@ export const load = (async ({ url, parent }) => {
 
 	const result = await getPageByPath(path, {
 		fields:
-			'properties[titleTag,description,OgImage,blocks,image,aboutText,groupImage,leaders,location,establishedText,' +
+			'properties[titleTag,description,OgImage,blocks,image,officers,boardOfDirectors,history,aboutText,groupImage,leaders,location,establishedText,' +
 			'websiteUrl,twitterUrl,linkedInUrl,facebookUrl,instagramUrl,youTubeUrl,skillTags[properties[displayName]],' +
 			'headline,featuredImage,featuredEmbed,isFoundingSponsor,employmentType,compensation,jobDescription,applyURL]',
 		expand: 'properties[skillTags]'
@@ -53,6 +59,22 @@ export const load = (async ({ url, parent }) => {
 
 	if (url.pathname !== path) redirect(308, path + url.search);
 
+	let leadership;
+	if (page.contentType === 'leadership') {
+		let profileRoot;
+		if (page.properties?.officers?.length || page.properties?.boardOfDirectors?.length) {
+			const profiles = await getContent({
+				fetch: `descendants:${page.route.startItem.id}`,
+				filter: ['contentType:memberProfile'],
+				fields: 'route',
+				take: 1
+			}).catch(handleContentError);
+			if (profiles.status !== 200) error(503, 'Content is temporarily unavailable');
+			if (profiles.data.total === 1) profileRoot = profiles.data.items[0]?.route.path;
+		}
+		leadership = leadershipMembers(page.properties, profileRoot, CMS_URL);
+	}
+
 	const home =
 		page.contentType === 'home'
 			? await getCollection({
@@ -64,6 +86,7 @@ export const load = (async ({ url, parent }) => {
 	const job = page.contentType === 'job' ? await loadJob(page) : null;
 	return {
 		contentType: page.contentType,
+		leadership,
 		name: job?.company ? `${page.name} at ${job.company}` : page.name,
 		titleTag: meta?.titleTag,
 		description: meta?.description,

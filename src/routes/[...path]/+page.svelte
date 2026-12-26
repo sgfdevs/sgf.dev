@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Leadership from './Leadership.svelte';
 	import PageBlocks from './PageBlocks.svelte';
 	import CommunityBanner from './CommunityBanner.svelte';
 	import Company from './Company.svelte';
@@ -66,6 +67,8 @@
 	</article>
 {:else if data.jobs}
 	<Jobs jobs={data.jobs} sponsorshipUrl={data.sponsorshipUrl} />
+{:else if data.leadership}
+	<Leadership members={data.leadership} />
 {:else if data.contentType === 'about'}
 	<PageBlocks blocks={data.blocks} />
 {:else if data.contentType === 'page'}
