@@ -16,9 +16,11 @@ export function upcomingEvents(items: IApiContentModel[], now = Temporal.Now.ins
 	return events.sort((a, b) => Temporal.PlainDateTime.compare(a.date, b.date));
 }
 
-export function presentationQuery(eventId: string) {
+export function presentationQuery(eventIds: string | string[]) {
 	return {
-		fetch: `children:${eventId}`,
+		fetch: Array.isArray(eventIds)
+			? `eventPresentations:${eventIds.join(',')}`
+			: `children:${eventIds}`,
 		filter: ['contentType:presentation'],
 		fields: 'properties[group,presenters,meetupURL]'
 	};

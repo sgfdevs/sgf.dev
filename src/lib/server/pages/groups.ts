@@ -41,21 +41,41 @@ export async function groupListing(id: string, hostGroupId?: string) {
 	return groups;
 }
 
-async function eventPresentations(event: { id: string; name?: string | null }, groupId: string) {
-	const items = await getCollection(presentationQuery(event.id));
-	const talks = [];
-	for (const item of items) {
-		if (item.contentType !== 'presentation' || item.properties?.group?.[0]?.id !== groupId) {
-			continue;
+const eventBatchSize = 40;
+
+async function presentationsByEvent(eventIds: string[]) {
+	const items = await getCollection(presentationQuery(eventIds));
+	const presentations = items.filter((item) => item.contentType === 'presentation');
+	return Map.groupBy(presentations, ({ properties }) => {
+		const parentId = properties?.parentEventId;
+		if (!parentId || !eventIds.includes(parentId)) {
+			error(502, 'Invalid CMS response');
 		}
-		const people = presenters(item.properties.presenters, CMS_URL);
-		const primary = people[0];
-		talks.push({
-			title: item.name,
-			event: event.name,
-			primary: primary && { name: primary.name, image: primary.image, tags: primary.tags },
-			names: people.map((person) => person.name)
-		});
+		return parentId;
+	});
+}
+
+async function groupPresentations(events: ReturnType<typeof upcomingEvents>, groupId: string) {
+	const talks = [];
+	for (let start = 0; start < events.length; start += eventBatchSize) {
+		const batch = events.slice(start, start + eventBatchSize);
+		const byEvent = await presentationsByEvent(batch.map((event) => event.id));
+
+		for (const event of batch) {
+			for (const item of byEvent.get(event.id) ?? []) {
+				if (item.properties?.group?.[0]?.id !== groupId) {
+					continue;
+				}
+				const people = presenters(item.properties.presenters, CMS_URL);
+				const primary = people[0];
+				talks.push({
+					title: item.name,
+					event: event.name,
+					primary: primary && { name: primary.name, image: primary.image, tags: primary.tags },
+					names: people.map((person) => person.name)
+				});
+			}
+		}
 	}
 	return talks;
 }
@@ -68,9 +88,7 @@ export async function groupDetails(group: GroupContentResponseModel) {
 		filter: ['contentType:event,directory'],
 		fields: 'properties[date]'
 	});
-	const presentations = await Promise.all(
-		upcomingEvents(items).map((event) => eventPresentations(event, group.id))
-	);
+	const presentations = await groupPresentations(upcomingEvents(items), group.id);
 	const props = group.properties;
 	const directory = items.find((item) => item.contentType === 'directory')?.route;
 	const website = props?.websiteUrl && validLink(props.websiteUrl) ? props.websiteUrl : null;
@@ -91,7 +109,7 @@ export async function groupDetails(group: GroupContentResponseModel) {
 		website,
 		socials,
 		skills: skills(props?.skillTags, directory) ?? [],
-		presentations: presentations.flat(),
+		presentations,
 		leaders: (props?.leaders ?? []).map(({ name, city, state, imageUrl, tags }) => ({
 			name,
 			image: mediaUrl(imageUrl, CMS_URL),
