@@ -1,8 +1,8 @@
 import { CMS_URL } from '$app/env/private';
 import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
-import { getCollection } from '#lib/server/api/content.ts';
+import { getCollection, presentationQuery } from '#lib/server/api/content.ts';
 import { validLink } from '#lib/server/navigation.ts';
-import { presentationQuery, presenters, upcomingEvents } from './events.ts';
+import { presenters, upcomingEvents } from './events.ts';
 import { profileHref } from './profile-links.ts';
 
 export type DevNightData = NonNullable<Awaited<ReturnType<typeof devNight>>>;

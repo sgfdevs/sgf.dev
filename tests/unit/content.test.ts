@@ -537,6 +537,57 @@ test('group presentation requests include at most 40 upcoming events and skip em
 	}
 });
 
+test('group presentation batches omit unpublished events on the next read', async (t) => {
+	const retained = { ...event, properties: { date: '2099-01-01T18:00:00' } };
+	const removed = { ...retained, id: crypto.randomUUID() };
+	let published = [removed, retained];
+	const batches: (string | null)[] = [];
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		const params = new URL(url).searchParams;
+		const query = params.get('fetch');
+		if (query === `descendants:${homeId}`) {
+			assert.equal(params.has('cache'), false);
+			return Response.json({ items: published, total: published.length });
+		}
+		batches.push(query);
+		return collection([]);
+	});
+
+	await groupDetails(group);
+	published = [retained];
+	await groupDetails(group);
+	assert.deepEqual(batches, [
+		`eventPresentations:${removed.id},${retained.id}`,
+		`eventPresentations:${retained.id}`
+	]);
+});
+
+test('group talks reject an event in a presentation batch and retry the same batch', async (t) => {
+	const upcoming = {
+		...event,
+		id: crypto.randomUUID(),
+		properties: { date: '2099-01-01T18:00:00' }
+	};
+	const talk = {
+		...page,
+		contentType: 'presentation',
+		name: 'Opening',
+		properties: { group: [{ id: group.id }], parentEventId: upcoming.id }
+	};
+	let batch = Response.json({ items: [upcoming], total: 1 });
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		const query = new URL(url).searchParams.get('fetch');
+		return query === `descendants:${homeId}` ? collection([upcoming]) : batch;
+	});
+
+	await assert.rejects(groupDetails(group), { status: 502 });
+	batch = Response.json({ items: [talk], total: 1 });
+	const { presentations } = await groupDetails(group);
+	assert.deepEqual(presentations, [
+		{ title: talk.name, event: upcoming.name, primary: undefined, names: [] }
+	]);
+});
+
 test('group talks require a parent in the requested batch and propagate outages', async (t) => {
 	const upcoming = {
 		...event,
@@ -548,6 +599,8 @@ test('group talks require a parent in the requested batch and propagate outages'
 		const query = new URL(url).searchParams.get('fetch');
 		return query === `descendants:${homeId}` ? collection([upcoming]) : response;
 	});
+	await assert.rejects(groupDetails(group), { status: 503 });
+	response = new Response(null, { status: 400 });
 	await assert.rejects(groupDetails(group), { status: 503 });
 
 	for (const parentEventId of [undefined, 'invalid', crypto.randomUUID()]) {

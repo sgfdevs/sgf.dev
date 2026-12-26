@@ -1,12 +1,12 @@
 import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
-import { getCollection } from '#lib/server/api/content.ts';
+import { getCollection, presentationQuery } from '#lib/server/api/content.ts';
 import type { GroupContentResponseModel } from '#lib/server/api/generated/delivery.ts';
 import { imageSource, mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { renderMarkdown } from '#lib/server/page-blocks.ts';
 import { skills } from './skills.ts';
-import { presentationQuery, presenters, upcomingEvents } from './events.ts';
+import { presenters, upcomingEvents } from './events.ts';
 
 export type GroupsData = Awaited<ReturnType<typeof groupListing>>;
 
@@ -86,7 +86,8 @@ export async function groupDetails(group: GroupContentResponseModel) {
 	const items = await getCollection({
 		fetch: `descendants:${group.route.startItem.id}`,
 		filter: ['contentType:event,directory'],
-		fields: 'properties[date]'
+		fields: 'properties[date]',
+		cache: 'no-store'
 	});
 	const presentations = await groupPresentations(upcomingEvents(items), group.id);
 	const props = group.properties;

@@ -16,16 +16,6 @@ export function upcomingEvents(items: IApiContentModel[], now = Temporal.Now.ins
 	return events.sort((a, b) => Temporal.PlainDateTime.compare(a.date, b.date));
 }
 
-export function presentationQuery(eventIds: string | string[]) {
-	return {
-		fetch: Array.isArray(eventIds)
-			? `eventPresentations:${eventIds.join(',')}`
-			: `children:${eventIds}`,
-		filter: ['contentType:presentation'],
-		fields: 'properties[group,presenters,meetupURL]'
-	};
-}
-
 export function presenters(blocks: ApiBlockListModel | null | undefined, cmsOrigin: string) {
 	const people = [];
 	for (const { content } of blocks?.items ?? []) {
