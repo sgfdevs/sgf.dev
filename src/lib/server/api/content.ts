@@ -302,6 +302,10 @@ export const getSiteSettings = cachedContent(async (client) => {
 	}
 
 	const { path, queryString } = home.route;
+	if (queryString && !queryString.startsWith('?')) {
+		error(502, 'Invalid CMS response');
+	}
+
 	const homeUrl = path ? path + (queryString ?? '') : '/';
 	return {
 		...result,

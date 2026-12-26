@@ -362,6 +362,8 @@ for (const [header, value] of [
 	});
 }
 
+const clubRoute = { startItem, path: '/club/' };
+
 for (const { name, read, good, malformed, replacement, expected } of [
 	{
 		name: 'page',
@@ -450,6 +452,20 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		malformed: { items: [settings] },
 		replacement: { items: [{ ...settings, properties: { siteName: 'Updated' } }, home], total: 2 },
 		expected: { siteName: 'Updated', homeId, homeUrl: '/' }
+	},
+	{
+		name: 'Home query string',
+		read: async () => (await getSiteSettings()).data,
+		good: { items: [settings, home], total: 2 },
+		malformed: {
+			items: [settings, { ...home, route: { ...clubRoute, queryString: '../other/' } }],
+			total: 2
+		},
+		replacement: {
+			items: [settings, { ...home, route: { ...clubRoute, queryString: '?a=1' } }],
+			total: 2
+		},
+		expected: { ...settings.properties, homeId, homeUrl: '/club/?a=1' }
 	},
 	{
 		name: 'site metadata',
