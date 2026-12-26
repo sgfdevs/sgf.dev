@@ -6,7 +6,7 @@ import { leadershipMembers } from '#lib/server/pages/leadership.ts';
 const cmsOrigin = 'https://cms.example.org';
 const member: PublicMember = {
 	name: 'Avery',
-	username: 'avery',
+	username: 'Avery42',
 	firstName: null,
 	lastName: null,
 	imageUrl: '/media/avatar.jpg',
@@ -22,7 +22,7 @@ test('keeps picker order and publishes only the fields each leadership section u
 	const former = { ...member, name: 'Jo', username: 'jo?', imageUrl: null, officerTitle: '' };
 	const { officers, board, history } = leadershipMembers(
 		{ officers: [member], boardOfDirectors: [former, member], history: [former] },
-		'/people/',
+		{ path: '/people/', queryString: '?lang=en', startItem: { id: 'site', path: null } },
 		cmsOrigin
 	);
 
@@ -30,14 +30,14 @@ test('keeps picker order and publishes only the fields each leadership section u
 		{
 			name: 'Avery',
 			image: `${cmsOrigin}/media/avatar.jpg`,
-			href: '/people/avery',
+			href: '/people/Avery42?lang=en',
 			title: 'Secretary',
 			bio: `<p><a href="${cmsOrigin}/media/bio.pdf">Bio</a></p>`
 		}
 	]);
 	assert.deepEqual(
 		board.map(({ href }) => href),
-		['/people/jo%3F', '/people/avery']
+		[undefined, '/people/Avery42?lang=en']
 	);
 	assert.deepEqual(history, [
 		{ name: 'Jo', image: '/images/pipey.jpg', href: '#', title: 'Board Member' }
@@ -45,10 +45,12 @@ test('keeps picker order and publishes only the fields each leadership section u
 });
 
 test('keeps empty sections and never invents a profile route', () => {
-	for (const root of [null, '//other.example.org/', '/\\other.example.org/']) {
-		const { officers, board, history } = leadershipMembers({ officers: [member] }, root, cmsOrigin);
-		assert.equal(officers[0]?.href, undefined);
-		assert.deepEqual(board, []);
-		assert.deepEqual(history, []);
-	}
+	const { officers, board, history } = leadershipMembers(
+		{ officers: [member] },
+		undefined,
+		cmsOrigin
+	);
+	assert.equal(officers[0]?.href, undefined);
+	assert.deepEqual(board, []);
+	assert.deepEqual(history, []);
 });

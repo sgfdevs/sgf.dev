@@ -1,15 +1,17 @@
 import type {
+	IApiContentRouteModel,
 	LeadershipContentPropertiesModel,
 	PublicMember
 } from '#lib/server/api/generated/delivery.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { sanitizeContent } from '#lib/server/page-blocks.ts';
+import { profileHref } from './profile-links.ts';
 
 export type LeadershipData = ReturnType<typeof leadershipMembers>;
 
 export function leadershipMembers(
 	properties: LeadershipContentPropertiesModel | null | undefined,
-	profileRoot: string | null | undefined,
+	profileRoot: IApiContentRouteModel | undefined,
 	cmsOrigin: string
 ) {
 	function portrait(member: PublicMember) {
@@ -19,17 +21,10 @@ export function leadershipMembers(
 		};
 	}
 
-	const profilePath =
-		profileRoot?.startsWith('/') &&
-		!profileRoot.startsWith('//') &&
-		!/[\\\p{Cc}]/u.test(profileRoot)
-			? profileRoot.replace(/\/?$/, '/')
-			: undefined;
-
 	function profile(member: PublicMember) {
 		return {
 			...portrait(member),
-			href: profilePath && profilePath + encodeURIComponent(member.username ?? '')
+			href: profileHref(profileRoot, member.username)
 		};
 	}
 
