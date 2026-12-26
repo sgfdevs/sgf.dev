@@ -149,6 +149,8 @@ export interface AccountProfile {
 }
 
 export interface ProfileUpdateRequest {
+	originalSkills: string[];
+	originalGroups: string[];
 	/**
 	 * @maxLength 1024
 	 * @nullable

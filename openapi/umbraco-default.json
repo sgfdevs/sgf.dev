@@ -1473,12 +1473,28 @@
       },
       "ProfileUpdateRequest": {
         "required": [
+          "originalSkills",
+          "originalGroups",
           "email",
           "skills",
           "groups"
         ],
         "type": "object",
         "properties": {
+          "originalSkills": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "originalGroups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           "imageToken": {
             "maxLength": 1024,
             "type": [
