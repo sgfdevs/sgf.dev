@@ -10,15 +10,21 @@
 	}: { homeUrl: string; siteName: string; links: Link[]; social: Link[] } = $props();
 </script>
 
-<footer class="rounded-t-3xl bg-[#f4f4f4] pt-14 pb-8 text-black">
-	<div class="site-container flex flex-col gap-14 min-[1025px]:gap-0">
-		<div class="min-[1025px]:min-h-68">
+<footer class="rounded-t-[27px] bg-[#f4f4f4] pt-[57px] pb-7.5 text-black">
+	<div class="site-container flex flex-col gap-15 min-[1025px]:gap-0">
+		<div class="min-[1025px]:min-h-[270px]">
 			<a href={homeUrl} class="block w-fit">
-				<img src="/images/logo_short.svg" alt={siteName} width="112" height="66" />
+				<img
+					class="inline align-baseline"
+					src="/images/logo_short.svg"
+					alt={siteName}
+					width="112"
+					height="66"
+				/>
 			</a>
 			<nav
 				aria-label="Footer"
-				class="mt-4 flex flex-wrap gap-7 text-[0.9375rem] leading-none font-bold"
+				class="mt-2.5 flex flex-wrap gap-7.5 text-[0.9375rem] leading-none font-bold"
 			>
 				{#each links as link}
 					<NavigationLink {link} />
