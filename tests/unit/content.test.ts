@@ -15,7 +15,7 @@ const env = registerHooks({
 });
 const { getCollection, getContent, getPageByPath, getSiteSettings } =
 	await import('../../src/lib/server/api/content.ts');
-const { loadDirectory } = await import('../../src/lib/server/pages/directory.ts');
+const { getSkillFilters } = await import('../../src/lib/server/pages/directory.ts');
 const { cachedContent } = await import('../../src/lib/server/api/cached-content.ts');
 env.deregister();
 
@@ -45,6 +45,9 @@ test('rejects invalid dates and routing metadata before caching pages and collec
 	for (item of [
 		{ ...page, id: 'invalid' },
 		{ ...page, route: true },
+		{ ...page, contentType: 'leadership', properties: { officers: {} } },
+		{ ...page, contentType: 'group', properties: { leaders: [null] } },
+		{ ...page, contentType: 'presentation', properties: { presenters: { items: [null] } } },
 		{ ...page, contentType: 'job' },
 		{ ...job, createDate: '2026-01-02[u-ca=hebrew]' },
 		{ ...event, properties: { date: '+275760-09-13T23:00:00' } },
@@ -186,11 +189,10 @@ for (const { name, read, good, malformed, replacement, expected } of [
 	},
 	{
 		name: 'skills',
-		read: () => loadDirectory('home', new URL('http://site.test/')),
+		read: async () => (await getSkillFilters()).data,
 		good: [{ id: 1, name: 'Published' }],
 		malformed: [{ id: 0, name: 'Invalid' }],
-		replacement: [],
-		expected: { total: 0, filters: [], members: [], registerUrl: undefined }
+		replacement: []
 	}
 ]) {
 	test(`${name} rejects malformed reads, keeps stale data and accepts a valid refresh`, async (t) => {
@@ -198,9 +200,7 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		t.mock.method(performance, 'now', () => now);
 		let next = () => new Response(null);
 		t.mock.method(globalThis, 'fetch', async (url: string) => {
-			if (url.includes('contentType%3Aregister')) return Response.json(empty);
 			if (url.includes('skip=0')) return Response.json({ items: [page], total: 2 });
-			if (url.includes('/directory/search')) return Response.json([]);
 			return next();
 		});
 
@@ -234,6 +234,63 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		await assert.rejects(read(), { status: 502 });
 	});
 }
+
+test('member pickers follow approval changes without falling back to stale people', async (t) => {
+	const member = { name: 'Ada', tags: [] };
+	let approved = true;
+	let offline = false;
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		if (offline) return new Response(null, { status: 503 });
+		const picks = approved ? [member] : [];
+		const group = { ...page, contentType: 'group', properties: { leaders: picks } };
+		const presentation = {
+			...page,
+			contentType: 'presentation',
+			properties: {
+				presenters: {
+					items: [{ content: { contentType: 'presenterPicker', properties: { member: picks[0] } } }]
+				}
+			}
+		};
+		if (url.includes('item/'))
+			return Response.json({ ...page, contentType: 'leadership', properties: { officers: picks } });
+		return Response.json({
+			items: [url.includes('presentation') ? presentation : group],
+			total: 1
+		});
+	});
+	const reads = [
+		() => getPageByPath('/officers/'),
+		() => getContent({ filter: ['contentType:group'] }),
+		() => getContent({ filter: ['contentType:presentation'] })
+	];
+	for (approved of [true, false, true]) {
+		for (const read of reads)
+			assert.equal(JSON.stringify((await read()).data).includes('Ada'), approved);
+	}
+	offline = true;
+	for (const read of reads) assert.equal((await read()).status, 503);
+});
+
+test('discard permanent HTML responses without following redirects', async (t) => {
+	let now = 100;
+	t.mock.method(performance, 'now', () => now);
+	let next = () => Response.json(page);
+	t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
+		assert.equal(init.redirect, 'manual');
+		return next();
+	});
+	for (const status of [301, 410]) {
+		const read = () => getPageByPath('/moved-' + status + '/');
+		next = () => Response.json(page);
+		await read();
+		now += 61_000;
+		next = () => new Response('<html>', { status });
+		await read();
+		await setImmediate();
+		assert.equal((await read()).status, status);
+	}
+});
 
 test('an HTML outage remains a service failure', async (t) => {
 	t.mock.method(globalThis, 'fetch', async () => new Response('<html>', { status: 503 }));

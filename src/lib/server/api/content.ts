@@ -4,7 +4,8 @@ import { cachedContent, type ContentClient } from './cached-content.ts';
 import type {
 	GetContentItemByPathParams,
 	GetContentParams,
-	IApiContentResponseModel
+	IApiContentResponseModel,
+	PublicMember
 } from './generated/delivery.ts';
 
 function hasText(value: unknown): value is string {
@@ -17,6 +18,57 @@ function validId(value: string) {
 		/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value) &&
 		value !== '00000000-0000-0000-0000-000000000000'
 	);
+}
+
+function canCache(item: IApiContentResponseModel) {
+	return (
+		item.contentType !== 'leadership' &&
+		item.contentType !== 'group' &&
+		item.contentType !== 'presentation'
+	);
+}
+
+function validMember(member: PublicMember) {
+	return (
+		typeof member?.name === 'string' &&
+		Array.isArray(member.tags) &&
+		member.tags.every((tag) => typeof tag === 'string') &&
+		[
+			member.username,
+			member.imageUrl,
+			member.firstName,
+			member.lastName,
+			member.city,
+			member.state,
+			member.officerTitle,
+			member.officerBio
+		].every((value) => value == null || typeof value === 'string')
+	);
+}
+
+function validPickers(item: IApiContentResponseModel) {
+	if (item.contentType === 'presentation') {
+		const blocks = item.properties?.presenters;
+		return (
+			blocks == null ||
+			(Array.isArray(blocks.items) &&
+				blocks.items.every((block) => {
+					const content = block?.content;
+					if (!content?.contentType) return false;
+					if (content.contentType !== 'presenterPicker') return true;
+					const member = content.properties?.member;
+					return member == null || validMember(member);
+				}))
+		);
+	}
+	if (item.contentType === 'group' || item.contentType === 'leadership') {
+		const picks =
+			item.contentType === 'group'
+				? [item.properties?.leaders]
+				: [item.properties?.officers, item.properties?.boardOfDirectors, item.properties?.history];
+		return picks.every((list) => list == null || (Array.isArray(list) && list.every(validMember)));
+	}
+	return true;
 }
 
 function validContent(item: IApiContentResponseModel) {
@@ -44,6 +96,7 @@ function validContent(item: IApiContentResponseModel) {
 	}
 	return (
 		hasText(item?.contentType) &&
+		validPickers(item) &&
 		validId(item.id) &&
 		validId(route?.startItem?.id) &&
 		(route.queryString == null || typeof route.queryString === 'string') &&
@@ -63,7 +116,7 @@ export const getPageByPath = cachedContent(
 		const page = result.data;
 		if (!validContent(page) || !page.route.path || !hasText(page.name))
 			error(502, 'Invalid CMS response');
-		return { ...result, data: { ...page, name: page.name } };
+		return { ...result, cacheable: canCache(page), data: { ...page, name: page.name } };
 	}
 );
 
@@ -82,7 +135,7 @@ async function readContent({ delivery }: ContentClient, params: GetContentParams
 		!page.items.every(validContent)
 	)
 		error(502, 'Invalid CMS response');
-	return result;
+	return { ...result, cacheable: page.items.every(canCache) };
 }
 
 export const getContent = cachedContent(readContent);

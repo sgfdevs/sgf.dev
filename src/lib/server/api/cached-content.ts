@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import { cached } from '../cache.ts';
 import { contentClient } from './client.ts';
 
-type ContentResult = Pick<Response, 'status' | 'headers'> & { data: unknown };
+type ContentResult = Pick<Response, 'status' | 'headers'> & { data: unknown; cacheable?: boolean };
 type InvalidResult = Pick<Response, 'status' | 'headers'> & { cause: unknown };
 export type ContentClient = ReturnType<typeof contentClient>;
 
@@ -15,7 +15,7 @@ function contentCachePolicy(result: ContentResult | InvalidResult) {
 	if (['private', 'no-store', 'no-cache'].some((directive) => control.includes(directive)))
 		return 'discard';
 	if ('cause' in result) return 'retry';
-	return result.data == null ? 'discard' : 'store';
+	return result.data == null || result.cacheable === false ? 'discard' : 'store';
 }
 
 export function cachedContent<Args extends unknown[], T extends ContentResult>(

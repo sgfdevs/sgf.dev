@@ -9,7 +9,7 @@ import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { selectedSkills } from '#lib/directory-filters.ts';
 
-const getSkills = cachedContent(async (client) => {
+export const getSkillFilters = cachedContent(async (client) => {
 	const options = await client.members.getApiDirectoryFiltersSkills();
 	if (options.status !== 200) return options;
 	if (
@@ -83,7 +83,7 @@ export async function featuredMembers(home: IApiContentModel[]) {
 export type DirectoryData = Awaited<ReturnType<typeof loadDirectory>>;
 
 export async function loadDirectory(homeId: string, url: URL) {
-	const options = await getSkills().catch(handleContentError);
+	const options = await getSkillFilters().catch(handleContentError);
 	if (options.status !== 200) error(503, 'Content is temporarily unavailable');
 	const skills = selectedSkills(options.data, url);
 	const [registrations, results, featured] = await Promise.all([

@@ -6,10 +6,10 @@ const cmsFetch: typeof fetch = async (path, options) => {
 	const timeout = AbortSignal.timeout(10_000);
 	const signal = options?.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
 
-	const response = await fetch(`${CMS_URL}${path}`, { ...options, signal, redirect: 'error' });
+	const response = await fetch(`${CMS_URL}${path}`, { ...options, signal, redirect: 'manual' });
 
 	// Orval parses nonempty bodies as JSON, even for bodyless errors served as HTML by a proxy.
-	if ([401, 403, 404, 408, 429].includes(response.status) || response.status >= 500) {
+	if (!response.ok) {
 		await response.body?.cancel();
 		return new Response(null, response);
 	}
