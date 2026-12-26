@@ -154,7 +154,58 @@ test('sliding refresh stays host-only and affects only the originating request',
 	assert.deepEqual(sent, [`${member}=old`, `${member}=renewed; ${anti}=updated`, null]);
 });
 
-test('a validation failure can expire chunks and persist a replacement on HTTP', async (t) => {
+test('local HTTP preserves Secure per cookie and allows nonsecure cookies', async (t) => {
+	const headers = new Headers();
+	headers.append('set-cookie', `${member}=chunks-2; Secure`);
+	headers.append('set-cookie', `${member}C1=first; Secure`);
+	headers.append('set-cookie', `${member}C2=second`);
+	headers.append('set-cookie', `${anti}=token; SameSite=Strict`);
+	t.mock.method(globalThis, 'fetch', async () => Response.json({}, { headers }));
+
+	for (const origin of ['http://localhost', 'http://127.0.0.1:3000', 'http://[::1]:3000']) {
+		const { issued, request } = browser({}, origin);
+		await request('/api/account/session');
+		assert.deepEqual(
+			issued,
+			[
+				`${member}=chunks-2; Path=/; HttpOnly; Secure; SameSite=Lax`,
+				`${member}C1=first; Path=/; HttpOnly; Secure; SameSite=Lax`,
+				`${member}C2=second; Path=/; HttpOnly; SameSite=Lax`,
+				`${anti}=token; Path=/; HttpOnly; SameSite=Strict`
+			],
+			origin
+		);
+	}
+});
+
+test('account cookies default to Secure outside local HTTP', async (t) => {
+	const headers = new Headers();
+	headers.append('set-cookie', `${member}=chunks-1`);
+	headers.append('set-cookie', `${member}C1=first`);
+	headers.append('set-cookie', `${anti}=token; SameSite=Strict`);
+	t.mock.method(globalThis, 'fetch', async () => Response.json({}, { headers }));
+
+	for (const origin of [
+		'http://site.test',
+		'http://localhost.test',
+		'http://127.0.0.2',
+		'https://localhost'
+	]) {
+		const { issued, request } = browser({}, origin);
+		await request('/api/account/session');
+		assert.deepEqual(
+			issued,
+			[
+				`${member}=chunks-1; Path=/; HttpOnly; Secure; SameSite=Lax`,
+				`${member}C1=first; Path=/; HttpOnly; Secure; SameSite=Lax`,
+				`${anti}=token; Path=/; HttpOnly; Secure; SameSite=Strict`
+			],
+			origin
+		);
+	}
+});
+
+test('a validation failure can expire local chunks and preserve a Secure antiforgery cookie', async (t) => {
 	const { issued, request, cookies } = browser({ [member]: 'chunks-2' }, 'http://localhost');
 	const headers = new Headers({ 'content-type': 'Application/Problem+Json; charset=utf-8' });
 	headers.append('set-cookie', `${member}=; Expires=Thu, 01 Jan 1970 00:00:00 GMT`);
@@ -171,7 +222,7 @@ test('a validation failure can expire chunks and persist a replacement on HTTP',
 		`${member}=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax`,
 		`${member}C1=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax`,
 		`${member}C2=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax`,
-		`${anti}=new; Max-Age=300; Path=/; HttpOnly; SameSite=Strict`
+		`${anti}=new; Max-Age=300; Path=/; HttpOnly; Secure; SameSite=Strict`
 	]);
 });
 

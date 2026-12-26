@@ -41,8 +41,11 @@ function accountHeaders(cookies: Cookies, options: RequestInit) {
 }
 
 function relayCookies(cookies: Cookies, url: URL, headers: Headers) {
+	const localHttp =
+		url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+
 	for (const header of headers.getSetCookie()) {
-		const { name, value, expires, maxAge, sameSite } = cookies.parse(header);
+		const { name, value, expires, maxAge, sameSite, secure } = cookies.parse(header);
 		if (!isAccountCookie(name) || value === undefined) {
 			continue;
 		}
@@ -51,7 +54,7 @@ function relayCookies(cookies: Cookies, url: URL, headers: Headers) {
 		cookies.set(name, value, {
 			path: '/',
 			httpOnly: true,
-			secure: url.protocol === 'https:',
+			secure: secure || !localHttp,
 			sameSite: sameSite === 'strict' ? 'strict' : 'lax',
 			expires,
 			maxAge: expired ? 0 : maxAge
