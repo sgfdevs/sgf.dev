@@ -37,7 +37,8 @@ export function presenters(blocks: ApiBlockListModel | null | undefined, cmsOrig
 }
 
 export function presenterHref(route: IApiContentRouteModel | undefined, username?: string | null) {
-	if (!route?.path?.startsWith('/') || !username?.trim() || username === '.' || username === '..') return;
+	if (!route?.path?.startsWith('/') || !username?.trim() || username === '.' || username === '..')
+		return;
 	const root = route.path.endsWith('/') ? route.path : route.path + '/';
 	const href = root + encodeURIComponent(username.toLowerCase()) + (route.queryString ?? '');
 	if (validLink(href)) return href;

@@ -7,6 +7,7 @@ import { loadCompany, loadJob } from './details.server.ts';
 import { devNight } from './dev-night.server.ts';
 import { groupDetails, groupListing } from './groups.server.ts';
 import { jobListing } from './jobs.server.ts';
+import { sponsorCards } from './sponsors.ts';
 import type { PageServerLoad } from './$types';
 
 export const trailingSlash = 'ignore';
@@ -52,6 +53,14 @@ export const load = (async ({ url, parent }) => {
 
 	if (url.pathname !== path) redirect(308, path + url.search);
 
+	const home =
+		page.contentType === 'home'
+			? await getCollection({
+					fetch: `descendants:${page.id}`,
+					filter: ['contentType:event,memberProfile,companies,company'],
+					fields: 'properties[date,image,isSponsor,isFoundingSponsor,websiteUrl]'
+				})
+			: null;
 	const job = page.contentType === 'job' ? await loadJob(page) : null;
 	return {
 		contentType: page.contentType,
@@ -59,8 +68,8 @@ export const load = (async ({ url, parent }) => {
 		titleTag: meta?.titleTag,
 		description: meta?.description,
 		socialImage: imageSource(meta?.OgImage?.[0], CMS_URL)?.src,
-		devNight:
-			page.contentType === 'home' ? await devNight(page.id, (await parent()).hostGroupId) : null,
+		devNight: home ? await devNight(home, (await parent()).hostGroupId) : null,
+		sponsors: home ? sponsorCards(home, CMS_URL) : null,
 		groups:
 			page.contentType === 'groups'
 				? await groupListing(page.id, (await parent()).hostGroupId)

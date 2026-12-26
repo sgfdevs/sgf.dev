@@ -1,20 +1,13 @@
 import { error } from '@sveltejs/kit';
 import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
 import { validLink } from '#lib/server/navigation.ts';
-
-function parentPath(path: string) {
-	return path.replace(/\/[^/]+\/?$/, '');
-}
+import { companiesInOrder, parentPath } from './companies.ts';
 
 export function jobListing(items: IApiContentModel[]) {
-	const folders = new Map<string, number>();
 	const companies = new Map<string, { name?: string | null; order: number }>();
-	for (const item of items) {
-		const path = item.route.path?.replace(/\/$/, '');
-		if (!path) continue;
-		if (item.contentType === 'companies') folders.set(path, folders.size);
-		if (item.contentType === 'company')
-			companies.set(path, { name: item.name, order: companies.size });
+	for (const company of companiesInOrder(items)) {
+		const path = company.route.path?.replace(/\/$/, '');
+		if (path) companies.set(path, { name: company.name, order: companies.size });
 	}
 
 	const jobs = [];
@@ -24,10 +17,8 @@ export function jobListing(items: IApiContentModel[]) {
 		if (!job.name || !path?.startsWith('/')) error(502, 'Invalid CMS response');
 		const href = path + (queryString ?? '');
 		if (!validLink(href)) error(502, 'Invalid CMS response');
-		const parent = parentPath(path);
-		const company = companies.get(parent);
+		const company = companies.get(parentPath(path));
 		jobs.push({
-			folderOrder: folders.get(parentPath(parent)) ?? folders.size,
 			companyOrder: company?.order ?? companies.size,
 			row: {
 				href,
@@ -42,7 +33,5 @@ export function jobListing(items: IApiContentModel[]) {
 			}
 		});
 	}
-	return jobs
-		.sort((a, b) => a.folderOrder - b.folderOrder || a.companyOrder - b.companyOrder)
-		.map(({ row }) => row);
+	return jobs.sort((a, b) => a.companyOrder - b.companyOrder).map(({ row }) => row);
 }

@@ -1,14 +1,10 @@
 import { CMS_URL } from '$app/env/private';
+import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
 import { getCollection } from '#lib/server/api/content.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { presenterHref, presenters, upcomingEvents } from './events.ts';
 
-export async function devNight(homeId: string, hostGroupId?: string) {
-	const items = await getCollection({
-		fetch: `descendants:${homeId}`,
-		filter: ['contentType:event,memberProfile'],
-		fields: 'properties[date]'
-	});
+export async function devNight(items: IApiContentModel[], hostGroupId?: string) {
 	const [event] = upcomingEvents(items);
 	if (!event) return null;
 

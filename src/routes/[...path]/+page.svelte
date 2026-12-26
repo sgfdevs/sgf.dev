@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Company from './Company.svelte';
 	import Job from './Job.svelte';
+	import Sponsors from './Sponsors.svelte';
 	import DevNight from './DevNight.svelte';
 	import Group from './Group.svelte';
 	import Groups from './Groups.svelte';
@@ -40,6 +41,9 @@
 {#if data.contentType === 'home'}
 	{#if data.devNight}
 		<DevNight event={data.devNight} />
+	{/if}
+	{#if data.sponsors}
+		<Sponsors sponsors={data.sponsors} sponsorshipUrl={data.sponsorshipUrl} />
 	{/if}
 {:else if data.groups}
 	<Groups groups={data.groups} />
