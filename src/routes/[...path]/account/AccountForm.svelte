@@ -130,13 +130,16 @@
 
 		action.search = actionSearch;
 		pending = controller;
-		return async ({ update }) => {
+		return async ({ result, update }) => {
 			if (controller.signal.aborted) {
 				return;
 			}
 
 			try {
 				await update({ navigate: false });
+				if (result.type === 'failure' && !navigating.to) {
+					window.scrollTo(0, 0);
+				}
 			} finally {
 				if (pending === controller) {
 					pending = undefined;
