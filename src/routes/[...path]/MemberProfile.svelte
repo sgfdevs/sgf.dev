@@ -1,7 +1,17 @@
 <script lang="ts">
+	import { snapshot } from '$app/navigation';
 	import type { PageData } from './$types';
 
 	let { profile }: { profile: NonNullable<PageData['profile']> } = $props();
+	let about: HTMLInputElement;
+	let archive: HTMLInputElement;
+
+	snapshot({
+		capture: () => archive.checked,
+		restore: (archived) => {
+			(archived ? archive : about).checked = true;
+		}
+	});
 </script>
 
 <article class="editorial isolate mx-[5vmax] [&_a]:outline-none">
@@ -55,7 +65,7 @@
 	</header>
 
 	<section class="detail-tabs flex flex-wrap justify-center lg:justify-start">
-		<input name="tabs" type="radio" id="tab-1" checked />
+		<input name="tabs" type="radio" id="tab-1" bind:this={about} checked />
 		<label for="tab-1">About</label>
 		<div class="panel flex-col lg:flex-row">
 			<div
@@ -107,7 +117,7 @@
 			</div>
 		</div>
 
-		<input name="tabs" type="radio" id="tab-2" />
+		<input name="tabs" type="radio" id="tab-2" bind:this={archive} />
 		<label for="tab-2">Archive <span>0</span></label>
 		<div class="panel flex-col">
 			<h3>Archive</h3>
