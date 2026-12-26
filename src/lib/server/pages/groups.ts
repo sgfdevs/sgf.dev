@@ -18,9 +18,13 @@ export async function groupListing(id: string, hostGroupId?: string) {
 	});
 	const groups = [];
 	for (const group of items) {
-		if (group.contentType !== 'group' || group.id === hostGroupId) continue;
+		if (group.contentType !== 'group' || group.id === hostGroupId) {
+			continue;
+		}
 		const path = group.route.path;
-		if (!group.name || !path || !validLink(path)) error(502, 'Invalid CMS response');
+		if (!group.name || !path || !validLink(path)) {
+			error(502, 'Invalid CMS response');
+		}
 		const props = group.properties;
 		groups.push({
 			name: group.name,
@@ -41,8 +45,9 @@ async function eventPresentations(event: { id: string; name?: string | null }, g
 	const items = await getCollection(presentationQuery(event.id));
 	const talks = [];
 	for (const item of items) {
-		if (item.contentType !== 'presentation' || item.properties?.group?.[0]?.id !== groupId)
+		if (item.contentType !== 'presentation' || item.properties?.group?.[0]?.id !== groupId) {
 			continue;
+		}
 		const people = presenters(item.properties.presenters, CMS_URL);
 		const primary = people[0];
 		talks.push({

@@ -5,7 +5,9 @@ export function upcomingEvents(items: IApiContentModel[], now = Temporal.Now.ins
 	const localTime = now.toZonedDateTimeISO('America/Chicago').toPlainDateTime();
 	const events = [];
 	for (const item of items) {
-		if (item.contentType !== 'event' || !item.properties?.date) continue;
+		if (item.contentType !== 'event' || !item.properties?.date) {
+			continue;
+		}
 		const date = Temporal.PlainDateTime.from(item.properties.date);
 		if (Temporal.PlainDateTime.compare(date.add({ hours: 1 }), localTime) > 0) {
 			events.push({ id: item.id, name: item.name, date });

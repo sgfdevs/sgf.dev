@@ -17,7 +17,9 @@ export function directoryFilters(options: SkillFilter[], url: ReadonlyURL) {
 		const active = selected.has(id);
 		const next = ids.filter((other) => (other === id ? !active : selected.has(other)));
 		query.delete('skills');
-		if (next.length) query.set('skills', next.join(','));
+		if (next.length) {
+			query.set('skills', next.join(','));
+		}
 		return { name, active, href: query.size ? `?${query}` : url.pathname };
 	});
 	return { skills, filters };

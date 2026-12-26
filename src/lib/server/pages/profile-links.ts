@@ -6,9 +6,13 @@ export function profileRoute(path: string) {
 		const char = String.fromCharCode(parseInt(escape.slice(1), 16));
 		return /[a-zA-Z0-9]/.test(char) ? char : escape;
 	});
-	if (decoded.includes('%')) return;
+	if (decoded.includes('%')) {
+		return;
+	}
 	const match = decoded.match(/^(\/(?:[^/]+\/)+)([a-zA-Z0-9]+)\/$/);
-	if (match) return { parent: match[1], username: match[2] };
+	if (match) {
+		return { parent: match[1], username: match[2] };
+	}
 }
 
 export function profileHref(
@@ -16,26 +20,45 @@ export function profileHref(
 	username?: string | null,
 	casing: 'preserve' | 'lowercase' = 'preserve'
 ) {
-	if (!route?.path || !username) return;
+	if (!route?.path || !username) {
+		return;
+	}
 	const root = route.path.replace(/\/?$/, '/');
 	const path = root + username;
 	const parsed = profileRoute(path + '/');
-	if (parsed?.parent !== root || parsed.username !== username) return;
-	if (URL.parse(path, 'https://localhost')?.pathname !== path) return;
+	if (parsed?.parent !== root || parsed.username !== username) {
+		return;
+	}
+	if (URL.parse(path, 'https://localhost')?.pathname !== path) {
+		return;
+	}
 
 	const query = route.queryString ?? '';
-	if (query && !query.startsWith('?')) return;
+	if (query && !query.startsWith('?')) {
+		return;
+	}
 	const href = root + (casing === 'lowercase' ? username.toLowerCase() : username) + query;
-	if (validLink(href)) return href;
+	if (validLink(href)) {
+		return href;
+	}
 }
 
 export function profileWebsite(value: string | null) {
-	if (!value?.trim()) return;
+	if (!value?.trim()) {
+		return;
+	}
 	const hostWithPort = /^[\w.-]+\.[\w-]+:\d+(?:[/?#]|$)/.test(value);
 	const href = hostWithPort || !URL.canParse(value) ? `https://${value}` : value;
 	const url = URL.parse(href);
-	if (!url || !/^https?:$/i.test(url.protocol) || url.username || url.password || !validLink(href))
+	if (
+		!url ||
+		!/^https?:$/i.test(url.protocol) ||
+		url.username ||
+		url.password ||
+		!validLink(href)
+	) {
 		return;
+	}
 
 	const label = value
 		.replace('http://', '')

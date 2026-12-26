@@ -9,10 +9,14 @@ export type SponsorsData = ReturnType<typeof sponsorCards>;
 export function sponsorCards(items: IApiContentModel[], cmsOrigin: string) {
 	const sponsors = [];
 	for (const item of companiesInOrder(items)) {
-		if (!item.properties?.isSponsor) continue;
+		if (!item.properties?.isSponsor) {
+			continue;
+		}
 		const { name, route, properties } = item;
 		const href = route.path && route.path + (route.queryString ?? '');
-		if (!name || !href?.startsWith('/') || !validLink(href)) error(502, 'Invalid CMS response');
+		if (!name || !href?.startsWith('/') || !validLink(href)) {
+			error(502, 'Invalid CMS response');
+		}
 
 		const website = properties.websiteUrl;
 		sponsors.push({

@@ -12,7 +12,9 @@ export type MemberProfileData = Awaited<ReturnType<typeof loadMemberProfile>>['p
 
 export async function loadMemberProfile(homeId: string, path: string) {
 	const route = profileRoute(path);
-	if (!route) error(404);
+	if (!route) {
+		error(404);
+	}
 
 	let parentPath = route.parent;
 	let parent = await getPageByPath(homeId, parentPath, { fields: 'route' }).catch(
@@ -22,26 +24,42 @@ export async function loadMemberProfile(homeId: string, path: string) {
 		parentPath = parentPath.toLowerCase();
 		parent = await getPageByPath(homeId, parentPath, { fields: 'route' }).catch(handleContentError);
 	}
-	if ([401, 403, 404].includes(parent.status)) error(404);
-	if (parent.status !== 200) error(503, 'Content is temporarily unavailable');
-	const root = parent.data;
-	if (root.contentType !== 'memberProfile' || root.route.path?.replace(/\/?$/, '/') !== parentPath)
+	if ([401, 403, 404].includes(parent.status)) {
 		error(404);
+	}
+	if (parent.status !== 200) {
+		error(503, 'Content is temporarily unavailable');
+	}
+	const root = parent.data;
+	if (
+		root.contentType !== 'memberProfile' ||
+		root.route.path?.replace(/\/?$/, '/') !== parentPath
+	) {
+		error(404);
+	}
 
 	const candidate = parentPath + route.username + '/';
 	if (candidate !== path) {
 		const page = await getPageByPath(homeId, candidate, { fields: 'route' }).catch(
 			handleContentError
 		);
-		if ([200, 401, 403].includes(page.status)) error(404);
-		if (page.status !== 404) error(503, 'Content is temporarily unavailable');
+		if ([200, 401, 403].includes(page.status)) {
+			error(404);
+		}
+		if (page.status !== 404) {
+			error(503, 'Content is temporarily unavailable');
+		}
 	}
 
 	const result = await members
 		.getApiMembersByUsername({ username: route.username })
 		.catch(handleContentError);
-	if ([401, 403, 404].includes(result.status)) error(404);
-	if (result.status !== 200) error(503, 'Content is temporarily unavailable');
+	if ([401, 403, 404].includes(result.status)) {
+		error(404);
+	}
+	if (result.status !== 200) {
+		error(503, 'Content is temporarily unavailable');
+	}
 	const member = result.data;
 	if (
 		typeof member?.name !== 'string' ||

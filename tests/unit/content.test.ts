@@ -5,11 +5,12 @@ import { setImmediate } from 'node:timers/promises';
 
 const env = registerHooks({
 	resolve(specifier, context, next) {
-		if (specifier === '$app/env/private')
+		if (specifier === '$app/env/private') {
 			return {
 				shortCircuit: true,
 				url: 'data:text/javascript,export const CMS_URL="http://cms.test"'
 			};
+		}
 		return next(specifier, context);
 	}
 });
@@ -107,7 +108,9 @@ test('a published profile root without a trailing slash resolves its virtual chi
 	const paths: string[] = [];
 	t.mock.method(globalThis, 'fetch', async (url: string) => {
 		paths.push(decodeURIComponent(new URL(url).pathname));
-		if (url.includes('/api/members/')) return new Response(null, { status: 404 });
+		if (url.includes('/api/members/')) {
+			return new Response(null, { status: 404 });
+		}
 		return Response.json({
 			...page,
 			contentType: 'memberProfile',
@@ -324,7 +327,9 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		t.mock.method(performance, 'now', () => now);
 		let next = () => new Response(null);
 		t.mock.method(globalThis, 'fetch', async (url: string) => {
-			if (url.includes('skip=0')) return Response.json({ items: [page], total: 2 });
+			if (url.includes('skip=0')) {
+				return Response.json({ items: [page], total: 2 });
+			}
 			return next();
 		});
 
@@ -364,7 +369,9 @@ test('member pickers follow approval changes without falling back to stale peopl
 	let approved = true;
 	let offline = false;
 	t.mock.method(globalThis, 'fetch', async (url: string) => {
-		if (offline) return new Response(null, { status: 503 });
+		if (offline) {
+			return new Response(null, { status: 503 });
+		}
 		const picks = approved ? [member] : [];
 		const group = { ...page, contentType: 'group', properties: { leaders: picks } };
 		const presentation = {
@@ -376,8 +383,9 @@ test('member pickers follow approval changes without falling back to stale peopl
 				}
 			}
 		};
-		if (url.includes('item/'))
+		if (url.includes('item/')) {
 			return Response.json({ ...page, contentType: 'leadership', properties: { officers: picks } });
+		}
 		return Response.json({
 			items: [url.includes('presentation') ? presentation : group],
 			total: 1
@@ -389,11 +397,14 @@ test('member pickers follow approval changes without falling back to stale peopl
 		() => getContent({ filter: ['contentType:presentation'] })
 	];
 	for (approved of [true, false, true]) {
-		for (const read of reads)
+		for (const read of reads) {
 			assert.equal(JSON.stringify((await read()).data).includes('Ada'), approved);
+		}
 	}
 	offline = true;
-	for (const read of reads) assert.equal((await read()).status, 503);
+	for (const read of reads) {
+		assert.equal((await read()).status, 503);
+	}
 });
 
 test('discard permanent HTML responses without following redirects', async (t) => {
@@ -454,7 +465,9 @@ test('serves stale pages through outages, retries and replaces them after recove
 test('propagates a cold failure and never caches an error response', async () => {
 	let calls = 0;
 	const read = cachedContent(async () => {
-		if (++calls === 1) throw new Error('offline');
+		if (++calls === 1) {
+			throw new Error('offline');
+		}
 		return calls === 2 ? response('offline', 503) : response('recovered');
 	});
 	await assert.rejects(read(), /offline/);

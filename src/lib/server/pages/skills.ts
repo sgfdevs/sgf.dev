@@ -5,11 +5,15 @@ import type {
 import { validLink } from '#lib/server/navigation.ts';
 
 export function skillHref(segment?: string | null, directory?: IApiContentRouteModel) {
-	if (!segment || !directory?.path) return;
+	if (!segment || !directory?.path) {
+		return;
+	}
 	const query = new URLSearchParams(directory.queryString ?? '');
 	query.set('skill', segment);
 	const href = `${directory.path}?${query}`;
-	if (validLink(href)) return href;
+	if (validLink(href)) {
+		return href;
+	}
 }
 
 export function skills(tags?: IApiContentModel[] | null, directory?: IApiContentRouteModel) {

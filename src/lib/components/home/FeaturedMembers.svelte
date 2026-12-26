@@ -33,7 +33,9 @@
 	}
 
 	onDestroy(() => {
-		if (frame) cancelAnimationFrame(frame);
+		if (frame) {
+			cancelAnimationFrame(frame);
+		}
 	});
 </script>
 

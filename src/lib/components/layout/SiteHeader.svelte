@@ -14,9 +14,19 @@
 		open = false;
 	}
 
+	function toggleMenu() {
+		if (open) {
+			closeMenus();
+		} else {
+			open = true;
+		}
+	}
+
 	function dismiss(event: Event) {
 		const target = event.target;
-		if (!(target instanceof Element)) return;
+		if (!(target instanceof Element)) {
+			return;
+		}
 		if (toggle.contains(target)) {
 			expanded = undefined;
 		} else if (!menu.contains(target) || (event.type === 'click' && target.closest('a'))) {
@@ -27,7 +37,9 @@
 	}
 
 	function escape(event: KeyboardEvent) {
-		if (event.key !== 'Escape') return;
+		if (event.key !== 'Escape') {
+			return;
+		}
 		if (expanded) {
 			menu.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
 			expanded = undefined;
@@ -58,10 +70,7 @@
 		class="peer group flex items-center gap-7.5 lg:hidden"
 		aria-controls="site-nav"
 		aria-expanded={open}
-		onclick={() => {
-			if (open) closeMenus();
-			else open = true;
-		}}
+		onclick={toggleMenu}
 	>
 		<span
 			aria-hidden="true"

@@ -27,10 +27,16 @@ const cache = new LRUCache<string, Entry, Refresh>({
 	async fetchMethod(_key, stale, { context: refresh, options }) {
 		try {
 			const { value, action } = await refresh();
-			if (action === 'store') return { value };
-			if (action === 'discard' || !stale) throw new Discard(value);
+			if (action === 'store') {
+				return { value };
+			}
+			if (action === 'discard' || !stale) {
+				throw new Discard(value);
+			}
 		} catch (error) {
-			if (!stale || error instanceof Discard) throw error;
+			if (!stale || error instanceof Discard) {
+				throw error;
+			}
 		}
 
 		options.ttl = 5_000;
@@ -42,7 +48,9 @@ export function cached<Args extends unknown[], T>(
 	load: (...args: Args) => Promise<T>,
 	{ revalidate = 60, policy }: CacheOptions<T> = {}
 ) {
-	if (process.env['NODE_ENV'] === 'development' || revalidate === 0) return load;
+	if (process.env['NODE_ENV'] === 'development' || revalidate === 0) {
+		return load;
+	}
 
 	const id = nextId++;
 	return async (...args: Args): Promise<T> => {
@@ -56,7 +64,9 @@ export function cached<Args extends unknown[], T>(
 				}
 			})
 			.catch((error: unknown) => {
-				if (error instanceof Discard) return error;
+				if (error instanceof Discard) {
+					return error;
+				}
 				throw error;
 			});
 

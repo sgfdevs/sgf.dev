@@ -22,7 +22,9 @@ export const trailingSlash = 'ignore';
 
 export const load = (async ({ url, parent }) => {
 	const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
-	if (path.includes('//')) error(404);
+	if (path.includes('//')) {
+		error(404);
+	}
 
 	const { homeId, hostGroupId } = await parent();
 	const result = await getPageByPath(homeId, path, {
@@ -33,12 +35,20 @@ export const load = (async ({ url, parent }) => {
 		expand: 'properties[skillTags]'
 	}).catch(handleContentError);
 
-	if (result.status === 404) return loadMemberProfile(homeId, path);
-	if ([401, 403].includes(result.status)) error(404);
-	if (result.status !== 200) error(503, 'Content is temporarily unavailable');
+	if (result.status === 404) {
+		return loadMemberProfile(homeId, path);
+	}
+	if ([401, 403].includes(result.status)) {
+		error(404);
+	}
+	if (result.status !== 200) {
+		error(503, 'Content is temporarily unavailable');
+	}
 
 	const page = result.data;
-	if (page.route.path !== path) error(404);
+	if (page.route.path !== path) {
+		error(404);
+	}
 
 	let meta;
 	switch (page.contentType) {
@@ -60,7 +70,9 @@ export const load = (async ({ url, parent }) => {
 			error(404);
 	}
 
-	if (url.pathname !== path) redirect(308, path + url.search);
+	if (url.pathname !== path) {
+		redirect(308, path + url.search);
+	}
 
 	let leadership;
 	if (page.contentType === 'leadership') {
@@ -73,7 +85,9 @@ export const load = (async ({ url, parent }) => {
 				fields: 'route',
 				take: 1
 			}).catch(handleContentError);
-			if (profiles.status !== 200) error(503, 'Content is temporarily unavailable');
+			if (profiles.status !== 200) {
+				error(503, 'Content is temporarily unavailable');
+			}
 			profileRoot = profiles.data.items[0]?.route;
 		}
 		leadership = leadershipMembers(page.properties, profileRoot, CMS_URL);
