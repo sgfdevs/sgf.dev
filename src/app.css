@@ -198,5 +198,5 @@
 }
 
 @utility site-container {
-	@apply mx-auto w-full px-8 lg:px-12;
+	@apply mx-auto w-full px-7.5 lg:px-12.5;
 }

@@ -41,15 +41,21 @@
 <svelte:window onclick={dismiss} onfocusin={dismiss} onkeydown={escape} />
 
 <header
-	class="site-container flex items-center justify-between gap-6 pt-7 pb-12 lg:grid lg:grid-cols-[1fr_auto_1fr]"
+	class="site-container flex items-center justify-between gap-6 pt-7 pb-10 lg:grid lg:grid-cols-[1fr_auto_1fr]"
 >
-	<a href={homeUrl} class="w-fit shrink-0">
-		<img src="/images/logo.svg" alt={siteName} width="124" height="47" />
+	<a href={homeUrl} class="w-fit shrink-0 text-[15px]">
+		<img
+			class="inline align-baseline"
+			src="/images/logo.svg"
+			alt={siteName}
+			width="124"
+			height="47"
+		/>
 	</a>
 	<button
 		bind:this={toggle}
 		type="button"
-		class="peer group flex items-center gap-7 lg:hidden"
+		class="peer group flex items-center gap-7.5 lg:hidden"
 		aria-controls="site-nav"
 		aria-expanded={open}
 		onclick={() => {
@@ -77,13 +83,13 @@
 		Menu
 	</button>
 	{#if open}
-		<div class="fixed inset-x-0 top-31 bottom-0 z-10 bg-black/70 lg:hidden"></div>
+		<div class="fixed inset-x-0 top-[125.5px] bottom-0 z-10 bg-black/70 lg:hidden"></div>
 	{/if}
 	<nav
 		id="site-nav"
 		bind:this={menu}
 		aria-label="Main"
-		class="fixed top-25 right-0 bottom-0 z-20 hidden w-full max-w-125 overflow-y-auto bg-white pt-9 pr-12 pb-14 pl-21 text-[0.9375rem] leading-[30px] font-bold tracking-[0.5px] wrap-anywhere text-navy uppercase peer-aria-expanded:block lg:static lg:block lg:max-w-none lg:overflow-visible lg:p-0 max-lg:[&_a]:pb-2 lg:[&_a]:inline-block"
+		class="fixed top-25 right-0 bottom-0 z-20 hidden w-full max-w-125 overflow-y-auto bg-white pt-9 pr-[45px] pb-[54px] pl-[86px] wrap-anywhere text-navy uppercase peer-aria-expanded:block max-lg:leading-[30px] lg:static lg:block lg:max-w-none lg:overflow-visible lg:p-0 max-lg:[&_a]:pb-[7px] lg:[&_a]:inline-block"
 	>
 		<ul class="lg:flex lg:flex-wrap lg:items-center lg:gap-x-[3.5vw] lg:gap-y-2">
 			{#each links as item}
@@ -91,7 +97,7 @@
 					{#if 'children' in item}
 						<button
 							type="button"
-							class="group flex w-fit items-center gap-2 text-left uppercase max-lg:pb-2"
+							class="group inline-block w-fit text-left uppercase max-lg:pb-[7px] lg:leading-[normal]"
 							aria-expanded={expanded === item.id}
 							aria-controls="nav-{item.id}"
 							onclick={() => (expanded = expanded === item.id ? undefined : item.id)}
@@ -99,7 +105,7 @@
 							{item.label}
 							<span
 								aria-hidden="true"
-								class="-rotate-90 font-icon text-[10px] font-black group-aria-expanded:rotate-180 lg:rotate-0 lg:text-[15px]"
+								class="ml-[5px] inline-block -rotate-90 font-icon text-[10px] leading-none font-black group-aria-expanded:rotate-180 lg:rotate-0 lg:text-[15px]"
 							>
 								&#xf078;
 							</span>
@@ -107,10 +113,10 @@
 						<ul
 							id="nav-{item.id}"
 							hidden={expanded !== item.id}
-							class="max-w-[min(360px,90vw)] rounded-3xl bg-white pl-4 lg:absolute lg:top-full lg:left-1/2 lg:z-100 lg:mt-4 lg:w-max lg:-translate-x-1/2 lg:divide-y lg:divide-[#979797] lg:px-10 lg:text-center lg:shadow-[5px_5px_20px_rgba(0,0,0,0.5)]"
+							class="max-w-[min(360px,90vw)] rounded-[27px] bg-white pl-[1em] lg:absolute lg:top-full lg:left-1/2 lg:z-100 lg:mt-[15px] lg:w-max lg:-translate-x-1/2 lg:divide-y lg:divide-[#979797] lg:px-[42px] lg:text-center lg:shadow-[5px_5px_20px_rgba(0,0,0,0.5)]"
 						>
 							{#each item.children as child}
-								<li class="lg:py-4"><NavigationLink link={child} /></li>
+								<li class="lg:py-[17px]"><NavigationLink link={child} /></li>
 							{/each}
 						</ul>
 					{:else}
@@ -123,6 +129,13 @@
 </header>
 
 <style>
+	nav :global(a),
+	nav button {
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: 0.5px;
+	}
+
 	header :global(a),
 	button {
 		transition: color 0.25s ease;
