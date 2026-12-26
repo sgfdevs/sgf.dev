@@ -24,7 +24,8 @@ export const load = (async ({ url, parent }) => {
 	const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
 	if (path.includes('//')) error(404);
 
-	const result = await getPageByPath(path, {
+	const { homeId, hostGroupId } = await parent();
+	const result = await getPageByPath(homeId, path, {
 		fields:
 			'properties[titleTag,description,OgImage,blocks,image,officers,boardOfDirectors,history,aboutText,groupImage,leaders,location,establishedText,' +
 			'websiteUrl,twitterUrl,linkedInUrl,facebookUrl,instagramUrl,youTubeUrl,skillTags[properties[displayName]],' +
@@ -32,7 +33,7 @@ export const load = (async ({ url, parent }) => {
 		expand: 'properties[skillTags]'
 	}).catch(handleContentError);
 
-	if (result.status === 404) return loadMemberProfile(path);
+	if (result.status === 404) return loadMemberProfile(homeId, path);
 	if ([401, 403].includes(result.status)) error(404);
 	if (result.status !== 200) error(503, 'Content is temporarily unavailable');
 
@@ -66,7 +67,7 @@ export const load = (async ({ url, parent }) => {
 		let profileRoot;
 		if (page.properties?.officers?.length || page.properties?.boardOfDirectors?.length) {
 			const profiles = await getContent({
-				fetch: `descendants:${page.route.startItem.id}`,
+				fetch: `descendants:${homeId}`,
 				filter: ['contentType:memberProfile'],
 				fields: 'route',
 				take: 1
@@ -80,13 +81,11 @@ export const load = (async ({ url, parent }) => {
 	const home =
 		page.contentType === 'home'
 			? await getCollection({
-					fetch: `descendants:${page.id}`,
+					fetch: `descendants:${homeId}`,
 					filter: ['contentType:event,memberProfile,companies,company,directory'],
 					fields: 'properties[date,image,isSponsor,isFoundingSponsor,websiteUrl]'
 				})
 			: null;
-	const hostGroupId =
-		home || page.contentType === 'groups' ? (await parent()).hostGroupId : undefined;
 	const [event, featured] = home
 		? await Promise.all([devNight(home, hostGroupId), featuredMembers(home)])
 		: [null, null];
@@ -94,8 +93,7 @@ export const load = (async ({ url, parent }) => {
 	return {
 		contentType: page.contentType,
 		leadership,
-		directory:
-			page.contentType === 'directory' ? await loadDirectory(page.route.startItem.id, url) : null,
+		directory: page.contentType === 'directory' ? await loadDirectory(homeId, url) : null,
 		name: job?.company ? `${page.name} at ${job.company}` : page.name,
 		titleTag: meta?.titleTag,
 		description: meta?.description,
@@ -111,7 +109,7 @@ export const load = (async ({ url, parent }) => {
 			page.contentType === 'jobs'
 				? jobListing(
 						await getCollection({
-							fetch: `descendants:${page.route.startItem.id}`,
+							fetch: `descendants:${homeId}`,
 							filter: ['contentType:companies,company,job'],
 							fields: 'properties[location,employmentType,compensation]'
 						})

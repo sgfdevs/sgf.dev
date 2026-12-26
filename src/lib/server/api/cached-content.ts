@@ -1,4 +1,4 @@
-import { error } from '@sveltejs/kit';
+import { error, isHttpError } from '@sveltejs/kit';
 import { cached } from '../cache.ts';
 import { contentClient } from './client.ts';
 
@@ -14,7 +14,7 @@ function contentCachePolicy(result: ContentResult | InvalidResult) {
 	const control = headers.get('cache-control')?.toLowerCase() ?? '';
 	if (['private', 'no-store', 'no-cache'].some((directive) => control.includes(directive)))
 		return 'discard';
-	if ('cause' in result) return 'retry';
+	if ('cause' in result) return isHttpError(result.cause, 404) ? 'discard' : 'retry';
 	return result.data == null ? 'discard' : 'store';
 }
 

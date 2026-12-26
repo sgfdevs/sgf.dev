@@ -16,6 +16,7 @@ export const load = (async ({ url }) => {
 	return {
 		pageUrl: url.origin + url.pathname,
 		searchIndexingEnabled: SEARCH_INDEXING_ENABLED,
+		homeId: settings.homeId,
 		homeUrl: settings.homeUrl,
 		sponsorshipUrl:
 			sponsorshipUrl?.startsWith('/') && validLink(sponsorshipUrl) ? sponsorshipUrl : null,
