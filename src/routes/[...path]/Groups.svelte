@@ -38,7 +38,7 @@
 						{#each group.leaders as leader}
 							<dd class="mr-4 last:mr-0">
 								<!-- svelte-ignore a11y_invalid_attribute (Razor links to the top of this page.) -->
-								<a class="text-sky-blue" href="#" data-sveltekit-preload-data="off">
+								<a class="text-sky-blue" href="#">
 									<img
 										class="inline size-24 rounded-[27px] object-cover align-baseline grayscale"
 										src={leader.image ?? '/images/pipey.jpg'}

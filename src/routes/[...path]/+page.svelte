@@ -9,6 +9,7 @@
 	import Group from './Group.svelte';
 	import Groups from './Groups.svelte';
 	import Jobs from './Jobs.svelte';
+	import MemberProfile from './MemberProfile.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -31,7 +32,7 @@
 	<meta property="og:title" content={title} />
 	<meta property="og:site_name" content={data.siteName} />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content={data.pageUrl} />
+	<meta property="og:url" content={data.profile ? decodeURI(data.pageUrl) : data.pageUrl} />
 	{#if socialImage}
 		<meta property="og:image" content={socialImage} />
 	{/if}
@@ -54,6 +55,10 @@
 {:else if data.group}
 	{#key data.pageUrl}
 		<Group name={data.name} group={data.group} />
+	{/key}
+{:else if data.profile}
+	{#key data.pageUrl}
+		<MemberProfile profile={data.profile} />
 	{/key}
 {:else if data.company}
 	<article class="editorial isolate mx-[5vmax] [&_a]:outline-none">

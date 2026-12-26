@@ -21,7 +21,9 @@
 				<div class="members absolute -top-10 flex">
 					{#each talk.people as { name, image: src = '/images/pipey.jpg', href }}
 						{#if href}
-							<a class="shrink-0 text-sky-blue" {href}><img {src} alt={name} /></a>
+							<a class="shrink-0 text-sky-blue" {href}>
+								<img {src} alt={name} />
+							</a>
 						{:else}
 							<img {src} alt={name} />
 						{/if}

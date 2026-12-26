@@ -13,6 +13,7 @@ import { devNight } from './dev-night.server.ts';
 import { groupDetails, groupListing } from './groups.server.ts';
 import { leadershipMembers } from './leadership.server.ts';
 import { jobListing } from './jobs.server.ts';
+import { loadMemberProfile } from './profile.server.ts';
 import { sponsorCards } from './sponsors.ts';
 import type { PageServerLoad } from './$types';
 
@@ -30,7 +31,8 @@ export const load = (async ({ url, parent }) => {
 		expand: 'properties[skillTags]'
 	}).catch(handleContentError);
 
-	if ([401, 403, 404].includes(result.status)) error(404);
+	if (result.status === 404) return loadMemberProfile(path);
+	if ([401, 403].includes(result.status)) error(404);
 	if (result.status !== 200) error(503, 'Content is temporarily unavailable');
 
 	const page = result.data;
