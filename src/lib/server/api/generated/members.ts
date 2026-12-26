@@ -52,6 +52,7 @@ export interface ProfileSkill {
 
 export interface MemberProfileResult {
 	name: string;
+	displayName: string;
 	/** @nullable */
 	jobTitle: string | null;
 	location: string;
