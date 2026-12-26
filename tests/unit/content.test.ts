@@ -16,9 +16,9 @@ const env = registerHooks({
 });
 const { getCollection, getContent, getPageByPath, getSiteSettings } =
 	await import('../../src/lib/server/api/content.ts');
-const { accountLinks } = await import('../../src/lib/server/pages/account-links.ts');
 const { getSkillFilters } = await import('../../src/lib/server/pages/directory.ts');
 const { cachedContent } = await import('../../src/lib/server/api/cached-content.ts');
+const { accountLinks } = await import('../../src/lib/server/pages/account-links.ts');
 const { loadMemberProfile } = await import('../../src/lib/server/pages/profile.ts');
 env.deregister();
 
