@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
-import { confirmation, signupError } from '#lib/newsletter.ts';
+import { confirmation, signupAccepted, signupError } from '#lib/newsletter.ts';
 
 const env = registerHooks({
 	resolve(specifier, context, next) {
@@ -29,6 +29,13 @@ function submit(body: BodyInit, origin = url.origin) {
 	return POST({ request, url });
 }
 
+test('signup acceptance requires the response marker and status, not the message', () => {
+	const headers = { 'X-Newsletter-Accepted': 'true' };
+	assert.equal(signupAccepted(new Response(null, { headers })), true);
+	assert.equal(signupAccepted(new Response(confirmation)), false);
+	assert.equal(signupAccepted(new Response(null, { status: 502, headers })), false);
+});
+
 test('posts only the signup fields without credentials, redirects or caching', async (t) => {
 	const request = t.mock.method(
 		globalThis,
@@ -38,6 +45,7 @@ test('posts only the signup fields without credentials, redirects or caching', a
 
 	const response = await submit(new URLSearchParams({ email, name: '', extra: 'ignored' }));
 	assert.equal(response.status, 200);
+	assert.equal(signupAccepted(response), true);
 	assert.equal(await response.text(), confirmation);
 	assert.equal(response.headers.get('cache-control'), 'no-store');
 	assert.equal(response.headers.has('set-cookie'), false);
@@ -59,6 +67,7 @@ test('a filled honeypot gets the same reply without contacting the CMS', async (
 	const request = t.mock.method(globalThis, 'fetch', async () => new Response(null));
 	const response = await submit(new URLSearchParams({ email, name: 'robot' }));
 	assert.equal(response.status, 200);
+	assert.equal(signupAccepted(response), true);
 	assert.equal(await response.text(), confirmation);
 	assert.equal(request.mock.callCount(), 0);
 });
@@ -106,6 +115,7 @@ test('only an empty CMS 200 counts as acceptance, never exposing upstream errors
 		});
 		const response = await submit(new URLSearchParams({ email }));
 		assert.equal(response.status, 502);
+		assert.equal(signupAccepted(response), false);
 		assert.equal(response.headers.get('cache-control'), 'no-store');
 		assert.equal(await response.text(), signupError);
 	}

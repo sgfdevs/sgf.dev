@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import type { Link } from '#lib/server/navigation.ts';
 	import NavigationLink from './NavigationLink.svelte';
 	import NewsletterSignup from './NewsletterSignup.svelte';
@@ -57,7 +58,9 @@
 		>
 			<h5 class="text-2xl leading-6 text-[#153558]">{newsletterHeading}</h5>
 			<p class="my-[1em]">{newsletterDescription}</p>
-			<NewsletterSignup />
+			{#key page.url.href}
+				<NewsletterSignup />
+			{/key}
 		</div>
 	</div>
 </footer>

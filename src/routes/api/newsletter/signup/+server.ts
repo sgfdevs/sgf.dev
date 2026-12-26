@@ -3,9 +3,10 @@ import { members } from '#lib/server/api/client.ts';
 import type { RequestEvent } from './$types';
 
 function reply(status: number) {
-	return new Response(status === 200 ? confirmation : signupError, {
+	const accepted = status === 200;
+	return new Response(accepted ? confirmation : signupError, {
 		status,
-		headers: { 'Cache-Control': 'no-store' }
+		headers: { 'Cache-Control': 'no-store', 'X-Newsletter-Accepted': String(accepted) }
 	});
 }
 

@@ -1,6 +1,14 @@
 <script lang="ts">
-	import { tick } from 'svelte';
-	import { confirmation, signupError, validNewsletterEmail } from '#lib/newsletter.ts';
+	import { onDestroy, tick } from 'svelte';
+	import {
+		confirmation,
+		signupAccepted,
+		signupError,
+		validNewsletterEmail
+	} from '#lib/newsletter.ts';
+
+	const controller = new AbortController();
+	onDestroy(() => controller.abort());
 
 	let email: HTMLInputElement;
 	let honeypot: HTMLInputElement;
@@ -12,7 +20,9 @@
 	async function showResult(success: boolean) {
 		accepted = success;
 		await tick();
-		dialog.showModal();
+		if (!controller.signal.aborted) {
+			dialog.showModal();
+		}
 	}
 
 	async function signup(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
@@ -29,24 +39,23 @@
 		}
 
 		pending = true;
-		try {
-			const response = await fetch(event.currentTarget.action, {
-				method: 'POST',
-				mode: 'same-origin',
-				credentials: 'omit',
-				cache: 'no-store',
-				redirect: 'error',
-				body: new URLSearchParams({ email: address, name: honeypot.value })
-			});
-			const message = await response.text();
-			failed = response.status !== 200 || message !== confirmation;
-		} catch {
-			failed = true;
-		} finally {
-			pending = false;
+		const response = await fetch(event.currentTarget.action, {
+			method: 'POST',
+			mode: 'same-origin',
+			credentials: 'omit',
+			cache: 'no-store',
+			redirect: 'error',
+			signal: controller.signal,
+			body: new URLSearchParams({ email: address, name: honeypot.value })
+		}).catch(() => null);
+
+		if (controller.signal.aborted) {
+			return;
 		}
 
-		if (failed) {
+		pending = false;
+		if (!response || !signupAccepted(response)) {
+			failed = true;
 			return;
 		}
 
