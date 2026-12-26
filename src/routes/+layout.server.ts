@@ -14,6 +14,7 @@ export const load = (async ({ url }) => {
 	return {
 		pageUrl: url.origin + url.pathname,
 		homeUrl: settings.homeUrl,
+		hostGroupId: settings.hostGroup?.[0]?.id,
 		siteName: settings.siteName,
 		navigation: navigation(settings, CMS_URL),
 		titleTemplate: settings.titleTemplate,

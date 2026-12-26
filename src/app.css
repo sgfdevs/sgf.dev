@@ -82,6 +82,63 @@
 		@apply font-bold;
 	}
 
+	.editorial {
+		h1 {
+			font-size: 2em;
+			margin-block: 0.67em;
+		}
+		h2 {
+			font-size: 1.5em;
+			margin-block: 0.83em;
+		}
+		h3 {
+			font-size: 1.17em;
+			margin-block: 1em;
+		}
+		h4 {
+			font-size: 1em;
+			margin-block: 1.33em;
+		}
+		h5 {
+			font-size: 0.83em;
+			margin-block: 1.67em;
+		}
+		h6 {
+			font-size: 0.67em;
+			margin-block: 2.33em;
+		}
+		a {
+			color: var(--color-sky-blue);
+		}
+		p,
+		pre,
+		ol,
+		dl {
+			margin-block: 1em;
+		}
+		ol {
+			list-style: decimal;
+			padding-left: 2.5rem;
+		}
+		dd {
+			margin-left: 2.5rem;
+		}
+		blockquote {
+			margin: 1em 2.5rem;
+		}
+		code,
+		kbd,
+		samp,
+		pre {
+			font-family: monospace, serif;
+			font-size: 1em;
+		}
+		pre {
+			white-space: pre-wrap;
+			overflow-wrap: break-word;
+		}
+	}
+
 	:focus-visible {
 		@apply outline-2 outline-offset-4 outline-navy;
 	}
