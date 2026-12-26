@@ -23,10 +23,21 @@ export default defineConfig({
 			filters: {
 				mode: 'include',
 				operationIds: [
+					'GetApiAccountAntiforgery',
+					'PostApiAccountForgotPassword',
+					'PostApiAccountImage',
+					'PostApiAccountLogin',
+					'PostApiAccountLogout',
+					'GetApiAccountProfile',
+					'PostApiAccountProfile',
+					'PostApiAccountRegister',
+					'PostApiAccountResetPassword',
+					'GetApiAccountSession',
 					'GetApiDirectoryFiltersSkills',
 					'GetApiDirectorySearch',
 					'GetApiDirectoryFeatured',
-					'GetApiMembersByUsername'
+					'GetApiMembersByUsername',
+					'PostApiNewsletterSignup'
 				]
 			}
 		},

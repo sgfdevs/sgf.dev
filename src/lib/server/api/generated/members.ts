@@ -5,6 +5,257 @@
  * All endpoints not defined under specific APIs
  * OpenAPI spec version: Latest
  */
+export interface AccountAntiforgeryToken {
+	requestToken: string;
+}
+
+export interface ForgotPasswordModel {
+	email: string;
+}
+
+export type ValidationProblemDetailsErrors = { [key: string]: string[] };
+
+export interface ValidationProblemDetails {
+	/** @nullable */
+	type?: string | null;
+	/** @nullable */
+	title?: string | null;
+	/**
+	 * @nullable
+	 * @pattern ^-?(?:0|[1-9]\d*)$
+	 */
+	status?: number | string | null;
+	/** @nullable */
+	detail?: string | null;
+	/** @nullable */
+	instance?: string | null;
+	errors?: ValidationProblemDetailsErrors;
+}
+
+export type IFormFile = Blob;
+
+export interface ProfileImageResult {
+	imageToken: string;
+}
+
+export interface ProblemDetails {
+	/** @nullable */
+	type?: string | null;
+	/** @nullable */
+	title?: string | null;
+	/**
+	 * @nullable
+	 * @pattern ^-?(?:0|[1-9]\d*)$
+	 */
+	status?: number | string | null;
+	/** @nullable */
+	detail?: string | null;
+	/** @nullable */
+	instance?: string | null;
+}
+
+export interface MemberLoginRequest {
+	username: string;
+	/**
+	 * @minLength 0
+	 * @maxLength 256
+	 */
+	password: string;
+}
+
+export interface ProfileOption {
+	key: string;
+	label: string;
+}
+
+export interface AccountProfile {
+	/** @nullable */
+	image?: string | null;
+	skillOptions: ProfileOption[];
+	groupOptions: ProfileOption[];
+	/** @maxLength 255 */
+	email: string;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	firstName?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	lastName?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	jobTitle?: string | null;
+	/** @nullable */
+	aboutText?: string | null;
+	skills: string[];
+	groups: string[];
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	city?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	state?: string | null;
+	availableForHire?: boolean;
+	availableForContractWork?: boolean;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	twitterUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	twitchUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	facebookUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	instagramUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	linkedInUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	meetupUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	websiteUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	youTubeUrl?: string | null;
+}
+
+export interface ProfileUpdateRequest {
+	/**
+	 * @maxLength 1024
+	 * @nullable
+	 */
+	imageToken?: string | null;
+	/** @maxLength 255 */
+	email: string;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	firstName?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	lastName?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	jobTitle?: string | null;
+	/** @nullable */
+	aboutText?: string | null;
+	skills: string[];
+	groups: string[];
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	city?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	state?: string | null;
+	availableForHire?: boolean;
+	availableForContractWork?: boolean;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	twitterUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	twitchUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	facebookUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	instagramUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	linkedInUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	meetupUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	websiteUrl?: string | null;
+	/**
+	 * @maxLength 255
+	 * @nullable
+	 */
+	youTubeUrl?: string | null;
+}
+
+export interface RegisterModel {
+	firstName: string;
+	lastName: string;
+	email: string;
+	/** @pattern ^[a-zA-Z0-9]*$ */
+	username: string;
+	/** @pattern ^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$ */
+	password: string;
+	/** @pattern SGF|sgf */
+	challengeQuestion: string;
+}
+
+export interface ResetPasswordModel {
+	memberId: string;
+	token: string;
+	/** @pattern ^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$ */
+	password: string;
+	confirmPassword: string;
+}
+
+export interface MemberSession {
+	/** @nullable */
+	name?: string | null;
+	/** @nullable */
+	requestToken?: string | null;
+}
+
 export interface DirectoryResult {
 	name: string;
 	location: string;
@@ -23,22 +274,6 @@ export interface SkillFilter {
 	/** @pattern ^-?(?:0|[1-9]\d*)$ */
 	id: number | string;
 	name: string;
-}
-
-export interface ProblemDetails {
-	/** @nullable */
-	type?: string | null;
-	/** @nullable */
-	title?: string | null;
-	/**
-	 * @nullable
-	 * @pattern ^-?(?:0|[1-9]\d*)$
-	 */
-	status?: number | string | null;
-	/** @nullable */
-	detail?: string | null;
-	/** @nullable */
-	instance?: string | null;
 }
 
 export interface ProfileSkill {
@@ -75,6 +310,10 @@ export interface MemberProfileResult {
 	skills: ProfileSkill[];
 }
 
+export type PostApiAccountImageBody = {
+	image?: IFormFile;
+};
+
 export type GetApiDirectorySearchParams = {
 	/** @items.pattern ^-?(?:0|[1-9]\d*)$ */
 	skills?: (number | string)[];
@@ -83,6 +322,12 @@ export type GetApiDirectorySearchParams = {
 export type GetApiMembersByUsernamePathParameters = {
 	username: string;
 };
+export type PostApiNewsletterSignupBody = {
+	email?: string;
+} & {
+	name?: string;
+};
+
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
 export type HTTPStatusCode3xx = 300 | 301 | 302 | 303 | 304 | 305 | 307 | 308;
@@ -125,7 +370,280 @@ export type HTTPStatusCodes =
 	| HTTPStatusCode4xx
 	| HTTPStatusCode5xx;
 
+const getHeaders = (
+	...sources: (
+		| RequestInit['headers']
+		| Record<string, string | number | boolean | bigint | readonly string[] | undefined>
+	)[]
+) => {
+	const seen = new Set<string>();
+	const layers: [string, string | readonly string[]][][] = [];
+	for (const source of sources.reverse()) {
+		if (!source) continue;
+		const entries =
+			source instanceof Headers
+				? source.entries()
+				: Symbol.iterator in source
+					? Array.from(
+							source as Iterable<Iterable<string>>,
+							(entry) => Array.from(entry) as [string, string]
+						)
+					: Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(
+							source
+						);
+		const layer: [string, string | readonly string[]][] = [];
+		for (const [name, value] of entries) {
+			if (value !== undefined && !seen.has(name.toLowerCase()))
+				layer.push([name, typeof value === 'object' ? value : String(value)]);
+		}
+		for (const [name] of layer) seen.add(name.toLowerCase());
+		layers.push(layer);
+	}
+	return Object.fromEntries(layers.reverse().flat()) as Extract<
+		RequestInit['headers'],
+		Record<string, unknown>
+	>;
+};
+
+const jsonRequestOptions = <Method extends string>(
+	method: Method,
+	body: unknown,
+	headers: globalThis.Parameters<typeof getHeaders>[number]
+) => ({
+	method,
+	headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+	body: JSON.stringify(body)
+});
+
 export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
+	const getGetApiAccountAntiforgeryUrl = () => {
+		return `/api/account/antiforgery`;
+	};
+
+	const getApiAccountAntiforgery = async (
+		options?: RequestInit
+	): Promise<getApiAccountAntiforgeryResponse> => {
+		const res = await fetchFn(getGetApiAccountAntiforgeryUrl(), {
+			...options,
+			method: 'GET'
+		});
+
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: getApiAccountAntiforgeryResponse['data'] = body
+			? contentType.includes('json')
+				? JSON.parse(body)
+				: body
+			: body !== null && contentType && !contentType.includes('json')
+				? body
+				: {};
+		return { data, status: res.status, headers: res.headers } as getApiAccountAntiforgeryResponse;
+	};
+
+	const getPostApiAccountForgotPasswordUrl = () => {
+		return `/api/account/forgot-password`;
+	};
+
+	const postApiAccountForgotPassword = async (
+		forgotPasswordModel: ForgotPasswordModel,
+		options?: RequestInit
+	): Promise<postApiAccountForgotPasswordResponse> => {
+		const res = await fetchFn(getPostApiAccountForgotPasswordUrl(), {
+			...options,
+			...jsonRequestOptions('POST', forgotPasswordModel, options?.headers)
+		});
+
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: postApiAccountForgotPasswordResponse['data'] = body ? JSON.parse(body) : undefined;
+		return {
+			data,
+			status: res.status,
+			headers: res.headers
+		} as postApiAccountForgotPasswordResponse;
+	};
+
+	const getPostApiAccountImageUrl = () => {
+		return `/api/account/image`;
+	};
+
+	const postApiAccountImage = async (
+		postApiAccountImageBody: PostApiAccountImageBody,
+		options?: RequestInit
+	): Promise<postApiAccountImageResponse> => {
+		const formData = new FormData();
+		if (postApiAccountImageBody.image !== undefined) {
+			formData.append(`image`, postApiAccountImageBody.image);
+		}
+
+		const res = await fetchFn(getPostApiAccountImageUrl(), {
+			...options,
+			method: 'POST',
+			body: formData
+		});
+
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: postApiAccountImageResponse['data'] = body
+			? contentType.includes('json')
+				? JSON.parse(body)
+				: body
+			: body !== null && contentType && !contentType.includes('json')
+				? body
+				: {};
+		return { data, status: res.status, headers: res.headers } as postApiAccountImageResponse;
+	};
+
+	const getPostApiAccountLoginUrl = () => {
+		return `/api/account/login`;
+	};
+
+	const postApiAccountLogin = async (
+		memberLoginRequest: MemberLoginRequest,
+		options?: RequestInit
+	): Promise<postApiAccountLoginResponse> => {
+		const res = await fetchFn(getPostApiAccountLoginUrl(), {
+			...options,
+			...jsonRequestOptions('POST', memberLoginRequest, options?.headers)
+		});
+
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: postApiAccountLoginResponse['data'] = body ? JSON.parse(body) : undefined;
+		return { data, status: res.status, headers: res.headers } as postApiAccountLoginResponse;
+	};
+
+	const getPostApiAccountLogoutUrl = () => {
+		return `/api/account/logout`;
+	};
+
+	const postApiAccountLogout = async (
+		options?: RequestInit
+	): Promise<postApiAccountLogoutResponse> => {
+		const res = await fetchFn(getPostApiAccountLogoutUrl(), {
+			...options,
+			method: 'POST'
+		});
+
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: postApiAccountLogoutResponse['data'] = body ? JSON.parse(body) : undefined;
+		return { data, status: res.status, headers: res.headers } as postApiAccountLogoutResponse;
+	};
+
+	const getGetApiAccountProfileUrl = () => {
+		return `/api/account/profile`;
+	};
+
+	const getApiAccountProfile = async (
+		options?: RequestInit
+	): Promise<getApiAccountProfileResponse> => {
+		const res = await fetchFn(getGetApiAccountProfileUrl(), {
+			...options,
+			method: 'GET'
+		});
+
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: getApiAccountProfileResponse['data'] = body
+			? contentType.includes('json')
+				? JSON.parse(body)
+				: body
+			: body !== null && contentType && !contentType.includes('json')
+				? body
+				: {};
+		return { data, status: res.status, headers: res.headers } as getApiAccountProfileResponse;
+	};
+
+	const getPostApiAccountProfileUrl = () => {
+		return `/api/account/profile`;
+	};
+
+	const postApiAccountProfile = async (
+		profileUpdateRequest: ProfileUpdateRequest,
+		options?: RequestInit
+	): Promise<postApiAccountProfileResponse> => {
+		const res = await fetchFn(getPostApiAccountProfileUrl(), {
+			...options,
+			...jsonRequestOptions('POST', profileUpdateRequest, options?.headers)
+		});
+
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: postApiAccountProfileResponse['data'] = body ? JSON.parse(body) : undefined;
+		return { data, status: res.status, headers: res.headers } as postApiAccountProfileResponse;
+	};
+
+	const getPostApiAccountRegisterUrl = () => {
+		return `/api/account/register`;
+	};
+
+	const postApiAccountRegister = async (
+		registerModel: RegisterModel,
+		options?: RequestInit
+	): Promise<postApiAccountRegisterResponse> => {
+		const res = await fetchFn(getPostApiAccountRegisterUrl(), {
+			...options,
+			...jsonRequestOptions('POST', registerModel, options?.headers)
+		});
+
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: postApiAccountRegisterResponse['data'] = body ? JSON.parse(body) : undefined;
+		return { data, status: res.status, headers: res.headers } as postApiAccountRegisterResponse;
+	};
+
+	const getPostApiAccountResetPasswordUrl = () => {
+		return `/api/account/reset-password`;
+	};
+
+	const postApiAccountResetPassword = async (
+		resetPasswordModel: ResetPasswordModel,
+		options?: RequestInit
+	): Promise<postApiAccountResetPasswordResponse> => {
+		const res = await fetchFn(getPostApiAccountResetPasswordUrl(), {
+			...options,
+			...jsonRequestOptions('POST', resetPasswordModel, options?.headers)
+		});
+
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: postApiAccountResetPasswordResponse['data'] = body ? JSON.parse(body) : undefined;
+		return {
+			data,
+			status: res.status,
+			headers: res.headers
+		} as postApiAccountResetPasswordResponse;
+	};
+
+	const getGetApiAccountSessionUrl = () => {
+		return `/api/account/session`;
+	};
+
+	const getApiAccountSession = async (
+		options?: RequestInit
+	): Promise<getApiAccountSessionResponse> => {
+		const res = await fetchFn(getGetApiAccountSessionUrl(), {
+			...options,
+			method: 'GET'
+		});
+
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: getApiAccountSessionResponse['data'] = body
+			? contentType.includes('json')
+				? JSON.parse(body)
+				: body
+			: body !== null && contentType && !contentType.includes('json')
+				? body
+				: {};
+		return { data, status: res.status, headers: res.headers } as getApiAccountSessionResponse;
+	};
+
 	const getGetApiDirectoryFeaturedUrl = () => {
 		return `/api/directory/featured`;
 	};
@@ -249,7 +767,60 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		return { data, status: res.status, headers: res.headers } as getApiMembersByUsernameResponse;
 	};
 
+	const getPostApiNewsletterSignupUrl = () => {
+		return `/api/newsletter/signup`;
+	};
+
+	const postApiNewsletterSignup = async (
+		postApiNewsletterSignupBody: PostApiNewsletterSignupBody,
+		options?: RequestInit
+	): Promise<postApiNewsletterSignupResponse> => {
+		const formUrlEncoded = new URLSearchParams();
+		if (postApiNewsletterSignupBody.email !== undefined) {
+			formUrlEncoded.append(`email`, postApiNewsletterSignupBody.email);
+		}
+
+		if (postApiNewsletterSignupBody.name !== undefined) {
+			formUrlEncoded.append(`name`, postApiNewsletterSignupBody.name);
+		}
+
+		const res = await fetchFn(getPostApiNewsletterSignupUrl(), {
+			...options,
+			method: 'POST',
+			headers: getHeaders(
+				{ 'Content-Type': 'application/x-www-form-urlencoded' },
+				options?.headers
+			),
+			body: formUrlEncoded
+		});
+
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: postApiNewsletterSignupResponse['data'] = body ? JSON.parse(body) : undefined;
+		return { data, status: res.status, headers: res.headers } as postApiNewsletterSignupResponse;
+	};
+
 	return {
+		getApiAccountAntiforgery,
+		getGetApiAccountAntiforgeryUrl,
+		postApiAccountForgotPassword,
+		getPostApiAccountForgotPasswordUrl,
+		postApiAccountImage,
+		getPostApiAccountImageUrl,
+		postApiAccountLogin,
+		getPostApiAccountLoginUrl,
+		postApiAccountLogout,
+		getPostApiAccountLogoutUrl,
+		getApiAccountProfile,
+		getGetApiAccountProfileUrl,
+		postApiAccountProfile,
+		getPostApiAccountProfileUrl,
+		postApiAccountRegister,
+		getPostApiAccountRegisterUrl,
+		postApiAccountResetPassword,
+		getPostApiAccountResetPasswordUrl,
+		getApiAccountSession,
+		getGetApiAccountSessionUrl,
 		getApiDirectoryFeatured,
 		getGetApiDirectoryFeaturedUrl,
 		getApiDirectoryFiltersSkills,
@@ -257,9 +828,280 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		getApiDirectorySearch,
 		getGetApiDirectorySearchUrl,
 		getApiMembersByUsername,
-		getGetApiMembersByUsernameUrl
+		getGetApiMembersByUsernameUrl,
+		postApiNewsletterSignup,
+		getPostApiNewsletterSignupUrl
 	};
 };
+
+export type getApiAccountAntiforgeryResponse200ApplicationJson = {
+	data: AccountAntiforgeryToken;
+	status: 200;
+};
+
+export type getApiAccountAntiforgeryResponse200TextJson = {
+	data: AccountAntiforgeryToken;
+	status: 200;
+};
+
+export type getApiAccountAntiforgeryResponse200TextPlain = {
+	data: AccountAntiforgeryToken;
+	status: 200;
+};
+
+export type getApiAccountAntiforgeryResponseSuccess = (
+	| getApiAccountAntiforgeryResponse200ApplicationJson
+	| getApiAccountAntiforgeryResponse200TextJson
+	| getApiAccountAntiforgeryResponse200TextPlain
+) & {
+	headers: Headers;
+};
+
+export type getApiAccountAntiforgeryResponse = getApiAccountAntiforgeryResponseSuccess;
+
+export type postApiAccountForgotPasswordResponse204 = {
+	data: void;
+	status: 204;
+};
+
+export type postApiAccountForgotPasswordResponse400 = {
+	data: ValidationProblemDetails;
+	status: 400;
+};
+
+export type postApiAccountForgotPasswordResponseSuccess =
+	postApiAccountForgotPasswordResponse204 & {
+		headers: Headers;
+	};
+export type postApiAccountForgotPasswordResponseError = postApiAccountForgotPasswordResponse400 & {
+	headers: Headers;
+};
+
+export type postApiAccountForgotPasswordResponse =
+	| postApiAccountForgotPasswordResponseSuccess
+	| postApiAccountForgotPasswordResponseError;
+
+export type postApiAccountImageResponse200ApplicationJson = {
+	data: ProfileImageResult;
+	status: 200;
+};
+
+export type postApiAccountImageResponse200TextJson = {
+	data: ProfileImageResult;
+	status: 200;
+};
+
+export type postApiAccountImageResponse200TextPlain = {
+	data: ProfileImageResult;
+	status: 200;
+};
+
+export type postApiAccountImageResponse400 = {
+	data: ValidationProblemDetails;
+	status: 400;
+};
+
+export type postApiAccountImageResponse401 = {
+	data: void;
+	status: 401;
+};
+
+export type postApiAccountImageResponse503 = {
+	data: ProblemDetails;
+	status: 503;
+};
+
+export type postApiAccountImageResponseSuccess = (
+	| postApiAccountImageResponse200ApplicationJson
+	| postApiAccountImageResponse200TextJson
+	| postApiAccountImageResponse200TextPlain
+) & {
+	headers: Headers;
+};
+export type postApiAccountImageResponseError = (
+	| postApiAccountImageResponse400
+	| postApiAccountImageResponse401
+	| postApiAccountImageResponse503
+) & {
+	headers: Headers;
+};
+
+export type postApiAccountImageResponse =
+	| postApiAccountImageResponseSuccess
+	| postApiAccountImageResponseError;
+
+export type postApiAccountLoginResponse204 = {
+	data: void;
+	status: 204;
+};
+
+export type postApiAccountLoginResponse400 = {
+	data: ValidationProblemDetails;
+	status: 400;
+};
+
+export type postApiAccountLoginResponseSuccess = postApiAccountLoginResponse204 & {
+	headers: Headers;
+};
+export type postApiAccountLoginResponseError = postApiAccountLoginResponse400 & {
+	headers: Headers;
+};
+
+export type postApiAccountLoginResponse =
+	| postApiAccountLoginResponseSuccess
+	| postApiAccountLoginResponseError;
+
+export type postApiAccountLogoutResponse204 = {
+	data: void;
+	status: 204;
+};
+
+export type postApiAccountLogoutResponse401 = {
+	data: void;
+	status: 401;
+};
+
+export type postApiAccountLogoutResponseSuccess = postApiAccountLogoutResponse204 & {
+	headers: Headers;
+};
+export type postApiAccountLogoutResponseError = postApiAccountLogoutResponse401 & {
+	headers: Headers;
+};
+
+export type postApiAccountLogoutResponse =
+	| postApiAccountLogoutResponseSuccess
+	| postApiAccountLogoutResponseError;
+
+export type getApiAccountProfileResponse200ApplicationJson = {
+	data: AccountProfile;
+	status: 200;
+};
+
+export type getApiAccountProfileResponse200TextJson = {
+	data: AccountProfile;
+	status: 200;
+};
+
+export type getApiAccountProfileResponse200TextPlain = {
+	data: AccountProfile;
+	status: 200;
+};
+
+export type getApiAccountProfileResponse401 = {
+	data: void;
+	status: 401;
+};
+
+export type getApiAccountProfileResponseSuccess = (
+	| getApiAccountProfileResponse200ApplicationJson
+	| getApiAccountProfileResponse200TextJson
+	| getApiAccountProfileResponse200TextPlain
+) & {
+	headers: Headers;
+};
+export type getApiAccountProfileResponseError = getApiAccountProfileResponse401 & {
+	headers: Headers;
+};
+
+export type getApiAccountProfileResponse =
+	| getApiAccountProfileResponseSuccess
+	| getApiAccountProfileResponseError;
+
+export type postApiAccountProfileResponse204 = {
+	data: void;
+	status: 204;
+};
+
+export type postApiAccountProfileResponse400 = {
+	data: ValidationProblemDetails;
+	status: 400;
+};
+
+export type postApiAccountProfileResponse401 = {
+	data: void;
+	status: 401;
+};
+
+export type postApiAccountProfileResponseSuccess = postApiAccountProfileResponse204 & {
+	headers: Headers;
+};
+export type postApiAccountProfileResponseError = (
+	| postApiAccountProfileResponse400
+	| postApiAccountProfileResponse401
+) & {
+	headers: Headers;
+};
+
+export type postApiAccountProfileResponse =
+	| postApiAccountProfileResponseSuccess
+	| postApiAccountProfileResponseError;
+
+export type postApiAccountRegisterResponse204 = {
+	data: void;
+	status: 204;
+};
+
+export type postApiAccountRegisterResponse400 = {
+	data: ValidationProblemDetails;
+	status: 400;
+};
+
+export type postApiAccountRegisterResponseSuccess = postApiAccountRegisterResponse204 & {
+	headers: Headers;
+};
+export type postApiAccountRegisterResponseError = postApiAccountRegisterResponse400 & {
+	headers: Headers;
+};
+
+export type postApiAccountRegisterResponse =
+	| postApiAccountRegisterResponseSuccess
+	| postApiAccountRegisterResponseError;
+
+export type postApiAccountResetPasswordResponse204 = {
+	data: void;
+	status: 204;
+};
+
+export type postApiAccountResetPasswordResponse400 = {
+	data: ValidationProblemDetails;
+	status: 400;
+};
+
+export type postApiAccountResetPasswordResponseSuccess = postApiAccountResetPasswordResponse204 & {
+	headers: Headers;
+};
+export type postApiAccountResetPasswordResponseError = postApiAccountResetPasswordResponse400 & {
+	headers: Headers;
+};
+
+export type postApiAccountResetPasswordResponse =
+	| postApiAccountResetPasswordResponseSuccess
+	| postApiAccountResetPasswordResponseError;
+
+export type getApiAccountSessionResponse200ApplicationJson = {
+	data: MemberSession;
+	status: 200;
+};
+
+export type getApiAccountSessionResponse200TextJson = {
+	data: MemberSession;
+	status: 200;
+};
+
+export type getApiAccountSessionResponse200TextPlain = {
+	data: MemberSession;
+	status: 200;
+};
+
+export type getApiAccountSessionResponseSuccess = (
+	| getApiAccountSessionResponse200ApplicationJson
+	| getApiAccountSessionResponse200TextJson
+	| getApiAccountSessionResponse200TextPlain
+) & {
+	headers: Headers;
+};
+
+export type getApiAccountSessionResponse = getApiAccountSessionResponseSuccess;
 
 export type getApiDirectoryFeaturedResponse200ApplicationJson = {
 	data: DirectoryResponse;
@@ -380,3 +1222,24 @@ export type getApiMembersByUsernameResponseError = getApiMembersByUsernameRespon
 export type getApiMembersByUsernameResponse =
 	| getApiMembersByUsernameResponseSuccess
 	| getApiMembersByUsernameResponseError;
+
+export type postApiNewsletterSignupResponse200 = {
+	data: void;
+	status: 200;
+};
+
+export type postApiNewsletterSignupResponse503 = {
+	data: ProblemDetails;
+	status: 503;
+};
+
+export type postApiNewsletterSignupResponseSuccess = postApiNewsletterSignupResponse200 & {
+	headers: Headers;
+};
+export type postApiNewsletterSignupResponseError = postApiNewsletterSignupResponse503 & {
+	headers: Headers;
+};
+
+export type postApiNewsletterSignupResponse =
+	| postApiNewsletterSignupResponseSuccess
+	| postApiNewsletterSignupResponseError;

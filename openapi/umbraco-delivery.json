@@ -4176,7 +4176,19 @@
         }
       },
       "RegisterContentPropertiesModel": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "codeOfConductPage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IApiContentModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
       },
       "RegisterContentResponseModel": {
         "type": "object",
