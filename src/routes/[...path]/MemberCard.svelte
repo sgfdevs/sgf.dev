@@ -4,10 +4,7 @@
 	let { member }: { member: NonNullable<PageData['directory']>['members'][number] } = $props();
 </script>
 
-<div
-	data-sveltekit-preload-data="off"
-	class="max-w-full rounded-[27px] border border-[#f5f7f7] [&_a:focus-visible]:outline-none"
->
+<div class="max-w-full rounded-[27px] border border-[#f5f7f7] [&_a:focus-visible]:outline-none">
 	<figure class="relative h-[228px] overflow-hidden rounded-t-[27px]">
 		{#snippet portrait()}
 			<img

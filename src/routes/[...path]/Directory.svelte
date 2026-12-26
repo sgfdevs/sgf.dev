@@ -38,7 +38,6 @@
 	<nav
 		class="rounded-[27px] bg-[#f4f4f4]"
 		aria-label="Directory skills"
-		data-sveltekit-preload-data="off"
 		data-sveltekit-reset="false"
 	>
 		<ul class="flex text-[14px] font-semibold tracking-[0.5px] text-navy uppercase">
