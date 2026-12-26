@@ -273,9 +273,31 @@ export type NavigationDropdownElementModel = IApiElementBaseModel & {
 };
 
 export type LeaderElementModelContentType = 'leader';
-export interface LeaderElementPropertiesModel {
+export interface PublicMember {
+	name: string;
 	/** @nullable */
-	member?: string | null;
+	firstName: string | null;
+	/** @nullable */
+	lastName: string | null;
+	/** @nullable */
+	username: string | null;
+	/** @nullable */
+	imageUrl: string | null;
+	/** @nullable */
+	city: string | null;
+	/** @nullable */
+	state: string | null;
+	/** @nullable */
+	jobTitle: string | null;
+	/** @nullable */
+	officerTitle: string | null;
+	/** @nullable */
+	officerBio: string | null;
+	tags: string[];
+}
+
+export interface LeaderElementPropertiesModel {
+	member?: PublicMember | null;
 	/** @nullable */
 	title?: string | null;
 	/** @nullable */
@@ -345,8 +367,7 @@ export type NonMemberPresenterElementModel = IApiElementBaseModel & {
 
 export type PresenterPickerElementModelContentType = 'presenterPicker';
 export interface PresenterPickerElementPropertiesModel {
-	/** @nullable */
-	member?: string | null;
+	member?: PublicMember | null;
 }
 
 export type PresenterPickerElementModel = IApiElementBaseModel & {
@@ -433,7 +454,7 @@ export type GroupHostElementModelContentType = 'groupHost';
 export type GroupContentModelContentType = 'group';
 export interface GroupContentPropertiesModel {
 	/** @nullable */
-	leaders?: string | null;
+	leaders?: PublicMember[] | null;
 	/** @nullable */
 	aboutText?: string | null;
 	/** @nullable */
@@ -654,11 +675,11 @@ export type JobsContentModel = IApiContentBaseModel & {
 export type LeadershipContentModelContentType = 'leadership';
 export interface LeadershipContentPropertiesModel {
 	/** @nullable */
-	officers?: string | null;
+	officers?: PublicMember[] | null;
 	/** @nullable */
-	boardOfDirectors?: string | null;
+	boardOfDirectors?: PublicMember[] | null;
 	/** @nullable */
-	history?: string | null;
+	history?: PublicMember[] | null;
 }
 
 export type LeadershipContentModel = IApiContentBaseModel & {

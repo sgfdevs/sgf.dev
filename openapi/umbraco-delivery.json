@@ -1976,8 +1976,11 @@
           "leaders": {
             "type": [
               "null",
-              "string"
-            ]
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PublicMember"
+            }
           },
           "aboutText": {
             "type": [
@@ -3377,9 +3380,13 @@
         "type": "object",
         "properties": {
           "member": {
-            "type": [
-              "null",
-              "string"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PublicMember"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "title": {
@@ -3435,20 +3442,29 @@
           "officers": {
             "type": [
               "null",
-              "string"
-            ]
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PublicMember"
+            }
           },
           "boardOfDirectors": {
             "type": [
               "null",
-              "string"
-            ]
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PublicMember"
+            }
           },
           "history": {
             "type": [
               "null",
-              "string"
-            ]
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PublicMember"
+            }
           }
         }
       },
@@ -3979,9 +3995,13 @@
         "type": "object",
         "properties": {
           "member": {
-            "type": [
-              "null",
-              "string"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PublicMember"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }
@@ -4054,6 +4074,87 @@
             "$ref": "#/components/schemas/ProfileContentModel"
           }
         ]
+      },
+      "PublicMember": {
+        "required": [
+          "name",
+          "firstName",
+          "lastName",
+          "username",
+          "imageUrl",
+          "city",
+          "state",
+          "jobTitle",
+          "officerTitle",
+          "officerBio",
+          "tags"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "username": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "imageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "state": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "jobTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "officerTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "officerBio": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "RegisterContentModel": {
         "required": [
