@@ -7,6 +7,7 @@
 	import Sponsors from './Sponsors.svelte';
 	import DevNight from './DevNight.svelte';
 	import Directory from './Directory.svelte';
+	import FeaturedMembers from './FeaturedMembers.svelte';
 	import Group from './Group.svelte';
 	import Groups from './Groups.svelte';
 	import Jobs from './Jobs.svelte';
@@ -46,6 +47,9 @@
 {#if data.contentType === 'home'}
 	{#if data.devNight}
 		<DevNight event={data.devNight} />
+	{/if}
+	{#if data.featured}
+		<FeaturedMembers featured={data.featured} />
 	{/if}
 	{#if data.sponsors}
 		<Sponsors sponsors={data.sponsors} sponsorshipUrl={data.sponsorshipUrl} />

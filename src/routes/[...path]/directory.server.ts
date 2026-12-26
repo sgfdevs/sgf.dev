@@ -3,6 +3,7 @@ import { error } from '@sveltejs/kit';
 import { cachedContent } from '#lib/server/api/cached-content.ts';
 import { members } from '#lib/server/api/client.ts';
 import { getCollection, handleContentError } from '#lib/server/api/content.ts';
+import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
 import type { DirectoryResult } from '#lib/server/api/generated/members.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
@@ -45,6 +46,22 @@ async function getFeatured() {
 	return result.data;
 }
 
+function publishedUrl(items: IApiContentModel[]) {
+	if (items.length !== 1) return;
+	const { path, queryString } = items[0].route;
+	const href = path && path + (queryString ?? '');
+	if (href?.startsWith('/') && validLink(href)) return href;
+}
+
+export async function featuredMembers(home: IApiContentModel[]) {
+	const { total, members } = await getFeatured();
+	return {
+		total,
+		members: members.map(memberCard),
+		directoryUrl: publishedUrl(home.filter((item) => item.contentType === 'directory'))
+	};
+}
+
 export async function loadDirectory(homeId: string, url: URL) {
 	const options = await getSkills().catch(handleContentError);
 	if (options.status !== 200) error(503, 'Content is temporarily unavailable');
@@ -72,12 +89,10 @@ export async function loadDirectory(homeId: string, url: URL) {
 	if (results.status !== 200) error(503, 'Content is temporarily unavailable');
 	if (!Array.isArray(results.data)) error(502, 'Invalid CMS response');
 
-	const register = registrations.length === 1 ? registrations[0].route : undefined;
-	const href = register?.path && register.path + (register.queryString ?? '');
 	return {
 		total: featured?.total ?? results.data.length,
 		filters: options.data.map(({ id, name }) => ({ id, name })),
 		members: results.data.map(memberCard),
-		registerUrl: href?.startsWith('/') && validLink(href) ? href : undefined
+		registerUrl: publishedUrl(registrations)
 	};
 }
