@@ -47,6 +47,10 @@ test('profile websites preserve the destination and show a lowercase host', () =
 		href: 'https://www.Example.test/Work?x=1&y=2',
 		label: 'example.test'
 	});
+	assert.deepEqual(profileWebsite('www.example.test:8443/Work'), {
+		href: 'https://www.example.test:8443/Work',
+		label: 'example.test:8443'
+	});
 	assert.deepEqual(profileWebsite('http://www.Example.test/'), {
 		href: 'http://www.Example.test/',
 		label: 'example.test'
@@ -58,6 +62,9 @@ test('profile websites preserve the destination and show a lowercase host', () =
 		'javascript:123',
 		'data:text/html,test',
 		'//outside.test/',
+		'//outside.test:8443/Work',
+		'example.test:8443@outside.test/Work',
+		'user:pass@example.test:8443/Work',
 		'https://user:pass@example.test/'
 	]) {
 		assert.equal(profileWebsite(url), undefined);

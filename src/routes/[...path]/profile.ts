@@ -12,7 +12,8 @@ export function profileRoute(path: string) {
 
 export function profileWebsite(value: string | null) {
 	if (!value?.trim()) return;
-	const href = URL.canParse(value) ? value : `https://${value}`;
+	const hostWithPort = /^[\w.-]+\.[\w-]+:\d+(?:[/?#]|$)/.test(value);
+	const href = hostWithPort || !URL.canParse(value) ? `https://${value}` : value;
 	const url = URL.parse(href);
 	if (!url || !/^https?:$/i.test(url.protocol) || url.username || url.password || !validLink(href))
 		return;
