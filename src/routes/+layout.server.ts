@@ -1,4 +1,4 @@
-import { CMS_URL } from '$app/env/private';
+import { CMS_URL, SEARCH_INDEXING_ENABLED } from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import { getSiteSettings, handleContentError } from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
@@ -15,6 +15,7 @@ export const load = (async ({ url }) => {
 	const sponsorshipUrl = sponsorship?.path && sponsorship.path + (sponsorship.queryString ?? '');
 	return {
 		pageUrl: url.origin + url.pathname,
+		searchIndexingEnabled: SEARCH_INDEXING_ENABLED,
 		homeUrl: settings.homeUrl,
 		sponsorshipUrl:
 			sponsorshipUrl?.startsWith('/') && validLink(sponsorshipUrl) ? sponsorshipUrl : null,

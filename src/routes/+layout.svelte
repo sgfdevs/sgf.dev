@@ -7,6 +7,12 @@
 	let { data, children }: LayoutProps = $props();
 </script>
 
+<svelte:head>
+	{#if !data.searchIndexingEnabled}
+		<meta name="robots" content="noindex, nofollow" />
+	{/if}
+</svelte:head>
+
 <div class="flex min-h-screen flex-col">
 	<SiteHeader homeUrl={data.homeUrl} siteName={data.siteName} links={data.navigation.main} />
 	<main class="flex flex-1 flex-col">

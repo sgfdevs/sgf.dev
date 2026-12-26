@@ -31,6 +31,10 @@ Umbraco owns editorial URLs, including the homepage. Page requests use `Start-It
 
 `src/routes/[...path]/+page.server.ts` resolves published paths and selects pages by document type. Explicit SvelteKit routes, such as the health endpoints, take precedence over the catch-all.
 
+### Search indexing
+
+By default, `/robots.txt` disallows crawling and pages include `noindex, nofollow`. Set `SEARCH_INDEXING_ENABLED=true` in the server environment to allow crawling and omit the robots meta tag.
+
 ### Updating the API client
 
 - `npm run openapi:fetch` downloads the Delivery API specification from the configured CMS.
