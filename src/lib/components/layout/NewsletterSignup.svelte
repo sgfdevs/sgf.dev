@@ -17,6 +17,12 @@
 	let failed = $state(false);
 	let accepted = $state(false);
 
+	function keepFocusOnOk(event: KeyboardEvent) {
+		if (event.key === 'Tab') {
+			event.preventDefault();
+		}
+	}
+
 	async function showResult(success: boolean) {
 		accepted = success;
 		await tick();
@@ -159,6 +165,7 @@
 	</p>
 	<form method="dialog" class="mt-[13px] px-4 py-[13px] text-right">
 		<button
+			onkeydown={keepFocusOnOk}
 			class="m-[5px] rounded-[5px] bg-[#7cd1f9] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#78cbf2] focus:shadow-[0_0_0_1px_white,0_0_0_3px_rgba(43,114,165,0.29)] focus:outline-none active:bg-[#70bce0]"
 		>
 			OK

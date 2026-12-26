@@ -26,7 +26,7 @@
 		<div class="min-[1025px]:min-h-[270px]">
 			<a href={homeUrl} class="block w-fit">
 				<img
-					class="inline align-baseline"
+					class="inline max-w-none align-baseline"
 					src="/images/logo_short.svg"
 					alt={siteName}
 					width="112"
