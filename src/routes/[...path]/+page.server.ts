@@ -3,16 +3,19 @@ import { error, redirect } from '@sveltejs/kit';
 import { getPageByPath, handleContentError } from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
+import { groupDetails, groupListing } from './groups.server.ts';
 import type { PageServerLoad } from './$types';
 
 export const trailingSlash = 'ignore';
 
-export const load = (async ({ url }) => {
+export const load = (async ({ url, parent }) => {
 	const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
 	if (path.includes('//')) error(404);
 
 	const result = await getPageByPath(path, {
-		fields: 'properties[titleTag,description,OgImage,blocks,image]'
+		fields:
+			'properties[titleTag,description,OgImage,blocks,image,aboutText,groupImage,leaders,location,establishedText,websiteUrl,twitterUrl,linkedInUrl,facebookUrl,instagramUrl,youTubeUrl,skillTags[properties[displayName]]]',
+		expand: 'properties[skillTags]'
 	}).catch(handleContentError);
 
 	if ([401, 403, 404].includes(result.status)) error(404);
@@ -50,6 +53,11 @@ export const load = (async ({ url }) => {
 		titleTag: meta?.titleTag,
 		description: meta?.description,
 		socialImage: imageSource(meta?.OgImage?.[0], CMS_URL)?.src,
+		groups:
+			page.contentType === 'groups'
+				? await groupListing(page.id, (await parent()).hostGroupId)
+				: null,
+		group: page.contentType === 'group' ? await groupDetails(page) : null,
 		logo: page.contentType === 'company' ? imageSource(page.properties?.image?.[0], CMS_URL) : null,
 		body: page.contentType === 'page' ? renderPageBlocks(page.properties?.blocks, CMS_URL) : null
 	};

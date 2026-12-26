@@ -14,8 +14,8 @@ function blockHtml(block: IApiElementModel) {
 	}
 }
 
-export function renderPageBlocks(blocks: ApiBlockListModel | null | undefined, cmsOrigin: string) {
-	const options: sanitizeHtml.IOptions = {
+function sanitizeOptions(cmsOrigin: string): sanitizeHtml.IOptions {
+	return {
 		allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
 		transformTags: {
 			img(tagName, attribs) {
@@ -35,7 +35,14 @@ export function renderPageBlocks(blocks: ApiBlockListModel | null | undefined, c
 		},
 		exclusiveFilter: ({ tag, attribs }) => tag === 'img' && !attribs['src']
 	};
+}
 
+export function renderMarkdown(source: string | null | undefined, cmsOrigin: string) {
+	return sanitizeHtml(marked.parse(source ?? '', { async: false }), sanitizeOptions(cmsOrigin));
+}
+
+export function renderPageBlocks(blocks: ApiBlockListModel | null | undefined, cmsOrigin: string) {
+	const options = sanitizeOptions(cmsOrigin);
 	return (blocks?.items ?? [])
 		.map(({ content }) => sanitizeHtml(blockHtml(content), options))
 		.join('\n');

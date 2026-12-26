@@ -15,7 +15,7 @@ function destination(link: ApiLinkModel, cmsOrigin: string) {
 	}
 }
 
-function validLink(href: string) {
+export function validLink(href: string) {
 	if (href.includes('\\') || /\p{Cc}/u.test(href)) return false;
 	if (href.startsWith('/')) return !href.startsWith('//');
 	if (href.startsWith('#') || href.startsWith('?')) return href !== '#';
