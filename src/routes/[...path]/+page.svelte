@@ -3,6 +3,7 @@
 	import Job from './Job.svelte';
 	import Group from './Group.svelte';
 	import Groups from './Groups.svelte';
+	import Jobs from './Jobs.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -57,6 +58,8 @@
 	<article class="editorial px-[30px] lg:px-[50px] [&_a]:outline-none">
 		<Job job={data.job} />
 	</article>
+{:else if data.jobs}
+	<Jobs jobs={data.jobs} sponsorshipUrl={data.sponsorshipUrl} />
 {:else}
 	<div class="site-container">
 		<article class="editorial mx-auto max-w-[920px]">

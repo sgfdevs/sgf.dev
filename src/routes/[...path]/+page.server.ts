@@ -1,10 +1,11 @@
 import { CMS_URL } from '$app/env/private';
 import { error, redirect } from '@sveltejs/kit';
-import { getPageByPath, handleContentError } from '#lib/server/api/content.ts';
+import { getCollection, getPageByPath, handleContentError } from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
 import { loadCompany, loadJob } from './details.server.ts';
 import { groupDetails, groupListing } from './groups.server.ts';
+import { jobListing } from './jobs.server.ts';
 import type { PageServerLoad } from './$types';
 
 export const trailingSlash = 'ignore';
@@ -64,6 +65,16 @@ export const load = (async ({ url, parent }) => {
 		group: page.contentType === 'group' ? await groupDetails(page) : null,
 		company: page.contentType === 'company' ? await loadCompany(page) : null,
 		job,
+		jobs:
+			page.contentType === 'jobs'
+				? jobListing(
+						await getCollection({
+							fetch: `descendants:${page.route.startItem.id}`,
+							filter: ['contentType:companies,company,job'],
+							fields: 'properties[location,employmentType,compensation]'
+						})
+					)
+				: null,
 		body: page.contentType === 'page' ? renderPageBlocks(page.properties?.blocks, CMS_URL) : null
 	};
 }) satisfies PageServerLoad;
