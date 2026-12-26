@@ -1,14 +1,12 @@
 import type { ReadonlyURL } from '$app/state';
 import type { SkillFilter } from '#lib/server/api/generated/members.ts';
 
-type Option = Pick<SkillFilter, 'name' | 'id'>;
-
-export function selectedSkills(options: Option[], url: ReadonlyURL) {
+export function selectedSkills(options: SkillFilter[], url: ReadonlyURL) {
 	const requested = new Set(url.searchParams.getAll('skills').flatMap((value) => value.split(',')));
 	return options.map(({ id }) => String(id)).filter((id) => requested.has(id));
 }
 
-export function directoryFilters(options: Option[], url: ReadonlyURL) {
+export function directoryFilters(options: SkillFilter[], url: ReadonlyURL) {
 	const skills = selectedSkills(options, url);
 	const selected = new Set(skills);
 	const ids = options.map(({ id }) => String(id));

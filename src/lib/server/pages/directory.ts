@@ -4,7 +4,7 @@ import { cachedContent } from '#lib/server/api/cached-content.ts';
 import { members } from '#lib/server/api/client.ts';
 import { getCollection, handleContentError } from '#lib/server/api/content.ts';
 import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
-import type { DirectoryResult } from '#lib/server/api/generated/members.ts';
+import type { DirectoryResponse, DirectoryResult } from '#lib/server/api/generated/members.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { selectedSkills } from '#lib/directory-filters.ts';
@@ -55,12 +55,14 @@ function memberCard(member: DirectoryResult, profile: IApiContentModel | undefin
 	};
 }
 
-async function getFeatured() {
-	const result = await members.getApiDirectoryFeatured().catch(handleContentError);
-	if (result.status !== 200) error(503, 'Content is temporarily unavailable');
-	if (!Array.isArray(result.data?.members) || !isNonNegativeInteger(result.data.total))
+function directoryCards(data: DirectoryResponse, routes: IApiContentModel[]) {
+	if (!Array.isArray(data?.members) || !isNonNegativeInteger(data.total))
 		error(502, 'Invalid CMS response');
-	return result.data;
+	const profile = routes.find((item) => item.contentType === 'memberProfile');
+	return {
+		total: Number(data.total),
+		members: data.members.map((member) => memberCard(member, profile))
+	};
 }
 
 function publishedUrl(items: IApiContentModel[]) {
@@ -73,11 +75,10 @@ function publishedUrl(items: IApiContentModel[]) {
 export type FeaturedMembersData = Awaited<ReturnType<typeof featuredMembers>>;
 
 export async function featuredMembers(home: IApiContentModel[]) {
-	const { total, members } = await getFeatured();
-	const profile = home.find((item) => item.contentType === 'memberProfile');
+	const result = await members.getApiDirectoryFeatured().catch(handleContentError);
+	if (result.status !== 200) error(503, 'Content is temporarily unavailable');
 	return {
-		total,
-		members: members.map((member) => memberCard(member, profile)),
+		...directoryCards(result.data, home),
 		directoryUrl: publishedUrl(home.filter((item) => item.contentType === 'directory'))
 	};
 }
@@ -88,23 +89,19 @@ export async function loadDirectory(homeId: string, url: URL) {
 	const options = await getSkillFilters().catch(handleContentError);
 	if (options.status !== 200) error(503, 'Content is temporarily unavailable');
 	const skills = selectedSkills(options.data, url);
-	const [routes, results, featured] = await Promise.all([
+	const [routes, results] = await Promise.all([
 		getCollection({
 			fetch: `descendants:${homeId}`,
 			filter: ['contentType:register,memberProfile'],
 			fields: 'route'
 		}),
-		members.getApiDirectorySearch({ skills }).catch(handleContentError),
-		skills.length ? getFeatured() : null
+		members.getApiDirectorySearch({ skills }).catch(handleContentError)
 	]);
 	if (results.status !== 200) error(503, 'Content is temporarily unavailable');
-	if (!Array.isArray(results.data?.members)) error(502, 'Invalid CMS response');
-	const profile = routes.find((item) => item.contentType === 'memberProfile');
 
 	return {
-		total: featured?.total ?? results.data.members.length,
+		...directoryCards(results.data, routes),
 		filters: options.data.map(({ id, name }) => ({ id, name })),
-		members: results.data.members.map((member) => memberCard(member, profile)),
 		registerUrl: publishedUrl(routes.filter((item) => item.contentType === 'register'))
 	};
 }
