@@ -14,6 +14,10 @@ function hasText(value: unknown): value is string {
 	return typeof value === 'string' && value.length > 0;
 }
 
+function optionalText(value: unknown) {
+	return value == null || typeof value === 'string';
+}
+
 function validId(value: string) {
 	return (
 		hasText(value) &&
@@ -44,7 +48,7 @@ function validMember(member: PublicMember) {
 			member.state,
 			member.officerTitle,
 			member.officerBio
-		].every((value) => value == null || typeof value === 'string')
+		].every(optionalText)
 	);
 }
 
@@ -56,7 +60,7 @@ function validLinks(links: ApiLinkModel[] | null | undefined) {
 				(link) =>
 					hasText(link?.linkType) &&
 					[link.title, link.url, link.queryString, link.route?.path, link.route?.queryString].every(
-						(value) => value == null || typeof value === 'string'
+						optionalText
 					)
 			))
 	);
@@ -73,17 +77,23 @@ function validBlocks(blocks: ApiBlockListModel | null | undefined): boolean {
 			case 'navigationLink':
 				return validLinks(properties?.link);
 			case 'navigationDropdown':
-				return (
-					(properties?.label == null || typeof properties.label === 'string') &&
-					validLinks(properties?.links)
-				);
+				return optionalText(properties?.label) && validLinks(properties?.links);
 			case 'cardGrid':
 				return validBlocks(properties?.cards);
 			case 'hero':
+				return (
+					optionalText(properties?.heading) &&
+					optionalText(properties?.introduction) &&
+					validLinks(properties?.button)
+				);
 			case 'card':
-				return validLinks(properties?.button);
+				return (
+					optionalText(properties?.heading) &&
+					optionalText(properties?.description) &&
+					validLinks(properties?.button)
+				);
 			case 'markdown':
-				return properties?.content == null || typeof properties.content === 'string';
+				return optionalText(properties?.content);
 			case 'richTextEditor':
 				return properties?.content == null || typeof properties.content.markup === 'string';
 			case 'presenterPicker':
@@ -91,7 +101,7 @@ function validBlocks(blocks: ApiBlockListModel | null | undefined): boolean {
 			case 'nonMemberPresenter': {
 				const images = properties?.profileImage;
 				return (
-					(properties?.presenterName == null || typeof properties.presenterName === 'string') &&
+					optionalText(properties?.presenterName) &&
 					(images == null ||
 						(Array.isArray(images) && images.every((image) => hasText(image?.url))))
 				);
@@ -156,7 +166,7 @@ function validContent(item: IApiContentResponseModel) {
 		validPickers(item) &&
 		validId(item.id) &&
 		validId(route?.startItem?.id) &&
-		(route.queryString == null || typeof route.queryString === 'string') &&
+		optionalText(route.queryString) &&
 		(route.path === null ||
 			(hasText(route.path) &&
 				route.path.startsWith('/') &&

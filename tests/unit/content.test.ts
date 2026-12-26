@@ -37,6 +37,23 @@ const settings = {
 	properties: { siteName: 'Published' }
 };
 
+test('malformed hero and card text never replace published blocks', async (t) => {
+	const block = (contentType: string, properties: unknown) => ({
+		content: { contentType, properties }
+	});
+	let items: unknown[] = [];
+	t.mock.method(globalThis, 'fetch', async () =>
+		Response.json({ ...page, properties: { blocks: { items } } })
+	);
+	const read = () => getPageByPath('/blocks/');
+	items = [block('hero', { introduction: 1 })];
+	await assert.rejects(read(), { status: 502 });
+	items = [block('cardGrid', { cards: { items: [block('card', { description: {} })] } })];
+	await assert.rejects(read(), { status: 502 });
+	items = [block('hero', { introduction: null })];
+	assert.equal((await read()).status, 200);
+});
+
 test('rejects invalid dates and routing metadata before caching pages and collections', async (t) => {
 	let item: unknown;
 	t.mock.method(globalThis, 'fetch', async (url: string) =>
