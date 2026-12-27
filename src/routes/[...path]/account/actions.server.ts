@@ -34,9 +34,9 @@ export async function accountPost(event: PostEvent, kind: AccountKind | 'profile
 		error(400);
 	}
 
-	const { homeId, homeUrl } = await siteSettings();
-	let target = homeUrl;
+	let target = '/';
 	if (kind !== 'logout') {
+		const { homeId, homeUrl } = await siteSettings();
 		const links = await accountLinks(homeId);
 		if (!isAccountPage(links, kind, url.pathname)) {
 			error(404);
@@ -141,10 +141,12 @@ export async function submitAccount(event: PostEvent, kind: AccountKind) {
 }
 
 export async function logout(event: PostEvent) {
-	const { client, headers, target } = await accountPost(event, 'logout');
+	const { client, headers, target: fallback } = await accountPost(event, 'logout');
 	const { status } = await client.postApiAccountLogout({ headers }).catch(accountUnavailable);
 	if (status !== 204) {
 		accountError(status);
 	}
-	redirect(303, target);
+
+	const settings = await siteSettings().catch(() => null);
+	redirect(303, settings?.homeUrl ?? fallback);
 }
