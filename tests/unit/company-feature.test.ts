@@ -72,7 +72,8 @@ test('uses the featured image for an empty embed or a rejected player in an empt
 });
 
 test('retains safe company markup and resolves media without a player', () => {
-	const featuredEmbed = '<h2>Team</h2><img src="/media/team.jpg" onerror="unsafe()">';
+	const featuredEmbed =
+		'<h2>Team</h2><a href="/team/"><img src="/media/team.jpg" onerror="unsafe()"></a>';
 	const feature = companyFeature({ featuredEmbed, featuredImage: [image] }, cmsOrigin);
 	assert.equal(feature.featuredImage, undefined);
 	assert.equal(feature.embed, sanitizeContent(featuredEmbed, cmsOrigin));

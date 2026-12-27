@@ -46,7 +46,7 @@ export function companyFeature(
 		...content,
 		allowedTags: [...content.allowedTags, 'iframe'],
 		allowedAttributes: {
-			...sanitizeHtml.defaults.allowedAttributes,
+			...content.allowedAttributes,
 			iframe: [
 				'src',
 				'title',

@@ -25,7 +25,7 @@
 			<div class="max-md:px-[30px]">
 				<h2 class="mt-[0.83em] text-[36px] leading-10 text-[#153558]">{group.name}</h2>
 				<h3 class="my-4">What we're about</h3>
-				<div class="editorial" data-sveltekit-reload>{@html group.about}</div>
+				<div class="editorial">{@html group.about}</div>
 				<a
 					href={group.href}
 					class="inline-flex h-10 items-center rounded-[25.5px] bg-sky-blue px-6 text-[14px] font-semibold text-white"

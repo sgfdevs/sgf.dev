@@ -48,12 +48,13 @@ test('renders Markdown and rich text in editorial order without running embedded
 		cmsOrigin
 	);
 
-	const html = blocks.map((block) => block.html).join('');
-	assert.match(
-		html,
-		/<strong>Welcome<\/strong> <a href="\/about\/">About<\/a>.*<p>Read <a>more<\/a>\.<\/p>/s
+	assert.deepEqual(
+		blocks.map((block) => block.html?.trim()),
+		[
+			'<p><strong>Welcome</strong> <a href="/about/" data-sveltekit-reload="true">About</a></p>',
+			'<p>Read <a data-sveltekit-reload="true">more</a>.</p>'
+		]
 	);
-	assert.doesNotMatch(html, /script|onclick|alert/);
 });
 
 test('resolves relative media against the CMS and preserves signed CDN URLs', () => {
@@ -95,14 +96,18 @@ function item(content: IApiElementModelOutput) {
 
 test('unwraps unresolved rich text links without losing their contents', () => {
 	const markup =
-		'<a href=""><strong>One</strong></a> <a href=" # ">Two</a> <a href="#three">Three</a>';
+		'<a href=""><strong>One</strong></a> <a href=" # ">Two</a> ' +
+		'<a href="#three" data-sveltekit-reload="false" data-sveltekit-noscroll="true">Three</a>';
 	const text = item({
 		id: 'text',
 		contentType: 'richTextEditor',
 		properties: { content: { markup, blocks: [] } }
 	});
 	const [block] = renderPageBlocks({ items: [text] }, cmsOrigin);
-	assert.equal(block?.html, '<strong>One</strong> Two <a href="#three">Three</a>');
+	assert.equal(
+		block?.html,
+		'<strong>One</strong> Two <a href="#three" data-sveltekit-reload="true">Three</a>'
+	);
 });
 
 test('omits unsafe or unresolved buttons even when they have a title', () => {

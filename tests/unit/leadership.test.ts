@@ -32,7 +32,7 @@ test('keeps picker order and publishes only the fields each leadership section u
 			image: `${cmsOrigin}/media/avatar.jpg`,
 			href: '/people/Avery42?lang=en',
 			title: 'Secretary',
-			bio: `<p><a href="${cmsOrigin}/media/bio.pdf">Bio</a></p>`
+			bio: `<p><a href="${cmsOrigin}/media/bio.pdf" data-sveltekit-reload="true">Bio</a></p>`
 		}
 	]);
 	assert.deepEqual(
