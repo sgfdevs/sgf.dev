@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test, vi } from 'vitest';
 import { cookieJar } from './account-cookies.ts';
-import { registerCmsEnv } from './cms-env.ts';
+import { GET } from '../../src/routes/api/account/+server.ts';
+import { load } from '../../src/routes/[...path]/+page.server.ts';
+import { POST } from '../../src/routes/api/profile/image-process/+server.ts';
 
-const env = registerCmsEnv('http://cms.test');
-const { GET } = await import('../../src/routes/api/account/+server.ts');
-const { load } = await import('../../src/routes/[...path]/+page.server.ts');
-const { POST } = await import('../../src/routes/api/profile/image-process/+server.ts');
-env.deregister();
+vi.mock('$app/env/private', () => ({ CMS_URL: 'http://cms.test' }));
 
 const origin = 'https://site.test';
 const profileUrl = '/my/settings/';
@@ -29,7 +27,7 @@ async function getAccount(query: string, values: Record<string, string> = member
 	return response.json();
 }
 
-test('only a signed-in editor request reads the private profile', async (t) => {
+test('only a signed-in editor request reads the private profile', async () => {
 	const profile = {
 		email: 'editor@example.test',
 		image: '/media/avatar.jpg?width=200&height=200',
@@ -39,8 +37,8 @@ test('only a signed-in editor request reads the private profile', async (t) => {
 		groupOptions: []
 	};
 	const reads: string[] = [];
-	t.mock.method(globalThis, 'fetch', async (url: string) => {
-		const path = new URL(url).pathname;
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		const path = new URL(new Request(input).url).pathname;
 		reads.push(path);
 		if (path === '/api/account/session') {
 			return Response.json({ ...session, extra: 'private' });
@@ -65,17 +63,19 @@ test('only a signed-in editor request reads the private profile', async (t) => {
 	assert.deepEqual(reads, ['/api/account/session', '/api/account/session', '/api/account/profile']);
 });
 
-test('an expired session skips the profile and does not issue an anonymous token', async (t) => {
-	const read = t.mock.method(globalThis, 'fetch', async () => Response.json(anonymous));
+test('an expired session skips the profile and does not issue an anonymous token', async () => {
+	const read = vi
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json(anonymous));
 	assert.deepEqual(await getAccount('?profile'), anonymous);
-	assert.equal(read.mock.callCount(), 1);
-	assert.equal(read.mock.calls[0].arguments[0], 'http://cms.test/api/account/session');
+	assert.equal(read.mock.calls.length, 1);
+	assert.equal(read.mock.calls[0][0], 'http://cms.test/api/account/session');
 });
 
-test('losing access during the profile read discards the member name and token', async (t) => {
+test('losing access during the profile read discards the member name and token', async () => {
 	let status = 401;
-	t.mock.method(globalThis, 'fetch', async (url: string) => {
-		if (url.endsWith('/session')) {
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		if (new Request(input).url.endsWith('/session')) {
 			return Response.json(session);
 		}
 		return new Response(null, { status });
@@ -86,10 +86,10 @@ test('losing access during the profile read discards the member name and token',
 	assert.deepEqual(await getAccount('?profile'), anonymous);
 });
 
-test('malformed and unavailable profile reads are not anonymous sessions', async (t) => {
+test('malformed and unavailable profile reads are not anonymous sessions', async () => {
 	let profile = Response.json({});
-	t.mock.method(globalThis, 'fetch', async (url: string) => {
-		if (url.endsWith('/session')) {
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		if (new Request(input).url.endsWith('/session')) {
 			return Response.json(session);
 		}
 		return profile;
@@ -100,7 +100,7 @@ test('malformed and unavailable profile reads are not anonymous sessions', async
 	await assert.rejects(getAccount('?profile'), { status: 503 });
 });
 
-test('the page load only marks the published editor and never reads the account', async (t) => {
+test('the page load only marks the published editor and never reads the account', async () => {
 	const homeId = crypto.randomUUID();
 	const page = {
 		id: crypto.randomUUID(),
@@ -109,8 +109,8 @@ test('the page load only marks the published editor and never reads the account'
 		route: { path: profileUrl, startItem: { id: homeId } }
 	};
 	const reads: string[] = [];
-	t.mock.method(globalThis, 'fetch', async (url: string) => {
-		reads.push(new URL(url).pathname);
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		reads.push(new URL(new Request(input).url).pathname);
 		return Response.json(page);
 	});
 	const { request, url, cookies } = event(new Request(origin + profileUrl));
@@ -139,8 +139,8 @@ function imageBody(size = 1) {
 	return body;
 }
 
-test('image processing rejects invalid requests before reading the body', async (t) => {
-	const send = t.mock.method(globalThis, 'fetch', async () => new Response());
+test('image processing rejects invalid requests before reading the body', async () => {
+	const send = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response());
 	const body = imageBody();
 	for (const invalid of [{ origin }, { ...headers, origin: 'https://other.test' }]) {
 		const request = new Request(origin, { method: 'POST', headers: invalid, body });
@@ -159,11 +159,11 @@ test('image processing rejects invalid requests before reading the body', async 
 	assert.equal(response.status, 401);
 	assert.equal(response.headers.get('cache-control'), 'no-store');
 	assert.equal(anonymous.bodyUsed, false);
-	assert.equal(send.mock.callCount(), 0);
+	assert.equal(send.mock.calls.length, 0);
 });
 
-test('image processing does not relay upstream validation details', async (t) => {
-	t.mock.method(globalThis, 'fetch', async () =>
+test('image processing does not relay upstream validation details', async () => {
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
 		Response.json(
 			{ errors: { image: ['private'] } },
 			{ status: 400, headers: { 'content-type': 'application/problem+json' } }
@@ -176,14 +176,14 @@ test('image processing does not relay upstream validation details', async (t) =>
 	assert.equal(await response.text(), '');
 });
 
-test('image processing accepts up to 10 MiB, forwards only the image and returns only the token', async (t) => {
-	const send = t.mock.method(globalThis, 'fetch', async () =>
-		Response.json({ imageToken: 'upload', extra: 'private' })
-	);
+test('image processing accepts up to 10 MiB, forwards only the image and returns only the token', async () => {
+	const send = vi
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ imageToken: 'upload', extra: 'private' }));
 	const max = 10 * 1024 * 1024;
 	const oversized = new Request(origin, { method: 'POST', headers, body: imageBody(max + 1) });
 	assert.equal((await POST(event(oversized))).status, 413);
-	assert.equal(send.mock.callCount(), 0);
+	assert.equal(send.mock.calls.length, 0);
 
 	const body = imageBody(max);
 	body.set('extra', 'ignored');
@@ -191,7 +191,7 @@ test('image processing accepts up to 10 MiB, forwards only the image and returns
 	const response = await POST(event(request));
 	assert.equal(response.headers.get('cache-control'), 'no-store');
 	assert.deepEqual(await response.json(), { imageToken: 'upload' });
-	const [url, options] = send.mock.calls[0].arguments;
+	const [url, options] = send.mock.calls[0];
 	assert.equal(url, 'http://cms.test/api/account/image');
 	assert.equal(new Headers(options?.headers).get('RequestVerificationToken'), 'supplied');
 	assert.ok(options?.body instanceof FormData);

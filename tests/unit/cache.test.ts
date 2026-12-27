@@ -1,26 +1,26 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, vi } from 'vitest';
 import { cached } from '../../src/lib/server/cache.ts';
 
-test('isolates functions with identical arguments and revalidates each on its own schedule', async (t) => {
+test('isolates functions with identical arguments and revalidates each on its own schedule', async () => {
 	let now = 100;
-	t.mock.method(performance, 'now', () => now);
-	const load = t.mock.fn(async (path: string) => path.toUpperCase());
+	vi.spyOn(performance, 'now').mockImplementation(() => now);
+	const load = vi.fn(async (path: string) => path.toUpperCase());
 	const read = cached(load);
-	const measure = t.mock.fn(async (path: string) => path.length);
+	const measure = vi.fn(async (path: string) => path.length);
 	const length = cached(measure, { revalidate: 1 });
 	assert.deepEqual(await Promise.all([read('a'), read('a'), length('a')]), ['A', 'A', 1]);
-	assert.equal(load.mock.callCount(), 1);
+	assert.equal(load.mock.calls.length, 1);
 
 	now += 2000;
 	await read('a');
 	await length('a');
-	assert.equal(load.mock.callCount(), 1);
-	assert.equal(measure.mock.callCount(), 2);
+	assert.equal(load.mock.calls.length, 1);
+	assert.equal(measure.mock.calls.length, 2);
 });
 
-test('evicts the least recently used entry across functions', async (t) => {
-	const load = t.mock.fn(async (key: number) => key);
+test('evicts the least recently used entry across functions', async () => {
+	const load = vi.fn(async (key: number) => key);
 	const read = cached(load);
 	const other = cached(async (key: number) => key);
 	await read(1);
@@ -32,7 +32,7 @@ test('evicts the least recently used entry across functions', async (t) => {
 	await read(1);
 	await read(2);
 	assert.deepEqual(
-		load.mock.calls.map((call) => call.arguments[0]),
+		load.mock.calls.map(([key]) => key),
 		[1, 2, 2]
 	);
 });

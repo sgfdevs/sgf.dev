@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import type { ApiLinkModel, IApiElementModel } from '#lib/server/api/generated/delivery.ts';
 import { renderPageBlocks, sanitizeContent } from '#lib/server/page-blocks.ts';
 

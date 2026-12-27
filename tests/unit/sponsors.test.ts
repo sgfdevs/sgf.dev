@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import type { CompanyContentModel } from '#lib/server/api/generated/delivery.ts';
 import { sponsorCards } from '#lib/server/pages/sponsors.ts';
 

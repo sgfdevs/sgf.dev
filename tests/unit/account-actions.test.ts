@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict';
-import { test, type TestContext } from 'node:test';
+import { test, vi } from 'vitest';
 import { cookieJar } from './account-cookies.ts';
-import { registerCmsEnv } from './cms-env.ts';
+import {
+	readAccount,
+	codeOfConductLink
+} from '../../src/routes/[...path]/account/account.server.ts';
+import { submitAccount, logout } from '../../src/routes/[...path]/account/actions.server.ts';
+import { saveProfile } from '../../src/routes/[...path]/account/profile.server.ts';
 
-const env = registerCmsEnv('https://cms.test');
-const { readAccount, codeOfConductLink } =
-	await import('../../src/routes/[...path]/account/account.server.ts');
-const { submitAccount, logout } =
-	await import('../../src/routes/[...path]/account/actions.server.ts');
-const { saveProfile } = await import('../../src/routes/[...path]/account/profile.server.ts');
-env.deregister();
+vi.mock('$app/env/private', () => ({ CMS_URL: 'https://cms.test' }));
 
 const origin = 'https://site.test';
 const identity = '.AspNetCore.Identity.Application';
@@ -51,12 +50,13 @@ const pages = [
 	route: { path, startItem, queryString }
 }));
 
-function mockCms(t: TestContext, respond: (pathname: string) => Response, published = pages) {
+function mockCms(respond: (pathname: string) => Response, published = pages) {
 	const accountCalls: Request[] = [];
-	t.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
-		const { pathname, searchParams } = new URL(url);
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, options) => {
+		const request = new Request(input, options);
+		const { pathname, searchParams } = new URL(request.url);
 		if (pathname.startsWith('/api/account/')) {
-			accountCalls.push(new Request(url, options));
+			accountCalls.push(request);
 			return respond(pathname);
 		}
 		const items = searchParams.has('fetch') ? published : [settings, home];
@@ -68,10 +68,10 @@ function mockCms(t: TestContext, respond: (pathname: string) => Response, publis
 	return accountCalls;
 }
 
-test('anonymous reads only call Umbraco for form tokens', async (t) => {
+test('anonymous reads only call Umbraco for form tokens', async () => {
 	const { cookies } = cookieJar();
 	const url = new URL('/api/account', origin);
-	const calls = mockCms(t, () => Response.json({ requestToken: 'anonymous' }));
+	const calls = mockCms(() => Response.json({ requestToken: 'anonymous' }));
 	const anonymous = { name: null, requestToken: null, message: undefined };
 	assert.deepEqual(await readAccount({ cookies, url }), anonymous);
 	cookies.set('.AspNetCore.Antiforgery.AbcdE-_1234', 'csrf');
@@ -92,13 +92,13 @@ test('anonymous reads only call Umbraco for form tokens', async (t) => {
 	);
 });
 
-test('account reads recheck approval, reuse the session token and omit extra member fields', async (t) => {
+test('account reads recheck approval, reuse the session token and omit extra member fields', async () => {
 	const { cookies } = cookieJar();
 	cookies.set(identity, 'signed-in');
 	const url = new URL('/api/account?form', origin);
 	const member = { name: 'Example', requestToken: 'approved' };
 	let data: object = { ...member, email: 'example@example.test' };
-	const calls = mockCms(t, () => Response.json(data));
+	const calls = mockCms(() => Response.json(data));
 	assert.deepEqual(await readAccount({ cookies, url }), { ...member, message: undefined });
 
 	url.search = '';
@@ -110,12 +110,12 @@ test('account reads recheck approval, reuse the session token and omit extra mem
 	);
 });
 
-test('an expired session on a form gets a new anonymous token', async (t) => {
+test('an expired session on a form gets a new anonymous token', async () => {
 	const { cookies } = cookieJar();
 	cookies.set(identity, 'expired');
 	const url = new URL('/api/account?form', origin);
 	const responses = [{ name: null, requestToken: null }, { requestToken: 'anonymous' }];
-	const calls = mockCms(t, () => Response.json(responses.shift()));
+	const calls = mockCms(() => Response.json(responses.shift()));
 	assert.deepEqual(await readAccount({ cookies, url }), {
 		name: null,
 		requestToken: 'anonymous',
@@ -127,19 +127,19 @@ test('an expired session on a form gets a new anonymous token', async (t) => {
 	);
 });
 
-test('an unavailable session does not become an anonymous form', async (t) => {
+test('an unavailable session does not become an anonymous form', async () => {
 	const { cookies } = cookieJar();
 	cookies.set(identity, 'signed-in');
 	const url = new URL('/api/account?form', origin);
-	const calls = mockCms(t, () => Response.json({ name: 'Example' }));
+	const calls = mockCms(() => Response.json({ name: 'Example' }));
 	await assert.rejects(readAccount({ cookies, url }), { status: 503 });
 	assert.equal(calls.length, 1);
 });
 
-test('only the recovery confirmation skips an anonymous form token, once', async (t) => {
+test('only the recovery confirmation skips an anonymous form token, once', async () => {
 	const { cookies } = cookieJar({ 'sgf-account-message': 'recovered' });
 	const url = new URL('/api/account', origin);
-	const calls = mockCms(t, () => Response.json({ requestToken: 'anonymous' }));
+	const calls = mockCms(() => Response.json({ requestToken: 'anonymous' }));
 	assert.equal((await readAccount({ cookies, url })).message, undefined);
 
 	url.search = '?form=forgottenPassword';
@@ -158,11 +158,11 @@ test('only the recovery confirmation skips an anonymous form token, once', async
 	assert.equal(calls.length, 1);
 });
 
-test('anonymous login keeps the reset confirmation until a token request succeeds', async (t) => {
+test('anonymous login keeps the reset confirmation until a token request succeeds', async () => {
 	const { cookies } = cookieJar({ 'sgf-account-message': 'reset' });
 	const url = new URL('/api/account?form=login', origin);
 	let status = 503;
-	mockCms(t, () => Response.json({ requestToken: 'anonymous' }, { status }));
+	mockCms(() => Response.json({ requestToken: 'anonymous' }, { status }));
 	await assert.rejects(readAccount({ cookies, url }), { status: 503 });
 
 	status = 200;
@@ -174,11 +174,11 @@ test('anonymous login keeps the reset confirmation until a token request succeed
 	assert.equal((await readAccount({ cookies, url })).message, undefined);
 });
 
-test('login consumes the reset message once and keeps the session token', async (t) => {
+test('login consumes the reset message once and keeps the session token', async () => {
 	const { cookies } = cookieJar({ [identity]: 'member', 'sgf-account-message': 'reset' });
 	const url = new URL('/api/account?form=forgottenPassword', origin);
 	const session = { name: 'Example', requestToken: 'session' };
-	mockCms(t, () => Response.json(session));
+	mockCms(() => Response.json(session));
 	assert.equal((await readAccount({ cookies, url })).message, undefined);
 
 	url.search = '?form=login';
@@ -186,10 +186,10 @@ test('login consumes the reset message once and keeps the session token', async 
 	assert.equal((await readAccount({ cookies, url })).message, undefined);
 });
 
-test('account reads do not echo arbitrary message cookies or query values', async (t) => {
+test('account reads do not echo arbitrary message cookies or query values', async () => {
 	const { cookies } = cookieJar({ 'sgf-account-message': 'secret' });
 	const url = new URL('/api/account?form=login&memberId=one&token=secret', origin);
-	mockCms(t, () => Response.json({ requestToken: 'anonymous' }));
+	mockCms(() => Response.json({ requestToken: 'anonymous' }));
 	assert.deepEqual(await readAccount({ cookies, url }), {
 		name: null,
 		requestToken: 'anonymous',
@@ -197,8 +197,8 @@ test('account reads do not echo arbitrary message cookies or query values', asyn
 	});
 });
 
-test('rejects cross-origin, missing and duplicate verification tokens before any CMS request', async (t) => {
-	const fetch = t.mock.method(globalThis, 'fetch', async () => Response.error());
+test('rejects cross-origin, missing and duplicate verification tokens before any CMS request', async () => {
+	const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.error());
 	const crossOrigin = post('/enter/');
 	crossOrigin.request.headers.set('origin', 'https://other.test');
 	await assert.rejects(submitAccount(crossOrigin, 'login'), { status: 403 });
@@ -214,18 +214,18 @@ test('rejects cross-origin, missing and duplicate verification tokens before any
 		body: new URLSearchParams('__RequestVerificationToken=a&__RequestVerificationToken=b')
 	});
 	await assert.rejects(submitAccount(duplicate, 'login'), { status: 400 });
-	assert.equal(fetch.mock.callCount(), 0);
+	assert.equal(fetch.mock.calls.length, 0);
 });
 
-test('actions require their own published path and registration requires a profile destination', async (t) => {
+test('actions require their own published path and registration requires a profile destination', async () => {
 	const withoutProfile = pages.filter((page) => page.contentType !== 'profile');
-	const calls = mockCms(t, () => new Response(null, { status: 204 }), withoutProfile);
+	const calls = mockCms(() => new Response(null, { status: 204 }), withoutProfile);
 	await assert.rejects(submitAccount(post('/join/'), 'login'), { status: 404 });
 	await assert.rejects(submitAccount(post('/join/'), 'register'), { status: 503 });
 	assert.equal(calls.length, 0);
 });
 
-test('login sends the submitted token and returns only validation errors', async (t) => {
+test('login sends the submitted token and returns only validation errors', async () => {
 	const event = post('/enter/', {
 		...csrf,
 		Username: 'Example',
@@ -233,7 +233,7 @@ test('login sends the submitted token and returns only validation errors', async
 		Email: 'ignored'
 	});
 	const errors = { '': ['Unable to log in.'], password: ['Required'], Token: ['ignored'] };
-	const calls = mockCms(t, () => Response.json({ errors, detail: 'ignored' }, validation));
+	const calls = mockCms(() => Response.json({ errors, detail: 'ignored' }, validation));
 	const result = await submitAccount(event, 'login');
 	assert.equal(result.status, 400);
 	assert.deepEqual(result.data, {
@@ -245,7 +245,7 @@ test('login sends the submitted token and returns only validation errors', async
 	assert.deepEqual(await calls[0].json(), { username: 'Example', password: 'private' });
 });
 
-test('registration validation never returns submitted fields', async (t) => {
+test('registration validation never returns submitted fields', async () => {
 	const values = {
 		FirstName: 'Example',
 		LastName: 'Member',
@@ -255,13 +255,13 @@ test('registration validation never returns submitted fields', async (t) => {
 	};
 	const event = post('/join/', { ...csrf, ...values, Password: 'private', Token: 'ignored' });
 	const errors = { Username: ['Already taken'] };
-	mockCms(t, () => Response.json({ errors }, validation));
+	mockCms(() => Response.json({ errors }, validation));
 
 	const result = await submitAccount(event, 'register');
 	assert.deepEqual(result.data, { kind: 'register', errors });
 });
 
-test('reset validation never returns either password, the member ID or either token', async (t) => {
+test('reset validation never returns either password, the member ID or either token', async () => {
 	const event = post('/choose/', {
 		...csrf,
 		Password: 'private',
@@ -270,7 +270,7 @@ test('reset validation never returns either password, the member ID or either to
 		MemberId: 'example-id'
 	});
 	const errors = { ConfirmPassword: ['Passwords do not match.'] };
-	const calls = mockCms(t, () => Response.json({ errors }, validation));
+	const calls = mockCms(() => Response.json({ errors }, validation));
 	const result = await submitAccount(event, 'resetPassword');
 	assert.equal(event.responseHeaders['cache-control'], 'private, no-store');
 	assert.deepEqual(result.data, { kind: 'resetPassword', errors });
@@ -282,8 +282,8 @@ test('reset validation never returns either password, the member ID or either to
 	});
 });
 
-test('recovery and reset set static confirmations and redirect to published pages', async (t) => {
-	const calls = mockCms(t, () => new Response(null, { status: 204 }));
+test('recovery and reset set static confirmations and redirect to published pages', async () => {
+	const calls = mockCms(() => new Response(null, { status: 204 }));
 	const recovery = post('/recover/', { ...csrf, Email: 'member@example.test' });
 	await assert.rejects(submitAccount(recovery, 'forgottenPassword'), {
 		status: 303,
@@ -316,9 +316,9 @@ test('recovery and reset set static confirmations and redirect to published page
 	assert.equal(reset.responseHeaders['cache-control'], 'private, no-store');
 });
 
-test('login and registration do not redirect on a 204 with a missing or incomplete replacement', async (t) => {
+test('login and registration do not redirect on a 204 with a missing or incomplete replacement', async () => {
 	const headers = new Headers();
-	const calls = mockCms(t, () => new Response(null, { status: 204, headers }));
+	const calls = mockCms(() => new Response(null, { status: 204, headers }));
 	const login = post('/enter/');
 	login.cookies.set(identity, 'prior');
 	await assert.rejects(submitAccount(login, 'login'), { status: 503 });
@@ -338,9 +338,9 @@ test('login and registration do not redirect on a 204 with a missing or incomple
 	);
 });
 
-test('login and registration redirect to published destinations after setting the identity', async (t) => {
+test('login and registration redirect to published destinations after setting the identity', async () => {
 	const headers = { 'set-cookie': `${identity}=signed-in; Path=/; HttpOnly; SameSite=Lax` };
-	mockCms(t, () => new Response(null, { status: 204, headers }));
+	mockCms(() => new Response(null, { status: 204, headers }));
 	const login = post('/enter/');
 	await assert.rejects(submitAccount(login, 'login'), { status: 303, location: '/club/' });
 	assert.equal(login.cookies.get(identity), 'signed-in');
@@ -353,9 +353,9 @@ test('login and registration redirect to published destinations after setting th
 	assert.equal(registration.cookies.get(identity), 'signed-in');
 });
 
-test('site-wide logout clears the identity and redirects home only after CMS success', async (t) => {
+test('site-wide logout clears the identity and redirects home only after CMS success', async () => {
 	let status = 401;
-	mockCms(t, () => new Response(null, { status }));
+	mockCms(() => new Response(null, { status }));
 	const denied = post('/events/');
 	denied.cookies.set(identity, 'prior');
 	await assert.rejects(logout(denied), { status });
@@ -370,8 +370,8 @@ test('site-wide logout clears the identity and redirects home only after CMS suc
 	assert.equal(event.cookies.get(`${identity}C1`), undefined);
 });
 
-test('login preserves a CMS rate limit response', async (t) => {
-	mockCms(t, () => new Response(null, { status: 429 }));
+test('login preserves a CMS rate limit response', async () => {
+	mockCms(() => new Response(null, { status: 429 }));
 	await assert.rejects(submitAccount(post('/enter/'), 'login'), { status: 429 });
 });
 
@@ -381,8 +381,8 @@ function profilePost(fields: Record<string, string> | URLSearchParams = csrf, pa
 	return event;
 }
 
-test('profile saves reject anonymous, cross-origin and malformed requests and other paths', async (t) => {
-	const calls = mockCms(t, () => new Response(null, { status: 204 }));
+test('profile saves reject anonymous, cross-origin and malformed requests and other paths', async () => {
+	const calls = mockCms(() => new Response(null, { status: 204 }));
 	await assert.rejects(saveProfile(post('/me/?/profile&from=join')), { status: 403 });
 	const crossOrigin = profilePost();
 	crossOrigin.request.headers.set('origin', 'https://other.test');
@@ -396,16 +396,16 @@ test('profile saves reject anonymous, cross-origin and malformed requests and ot
 	assert.equal(calls.length, 0);
 });
 
-test('a profile save reports an expired session without retrying or reading a new token', async (t) => {
-	const calls = mockCms(t, () => new Response(null, { status: 401 }));
+test('a profile save reports an expired session without retrying or reading a new token', async () => {
+	const calls = mockCms(() => new Response(null, { status: 401 }));
 	await assert.rejects(saveProfile(profilePost()), { status: 401 });
 	assert.equal(calls.length, 1);
 	assert.equal(calls[0].method, 'POST');
 	assert.equal(calls[0].url, 'https://cms.test/api/account/profile');
 });
 
-test('profile saves send original selections separately and redirect without a message', async (t) => {
-	const calls = mockCms(t, () => new Response(null, { status: 204 }));
+test('profile saves send original selections separately and redirect without a message', async () => {
+	const calls = mockCms(() => new Response(null, { status: 204 }));
 	const skill = crypto.randomUUID();
 	const group = crypto.randomUUID();
 	const secondSkill = crypto.randomUUID();
@@ -464,8 +464,8 @@ test('profile saves send original selections separately and redirect without a m
 	});
 });
 
-test('profile saves distinguish clearing a picker from an initially empty selection', async (t) => {
-	const calls = mockCms(t, () => new Response(null, { status: 204 }));
+test('profile saves distinguish clearing a picker from an initially empty selection', async () => {
+	const calls = mockCms(() => new Response(null, { status: 204 }));
 	const originalGroup = crypto.randomUUID();
 	const skill = crypto.randomUUID();
 	const event = profilePost({ ...csrf, originalGroups: originalGroup, skill });
@@ -478,8 +478,8 @@ test('profile saves distinguish clearing a picker from an initially empty select
 	assert.deepEqual(update.groups, []);
 });
 
-test('stale profile selections show a generic summary without the CMS message', async (t) => {
-	mockCms(t, () =>
+test('stale profile selections show a generic summary without the CMS message', async () => {
+	mockCms(() =>
 		Response.json(
 			{ errors: { '': ['private'] } },
 			{ status: 400, headers: { 'content-type': 'application/problem+json' } }
@@ -493,7 +493,7 @@ test('stale profile selections show a generic summary without the CMS message', 
 	});
 });
 
-test('profile validation returns only safe messages, without a token or a session read', async (t) => {
+test('profile validation returns only safe messages, without a token or a session read', async () => {
 	const event = profilePost({ ...csrf, ImageToken: 'upload', FirstName: 'Editor', email: '' });
 	const errors = {
 		email: ['private'],
@@ -501,7 +501,7 @@ test('profile validation returns only safe messages, without a token or a sessio
 		OriginalGroups: ['private'],
 		memberId: ['ignored']
 	};
-	const calls = mockCms(t, () => Response.json({ errors }, validation));
+	const calls = mockCms(() => Response.json({ errors }, validation));
 	const result = await saveProfile(event);
 	assert.equal(result.status, 400);
 	assert.deepEqual(result.data, {
@@ -515,7 +515,7 @@ test('profile validation returns only safe messages, without a token or a sessio
 	assert.equal(calls.length, 1);
 });
 
-test('profile errors explain the rejected fields without echoing input or unrecognized details', async (t) => {
+test('profile errors explain the rejected fields without echoing input or unrecognized details', async () => {
 	const event = profilePost({
 		...csrf,
 		email: 'editor@example.test',
@@ -532,7 +532,7 @@ test('profile errors explain the rejected fields without echoing input or unreco
 		groups: ['Select valid groups.'],
 		'': ['The full name cannot exceed 255 characters.', 'private']
 	};
-	mockCms(t, () => Response.json({ errors }, validation));
+	mockCms(() => Response.json({ errors }, validation));
 
 	const result = await saveProfile(event);
 	assert.deepEqual(result.data, {
@@ -549,10 +549,10 @@ test('profile errors explain the rejected fields without echoing input or unreco
 	});
 });
 
-test('profile email validation accepts only exact messages for the right field', async (t) => {
+test('profile email validation accepts only exact messages for the right field', async () => {
 	const emailError = 'The Email field is not a valid e-mail address.';
 	const errors = { email: [emailError], City: [emailError], State: [emailError + ' private'] };
-	mockCms(t, () => Response.json({ errors }, validation));
+	mockCms(() => Response.json({ errors }, validation));
 
 	const result = await saveProfile(profilePost({ ...csrf, email: 'invalid' }));
 	assert.deepEqual(result.data.errors, {
@@ -562,8 +562,8 @@ test('profile email validation accepts only exact messages for the right field',
 	});
 });
 
-test('rejected profile verification does not mint a session token', async (t) => {
-	const calls = mockCms(t, () =>
+test('rejected profile verification does not mint a session token', async () => {
+	const calls = mockCms(() =>
 		Response.json(
 			{ errors: { token: ['rejected'] } },
 			{ status: 400, headers: { 'content-type': 'application/problem+json' } }

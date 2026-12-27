@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
 import { jobListing } from '#lib/server/pages/jobs.ts';
 

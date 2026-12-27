@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import { fieldError } from '../../src/routes/[...path]/account/validation.ts';
 
 test('login uses the Umbraco label and accepts existing credentials outside registration rules', () => {

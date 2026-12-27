@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, vi } from 'vitest';
 import { getDefaultAPI } from '#lib/server/api/generated/members.ts';
 import { cookieJar } from './account-cookies.ts';
-import { registerCmsEnv } from './cms-env.ts';
+import { accountFetch } from '#lib/server/api/account.ts';
 
-const env = registerCmsEnv('https://cms.test');
-const { accountFetch } = await import('#lib/server/api/account.ts');
-env.deregister();
+vi.mock('$app/env/private', () => ({ CMS_URL: 'https://cms.test' }));
 
 const member = '.AspNetCore.Identity.Application';
 const anti = '.AspNetCore.Antiforgery.AbcdE-_1234';
@@ -36,8 +34,8 @@ function browser(initial: Record<string, string> = {}, origin = 'https://site.te
 	return { cookies, issued, request };
 }
 
-test('rejects other generated APIs, absolute URLs and path escapes before sending cookies', async (t) => {
-	const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json({}));
+test('rejects other generated APIs, absolute URLs and path escapes before sending cookies', async () => {
+	const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({}));
 	const { request } = browser({ [member]: 'session' });
 	await assert.rejects(getDefaultAPI(request).getApiDirectoryFeatured(), /account API path/);
 	for (const path of [
@@ -50,16 +48,14 @@ test('rejects other generated APIs, absolute URLs and path escapes before sendin
 	]) {
 		await assert.rejects(request(path), /account API path/, path);
 	}
-	assert.equal(fetch.mock.callCount(), 0);
+	assert.equal(fetch.mock.calls.length, 0);
 });
 
-test('POST forwards only account cookies and the supplied form token to the private origin', async (t) => {
+test('POST forwards only account cookies and the supplied form token to the private origin', async () => {
 	const headers = { 'set-cookie': `${member}=replacement; HttpOnly; SameSite=Lax` };
-	const fetch = t.mock.method(
-		globalThis,
-		'fetch',
-		async () => new Response(null, { status: 204, headers })
-	);
+	const fetch = vi
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => new Response(null, { status: 204, headers }));
 	const { request } = browser({
 		[member]: 'chunks-2',
 		[`${member}C1`]: 'first',
@@ -81,8 +77,8 @@ test('POST forwards only account cookies and the supplied form token to the priv
 	});
 	assert.equal(response.status, 204);
 	assert.equal(response.body, null);
-	assert.equal(fetch.mock.callCount(), 1);
-	const [url, options] = fetch.mock.calls[0].arguments;
+	assert.equal(fetch.mock.calls.length, 1);
+	const [url, options] = fetch.mock.calls[0];
 	assert.equal(url, 'https://cms.test/api/account/login');
 	assert.equal(options?.method, 'POST');
 	assert.equal(options.body, '{}');
@@ -96,7 +92,7 @@ test('POST forwards only account cookies and the supplied form token to the priv
 	});
 });
 
-test('sign-in requires a complete live identity from the response before writing any cookies', async (t) => {
+test('sign-in requires a complete live identity from the response before writing any cookies', async () => {
 	const prior = {
 		[member]: 'chunks-2',
 		[`${member}C1`]: 'old-first',
@@ -117,13 +113,13 @@ test('sign-in requires a complete live identity from the response before writing
 		'expired chunk': [chunked, first, `${member}C2=second; Max-Age=-1`],
 		'deleted after issue': [`${member}=new`, `${member}=; Max-Age=0`]
 	};
-	const fetch = t.mock.method(globalThis, 'fetch');
+	const fetch = vi.spyOn(globalThis, 'fetch');
 	for (const [reason, lines] of Object.entries(cases)) {
 		const headers = new Headers();
 		for (const line of lines) {
 			headers.append('set-cookie', line);
 		}
-		fetch.mock.mockImplementation(async () => new Response(null, { status: 204, headers }));
+		fetch.mockImplementation(async () => new Response(null, { status: 204, headers }));
 		const { request, issued, cookies } = browser(prior);
 		await assert.rejects(
 			request('/api/account/login', { method: 'POST' }),
@@ -135,7 +131,7 @@ test('sign-in requires a complete live identity from the response before writing
 	}
 });
 
-test('registration accepts all declared chunks in any order and honors Max-Age over Expires', async (t) => {
+test('registration accepts all declared chunks in any order and honors Max-Age over Expires', async () => {
 	const headers = new Headers();
 	headers.append('set-cookie', `${member}C2=second`);
 	headers.append(
@@ -143,7 +139,9 @@ test('registration accepts all declared chunks in any order and honors Max-Age o
 		`${member}=chunks-2; Max-Age=300; Expires=Thu, 01 Jan 1970 00:00:00 GMT`
 	);
 	headers.append('set-cookie', `${member}C1=first`);
-	t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204, headers }));
+	vi.spyOn(globalThis, 'fetch').mockImplementation(
+		async () => new Response(null, { status: 204, headers })
+	);
 	const { request, cookies } = browser({ [member]: 'old' });
 	const response = await request('/api/account/register', { method: 'POST' });
 	assert.equal(response.status, 204);
@@ -152,8 +150,8 @@ test('registration accepts all declared chunks in any order and honors Max-Age o
 	assert.equal(cookies.get(`${member}C2`), 'second');
 });
 
-test('logout clears incoming identity chunks even without Set-Cookie and leaves other cookies alone', async (t) => {
-	t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }));
+test('logout clears incoming identity chunks even without Set-Cookie and leaves other cookies alone', async () => {
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(null, { status: 204 }));
 	const { request, issued, cookies } = browser({
 		[member]: 'chunks-1',
 		[`${member}C1`]: 'first',
@@ -170,12 +168,14 @@ test('logout clears incoming identity chunks even without Set-Cookie and leaves 
 	});
 });
 
-test('logout preserves Secure deletions and relays antiforgery without renewing the identity', async (t) => {
+test('logout preserves Secure deletions and relays antiforgery without renewing the identity', async () => {
 	const headers = new Headers();
 	headers.append('set-cookie', `${member}=; Max-Age=0; Secure`);
 	headers.append('set-cookie', `${member}C1=renewed; Secure`);
 	headers.append('set-cookie', `${anti}=new; SameSite=Strict`);
-	t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204, headers }));
+	vi.spyOn(globalThis, 'fetch').mockImplementation(
+		async () => new Response(null, { status: 204, headers })
+	);
 	const { request, issued } = browser({ [member]: 'old' }, 'http://localhost');
 	await request('/api/account/logout', { method: 'POST' });
 	assert.deepEqual(issued, {
@@ -185,7 +185,7 @@ test('logout preserves Secure deletions and relays antiforgery without renewing 
 	});
 });
 
-test('sliding refresh stays host-only and affects only the originating request', async (t) => {
+test('sliding refresh stays host-only and affects only the originating request', async () => {
 	const expires = 'Sun, 01 Jan 2040 00:00:00 GMT';
 	const headers = new Headers();
 	headers.append(
@@ -196,8 +196,8 @@ test('sliding refresh stays host-only and affects only the originating request',
 	for (const name of unrelated) {
 		headers.append('set-cookie', `${name}=ignored; Max-Age=0`);
 	}
-	const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json({}));
-	fetch.mock.mockImplementationOnce(async () => Response.json({ name: 'Example' }, { headers }));
+	const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({}));
+	fetch.mockImplementationOnce(async () => Response.json({ name: 'Example' }, { headers }));
 	const first = browser({ [member]: 'old' });
 	const second = browser();
 	const response = await first.request('/api/account/session');
@@ -211,19 +211,17 @@ test('sliding refresh stays host-only and affects only the originating request',
 		first.request('/api/account/session'),
 		second.request('/api/account/session')
 	]);
-	const sent = fetch.mock.calls.map(({ arguments: [, init] }) =>
-		new Headers(init?.headers).get('cookie')
-	);
+	const sent = fetch.mock.calls.map(([, init]) => new Headers(init?.headers).get('cookie'));
 	assert.deepEqual(sent, [`${member}=old`, `${member}=renewed; ${anti}=updated`, null]);
 });
 
-test('local HTTP preserves Secure per cookie and allows nonsecure cookies', async (t) => {
+test('local HTTP preserves Secure per cookie and allows nonsecure cookies', async () => {
 	const headers = new Headers();
 	headers.append('set-cookie', `${member}=chunks-2; Secure`);
 	headers.append('set-cookie', `${member}C1=first; Secure`);
 	headers.append('set-cookie', `${member}C2=second`);
 	headers.append('set-cookie', `${anti}=token; SameSite=Strict`);
-	t.mock.method(globalThis, 'fetch', async () => Response.json({}, { headers }));
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({}, { headers }));
 
 	for (const origin of ['http://localhost', 'http://127.0.0.1:3000', 'http://[::1]:3000']) {
 		const { issued, request } = browser({}, origin);
@@ -241,12 +239,12 @@ test('local HTTP preserves Secure per cookie and allows nonsecure cookies', asyn
 	}
 });
 
-test('account cookies default to Secure outside local HTTP', async (t) => {
+test('account cookies default to Secure outside local HTTP', async () => {
 	const headers = new Headers();
 	headers.append('set-cookie', `${member}=chunks-1`);
 	headers.append('set-cookie', `${member}C1=first`);
 	headers.append('set-cookie', `${anti}=token; SameSite=Strict`);
-	t.mock.method(globalThis, 'fetch', async () => Response.json({}, { headers }));
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({}, { headers }));
 
 	for (const origin of [
 		'http://site.test',
@@ -268,7 +266,7 @@ test('account cookies default to Secure outside local HTTP', async (t) => {
 	}
 });
 
-test('a validation failure can expire local chunks and preserve a Secure antiforgery cookie', async (t) => {
+test('a validation failure can expire local chunks and preserve a Secure antiforgery cookie', async () => {
 	const { issued, request, cookies } = browser({ [member]: 'chunks-2' }, 'http://localhost');
 	const headers = new Headers({ 'content-type': 'Application/Problem+Json; charset=utf-8' });
 	headers.append('set-cookie', `${member}=; Expires=Thu, 01 Jan 1970 00:00:00 GMT`);
@@ -276,7 +274,9 @@ test('a validation failure can expire local chunks and preserve a Secure antifor
 	headers.append('set-cookie', `${member}C2=; Max-Age=-1`);
 	headers.append('set-cookie', `${anti}=new; Max-Age=300; Secure; SameSite=Strict`);
 	const errors = { errors: { Username: ['Required'] } };
-	t.mock.method(globalThis, 'fetch', async () => Response.json(errors, { status: 400, headers }));
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+		Response.json(errors, { status: 400, headers })
+	);
 	const response = await request('/api/account/login', { method: 'POST' });
 	assert.equal(response.status, 400);
 	assert.deepEqual(await response.json(), errors);
@@ -290,9 +290,9 @@ test('a validation failure can expire local chunks and preserve a Secure antifor
 	});
 });
 
-test('discards redirects, HTML and other non-validation error bodies', async (t) => {
+test('discards redirects, HTML and other non-validation error bodies', async () => {
 	const { request } = browser();
-	const fetch = t.mock.method(globalThis, 'fetch');
+	const fetch = vi.spyOn(globalThis, 'fetch');
 	for (const [status, type] of [
 		[302, 'text/html'],
 		[400, 'text/html'],
@@ -301,7 +301,7 @@ test('discards redirects, HTML and other non-validation error bodies', async (t)
 		[500, 'application/problem+json']
 	] as const) {
 		const headers = { 'content-type': type, location: 'https://other.test' };
-		fetch.mock.mockImplementation(async () => new Response('private', { status, headers }));
+		fetch.mockImplementation(async () => new Response('private', { status, headers }));
 		const response = await request('/api/account/session');
 		assert.equal(response.status, status);
 		assert.equal(response.body, null, type);
@@ -309,11 +309,11 @@ test('discards redirects, HTML and other non-validation error bodies', async (t)
 	}
 });
 
-test('unexpected success content and invalid JSON fail without echoing the response', async (t) => {
+test('unexpected success content and invalid JSON fail without echoing the response', async () => {
 	const { request } = browser();
-	const fetch = t.mock.method(globalThis, 'fetch');
+	const fetch = vi.spyOn(globalThis, 'fetch');
 	for (const type of ['text/html', 'application/json']) {
-		fetch.mock.mockImplementation(
+		fetch.mockImplementation(
 			async () => new Response('private', { headers: { 'content-type': type } })
 		);
 		await assert.rejects(request('/api/account/session'), { message: 'Account request failed' });

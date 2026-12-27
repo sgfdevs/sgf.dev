@@ -3,20 +3,22 @@ import type {
 	GroupContentResponseModel
 } from '#lib/server/api/generated/delivery.ts';
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
-import { registerCmsEnv } from './cms-env.ts';
+import { test, vi } from 'vitest';
+import {
+	getCollection,
+	getContent,
+	getPageByPath,
+	getSiteSettings
+} from '../../src/lib/server/api/content.ts';
+import { devNight } from '../../src/lib/server/pages/dev-night.ts';
+import { groupDetails } from '../../src/lib/server/pages/groups.ts';
+import { getSkillFilters } from '../../src/lib/server/pages/directory.ts';
+import { cachedContent } from '../../src/lib/server/api/cached-content.ts';
+import { accountLinks } from '../../src/lib/server/pages/account-links.ts';
+import { loadMemberProfile } from '../../src/lib/server/pages/profile.ts';
 
-const env = registerCmsEnv('http://cms.test');
-const { getCollection, getContent, getPageByPath, getSiteSettings } =
-	await import('../../src/lib/server/api/content.ts');
-const { devNight } = await import('../../src/lib/server/pages/dev-night.ts');
-const { groupDetails } = await import('../../src/lib/server/pages/groups.ts');
-const { getSkillFilters } = await import('../../src/lib/server/pages/directory.ts');
-const { cachedContent } = await import('../../src/lib/server/api/cached-content.ts');
-const { accountLinks } = await import('../../src/lib/server/pages/account-links.ts');
-const { loadMemberProfile } = await import('../../src/lib/server/pages/profile.ts');
-env.deregister();
+vi.mock('$app/env/private', () => ({ CMS_URL: 'http://cms.test' }));
 
 const homeId = crypto.randomUUID();
 const startItem = { id: homeId, path: 'renamed' };
@@ -42,10 +44,10 @@ function withSiteMetadata(metadata: object) {
 	return { ...settings, properties: { ...settings.properties, ...metadata } };
 }
 
-test('requires one published Home root and one Site Settings document', async (t) => {
-	const request = t.mock.method(globalThis, 'fetch');
+test('requires one published Home root and one Site Settings document', async () => {
+	const request = vi.spyOn(globalThis, 'fetch');
 	async function read(items: unknown[], total = items.length) {
-		request.mock.mockImplementation(async () =>
+		request.mockImplementation(async () =>
 			Response.json({ items, total }, { headers: { 'cache-control': 'no-store' } })
 		);
 		return (await getSiteSettings()).data;
@@ -84,7 +86,7 @@ test('requires one published Home root and one Site Settings document', async (t
 	});
 });
 
-test('account links use one public route lookup for the published Home children', async (t) => {
+test('account links use one public route lookup for the published Home children', async () => {
 	const items = [
 		{
 			...page,
@@ -96,14 +98,14 @@ test('account links use one public route lookup for the published Home children'
 		{ ...page, contentType: 'forgottenPassword', route: { startItem, path: '/recover/' } },
 		{ ...page, contentType: 'resetPassword', route: { startItem, path: '/choose/' } }
 	];
-	const request = t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
-		const params = new URL(url).searchParams;
+	const request = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const params = new URL(new Request(input).url).searchParams;
 		assert.equal(params.get('fetch'), `children:${homeId}`);
 		assert.deepEqual(params.getAll('filter'), [
 			'contentType:login,register,profile,forgottenPassword,resetPassword'
 		]);
 		assert.equal(params.get('fields'), 'route');
-		const headers = new Headers(init.headers);
+		const headers = new Headers(init?.headers);
 		assert.equal(headers.has('Preview'), false);
 		assert.equal(headers.has('Cookie'), false);
 		return Response.json(
@@ -119,10 +121,10 @@ test('account links use one public route lookup for the published Home children'
 		forgottenPassword: '/recover/',
 		resetPassword: '/choose/'
 	});
-	assert.equal(request.mock.callCount(), 1);
+	assert.equal(request.mock.calls.length, 1);
 });
 
-test('account links omit missing, ambiguous and unrelated routes without guessing paths', async (t) => {
+test('account links omit missing, ambiguous and unrelated routes without guessing paths', async () => {
 	const otherRoot = { ...startItem, id: crypto.randomUUID() };
 	const items = [
 		{ ...page, contentType: 'login' },
@@ -132,18 +134,18 @@ test('account links omit missing, ambiguous and unrelated routes without guessin
 		{ ...page, contentType: 'memberProfile' },
 		{ ...page, contentType: 'resetPassword', route: { startItem, path: null } }
 	];
-	t.mock.method(globalThis, 'fetch', async () =>
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
 		Response.json({ items, total: items.length }, { headers: { 'cache-control': 'no-store' } })
 	);
 
 	assert.deepEqual(await accountLinks(homeId), { login: '/published/' });
 });
 
-test('account links reject unsafe paths and invalid query suffixes', async (t) => {
-	const request = t.mock.method(globalThis, 'fetch');
+test('account links reject unsafe paths and invalid query suffixes', async () => {
+	const request = vi.spyOn(globalThis, 'fetch');
 	async function read(path: string, queryString = '') {
 		const login = { ...page, contentType: 'login', route: { startItem, path, queryString } };
-		request.mock.mockImplementation(async () =>
+		request.mockImplementation(async () =>
 			Response.json({ items: [login], total: 1 }, { headers: { 'cache-control': 'no-store' } })
 		);
 		return accountLinks(homeId);
@@ -156,11 +158,11 @@ test('account links reject unsafe paths and invalid query suffixes', async (t) =
 	await assert.rejects(read('/sign-in/', '?a=\\bad'), { status: 502 });
 });
 
-test('the published Home GUID scopes both the Delivery request and the page cache', async (t) => {
+test('the published Home GUID scopes both the Delivery request and the page cache', async () => {
 	const other = crypto.randomUUID();
 	const requested: (string | null)[] = [];
-	t.mock.method(globalThis, 'fetch', async (_url: string, options: RequestInit) => {
-		const id = new Headers(options.headers).get('Start-Item');
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, options) => {
+		const id = new Headers(options?.headers).get('Start-Item');
 		requested.push(id);
 		return Response.json({ ...page, route: { path: '/same/', startItem: { id } } });
 	});
@@ -170,11 +172,11 @@ test('the published Home GUID scopes both the Delivery request and the page cach
 	assert.deepEqual(requested, [home.id, other]);
 });
 
-test('a different tree evicts the page and throws a 404 instead of triggering profile fallback', async (t) => {
+test('a different tree evicts the page and throws a 404 instead of triggering profile fallback', async () => {
 	let now = 100;
-	t.mock.method(performance, 'now', () => now);
+	vi.spyOn(performance, 'now').mockImplementation(() => now);
 	let item: unknown = page;
-	t.mock.method(globalThis, 'fetch', async () => Response.json(item));
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(item));
 	const read = () => getPageByPath(homeId, '/tree/');
 	assert.deepEqual((await read()).data, page);
 	now += 61_000;
@@ -187,9 +189,10 @@ test('a different tree evicts the page and throws a 404 instead of triggering pr
 	await assert.rejects(read(), { status: 404 });
 });
 
-test('a published profile root without a trailing slash resolves its virtual child', async (t) => {
+test('a published profile root without a trailing slash resolves its virtual child', async () => {
 	const paths: string[] = [];
-	t.mock.method(globalThis, 'fetch', async (url: string) => {
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		const url = new Request(input).url;
 		paths.push(decodeURIComponent(new URL(url).pathname));
 		if (url.includes('/api/members/')) {
 			return new Response(null, { status: 404 });
@@ -207,12 +210,12 @@ test('a published profile root without a trailing slash resolves its virtual chi
 	]);
 });
 
-test('malformed hero and card text never replace published blocks', async (t) => {
+test('malformed hero and card text never replace published blocks', async () => {
 	const block = (contentType: string, properties: unknown) => ({
 		content: { contentType, properties }
 	});
 	let items: unknown[] = [];
-	t.mock.method(globalThis, 'fetch', async () =>
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
 		Response.json({ ...page, properties: { blocks: { items } } })
 	);
 	const read = () => getPageByPath(homeId, '/blocks/');
@@ -224,10 +227,10 @@ test('malformed hero and card text never replace published blocks', async (t) =>
 	assert.equal((await read()).status, 200);
 });
 
-test('rejects malformed content before caching pages and collections', async (t) => {
-	const request = t.mock.method(globalThis, 'fetch');
+test('rejects malformed content before caching pages and collections', async () => {
+	const request = vi.spyOn(globalThis, 'fetch');
 	function respondWith(item: unknown) {
-		request.mock.mockImplementation(async (input) => {
+		request.mockImplementation(async (input) => {
 			const url = new Request(input).url;
 			return Response.json(url.includes('take=') ? { items: [item], total: 1 } : item);
 		});
@@ -308,10 +311,10 @@ test('rejects malformed content before caching pages and collections', async (t)
 	assert.deepEqual((await readCollection()).data, { items: [settings], total: 1 });
 });
 
-test('rejects pages beyond the requested limit or remaining total but allows removals', async (t) => {
+test('rejects pages beyond the requested limit or remaining total but allows removals', async () => {
 	const read = () => getContent({ skip: 1, take: 1 });
 	let result = { items: [page, page], total: 3 };
-	t.mock.method(globalThis, 'fetch', async () => Response.json(result));
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(result));
 	await assert.rejects(read(), { status: 502 });
 	result = { items: [page], total: 1 };
 	await assert.rejects(read(), { status: 502 });
@@ -319,14 +322,14 @@ test('rejects pages beyond the requested limit or remaining total but allows rem
 	assert.deepEqual((await read()).data, empty);
 });
 
-test('accepts undated events and non-sponsors without routes', async (t) => {
+test('accepts undated events and non-sponsors without routes', async () => {
 	const route = { ...page.route, path: null };
 	const items = [
 		{ ...page, contentType: 'event', route, properties: { date: null } },
 		{ ...page, contentType: 'company', route, properties: { isFoundingSponsor: true } }
 	];
 	const result = { items, total: items.length };
-	t.mock.method(globalThis, 'fetch', async () => Response.json(result));
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(result));
 	assert.deepEqual((await getContent({ take: 3 })).data, result);
 });
 
@@ -336,11 +339,11 @@ for (const [header, value] of [
 	['cache-control', 'no-cache'],
 	['set-cookie', 'session=value']
 ]) {
-	test(`malformed responses with ${header}: ${value} evict public content`, async (t) => {
+	test(`malformed responses with ${header}: ${value} evict public content`, async () => {
 		let now = 100;
-		t.mock.method(performance, 'now', () => now);
+		vi.spyOn(performance, 'now').mockImplementation(() => now);
 		let next = () => Response.json(page);
-		t.mock.method(globalThis, 'fetch', async () => next());
+		vi.spyOn(globalThis, 'fetch').mockImplementation(async () => next());
 		const read = () => getPageByPath(homeId, '/private/');
 
 		for (const body of ['{}', '', '{', 'null', JSON.stringify({ ...page, route: {} })]) {
@@ -476,12 +479,12 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		replacement: []
 	}
 ]) {
-	test(`${name} rejects malformed reads, keeps stale data and accepts a valid refresh`, async (t) => {
+	test(`${name} rejects malformed reads, keeps stale data and accepts a valid refresh`, async () => {
 		let now = 100;
-		t.mock.method(performance, 'now', () => now);
+		vi.spyOn(performance, 'now').mockImplementation(() => now);
 		let next = () => new Response(null);
-		t.mock.method(globalThis, 'fetch', async (url: string) => {
-			if (url.includes('skip=0')) {
+		vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+			if (new Request(input).url.includes('skip=0')) {
 				return Response.json({ items: [page], total: 2 });
 			}
 			return next();
@@ -541,10 +544,10 @@ function collection(items: unknown[], total = items.length) {
 	return Response.json({ items, total });
 }
 
-test('Dev Night requests children of the next event with Meetup links', async (t) => {
+test('Dev Night requests children of the next event with Meetup links', async () => {
 	const meetup = 'https://meetup.test/opening';
-	t.mock.method(globalThis, 'fetch', async (url: string) => {
-		const params = new URL(url).searchParams;
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		const params = new URL(new Request(input).url).searchParams;
 		assert.equal(params.get('fetch'), `children:${upcoming.id}`);
 		assert.deepEqual(params.getAll('filter'), ['contentType:presentation']);
 		assert.equal(params.get('fields'), 'properties[group,presenters,meetupURL]');
@@ -561,7 +564,7 @@ const guest = {
 	content: { contentType: 'nonMemberPresenter', properties: { presenterName: 'Guest' } }
 };
 
-test('group talks follow event dates and preserve CMS order across presentation pages', async (t) => {
+test('group talks follow event dates and preserve CMS order across presentation pages', async () => {
 	const first = { ...upcoming, name: 'First' };
 	const last = {
 		...event,
@@ -591,8 +594,8 @@ test('group talks follow event dates and preserve CMS order across presentation 
 		route: page.route
 	}));
 
-	t.mock.method(globalThis, 'fetch', async (url: string) => {
-		const params = new URL(url).searchParams;
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		const params = new URL(new Request(input).url).searchParams;
 		if (params.get('fetch') === `descendants:${homeId}`) {
 			return collection([last, expired, first]);
 		}
@@ -618,7 +621,7 @@ test('group talks follow event dates and preserve CMS order across presentation 
 	]);
 });
 
-test('group presentation requests include at most 40 upcoming events and skip empty batches', async (t) => {
+test('group presentation requests include at most 40 upcoming events and skip empty batches', async () => {
 	const events = Array.from({ length: 41 }, (_, index) => ({
 		...upcoming,
 		id: crypto.randomUUID(),
@@ -643,14 +646,14 @@ test('group presentation requests include at most 40 upcoming events and skip em
 		primary: { name: 'Guest', image: undefined, tags: [] },
 		names: ['Guest']
 	};
-	const request = t.mock.method(globalThis, 'fetch');
+	const request = vi.spyOn(globalThis, 'fetch');
 	for (const { count, expected, talks } of [
 		{ count: 0, expected: [], talks: [] },
 		{ count: 40, expected: [fullBatch], talks: [] },
 		{ count: 41, expected: [fullBatch, lastBatch], talks: [expectedTalk] }
 	]) {
 		const batches: (string | null)[] = [];
-		request.mock.mockImplementation(async (input) => {
+		request.mockImplementation(async (input) => {
 			const query = new URL(new Request(input).url).searchParams.get('fetch');
 			if (query === `descendants:${homeId}`) {
 				return collection(events.slice(0, count));
@@ -664,13 +667,13 @@ test('group presentation requests include at most 40 upcoming events and skip em
 	}
 });
 
-test('group presentation batches omit unpublished events on the next read', async (t) => {
+test('group presentation batches omit unpublished events on the next read', async () => {
 	const retained = upcoming;
 	const removed = { ...retained, id: crypto.randomUUID() };
 	let published = [removed, retained];
 	const batches: (string | null)[] = [];
-	t.mock.method(globalThis, 'fetch', async (url: string) => {
-		const params = new URL(url).searchParams;
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		const params = new URL(new Request(input).url).searchParams;
 		const query = params.get('fetch');
 		if (query === `descendants:${homeId}`) {
 			assert.equal(params.has('cache'), false);
@@ -693,7 +696,7 @@ for (const { name, items, status } of [
 	{ name: 'an empty batch', items: [], status: 200 },
 	{ name: 'a batch containing an event', items: [upcoming], status: 502 }
 ]) {
-	test(`group details show a new talk on the next read after ${name}`, async (t) => {
+	test(`group details show a new talk on the next read after ${name}`, async () => {
 		const talk = {
 			...page,
 			contentType: 'presentation',
@@ -701,8 +704,8 @@ for (const { name, items, status } of [
 			properties: { group: [{ id: group.id }], parentEventId: upcoming.id }
 		};
 		let batch = collection(items);
-		t.mock.method(globalThis, 'fetch', async (url: string) => {
-			const query = new URL(url).searchParams.get('fetch');
+		vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+			const query = new URL(new Request(input).url).searchParams.get('fetch');
 			return query === `descendants:${homeId}` ? collection([upcoming]) : batch;
 		});
 
@@ -720,10 +723,10 @@ for (const { name, items, status } of [
 	});
 }
 
-test('group talks require a parent in the requested batch and propagate outages', async (t) => {
+test('group talks require a parent in the requested batch and propagate outages', async () => {
 	let response = new Response(null, { status: 500 });
-	t.mock.method(globalThis, 'fetch', async (url: string) => {
-		const query = new URL(url).searchParams.get('fetch');
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		const query = new URL(new Request(input).url).searchParams.get('fetch');
 		return query === `descendants:${homeId}` ? collection([upcoming]) : response;
 	});
 	await assert.rejects(groupDetails(group), { status: 503 });
@@ -737,8 +740,8 @@ test('group talks require a parent in the requested batch and propagate outages'
 	}
 });
 
-test('member pickers follow approval changes without falling back to stale people', async (t) => {
-	const request = t.mock.method(globalThis, 'fetch');
+test('member pickers follow approval changes without falling back to stale people', async () => {
+	const request = vi.spyOn(globalThis, 'fetch');
 	const readOfficers = () => getPageByPath(homeId, '/officers/');
 	const readGroups = () => getContent({ filter: ['contentType:group'] });
 	const readPresentations = () => getContent({ filter: ['contentType:presentation'] });
@@ -760,7 +763,7 @@ test('member pickers follow approval changes without falling back to stale peopl
 		const groups = { items: [group], total: 1 };
 		const presentations = { items: [presentation], total: 1 };
 
-		request.mock.mockImplementation(async (input) => {
+		request.mockImplementation(async (input) => {
 			const url = new Request(input).url;
 			if (url.includes('item/')) {
 				return Response.json(leadership);
@@ -773,18 +776,18 @@ test('member pickers follow approval changes without falling back to stale peopl
 		assert.deepEqual((await readPresentations()).data, presentations, `presentations: ${name}`);
 	}
 
-	request.mock.mockImplementation(async () => new Response(null, { status: 503 }));
+	request.mockImplementation(async () => new Response(null, { status: 503 }));
 	assert.equal((await readOfficers()).status, 503, 'officers: offline');
 	assert.equal((await readGroups()).status, 503, 'groups: offline');
 	assert.equal((await readPresentations()).status, 503, 'presentations: offline');
 });
 
-test('discard permanent HTML responses without following redirects', async (t) => {
+test('discard permanent HTML responses without following redirects', async () => {
 	let now = 100;
-	t.mock.method(performance, 'now', () => now);
+	vi.spyOn(performance, 'now').mockImplementation(() => now);
 	let next = () => Response.json(page);
-	t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
-		assert.equal(init.redirect, 'manual');
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+		assert.equal(init?.redirect, 'manual');
 		return next();
 	});
 	for (const status of [301, 410]) {
@@ -799,8 +802,10 @@ test('discard permanent HTML responses without following redirects', async (t) =
 	}
 });
 
-test('an HTML outage remains a service failure', async (t) => {
-	t.mock.method(globalThis, 'fetch', async () => new Response('<html>', { status: 503 }));
+test('an HTML outage remains a service failure', async () => {
+	vi.spyOn(globalThis, 'fetch').mockImplementation(
+		async () => new Response('<html>', { status: 503 })
+	);
 	await assert.rejects(getCollection({ filter: ['contentType:page'] }), { status: 503 });
 });
 
@@ -808,9 +813,9 @@ function response(data: string | null, status = 200, headers?: HeadersInit) {
 	return { status, headers: new Headers(headers), data };
 }
 
-test('serves stale pages through outages, retries and replaces them after recovery', async (t) => {
+test('serves stale pages through outages, retries and replaces them after recovery', async () => {
 	let now = 100;
-	t.mock.method(performance, 'now', () => now);
+	vi.spyOn(performance, 'now').mockImplementation(() => now);
 	let next = async () => response('first');
 	const read = cachedContent(() => next());
 	await read();
@@ -848,9 +853,9 @@ test('propagates a cold failure and never caches an error response', async () =>
 	assert.equal((await read()).data, 'recovered');
 });
 
-test('drops stale content after removal, revoked access or a private response', async (t) => {
+test('drops stale content after removal, revoked access or a private response', async () => {
 	let now = 100;
-	t.mock.method(performance, 'now', () => now);
+	vi.spyOn(performance, 'now').mockImplementation(() => now);
 	for (const result of [
 		response(null),
 		response('missing', 404),
