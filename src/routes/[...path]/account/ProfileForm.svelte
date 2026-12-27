@@ -29,6 +29,7 @@
 	const account = getAccount();
 	let errors = $derived(initialErrors);
 	let pending = $state<AbortController>();
+	let avatarField: HTMLDivElement;
 
 	function sessionExpired() {
 		account.current = { name: null, requestToken: null, message: undefined };
@@ -49,7 +50,7 @@
 
 		if (formData.get('ImageToken') === '') {
 			cancel();
-			formElement.querySelector('.profile_image_upload')?.scrollIntoView({ block: 'center' });
+			avatarField.scrollIntoView({ block: 'center' });
 			return;
 		}
 
@@ -182,7 +183,7 @@
 		{@render textField('LastName', 'Last Name', profile.lastName)}
 		{@render textField('JobTitle', 'Job Title', profile.jobTitle)}
 
-		<div class="profile_image_upload">
+		<div class="profile_image_upload" bind:this={avatarField}>
 			<div class="field" role="group" aria-labelledby="profile-image-label">
 				<div class="label" id="profile-image-label">Update Profile Image</div>
 				<div class="input mt-2.5">
