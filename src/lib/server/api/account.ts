@@ -137,6 +137,10 @@ export function accountFetch({ cookies, url }: AccountEvent): typeof fetch {
 			relayCookies(cookies, url, path, response);
 
 			const { status } = response;
+			if (status === 200 && !response.body) {
+				throw new Error('Expected an account response body');
+			}
+
 			const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
 			const validation = status === 400 && type === 'application/problem+json';
 			if (!response.body || (!response.ok && !validation)) {

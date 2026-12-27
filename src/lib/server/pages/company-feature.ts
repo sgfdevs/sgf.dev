@@ -1,5 +1,5 @@
 import sanitizeHtml from 'sanitize-html';
-import type { CompanyContentModel } from '#lib/server/api/generated/delivery.ts';
+import type { CompanyContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { contentOptions } from '#lib/server/page-blocks.ts';
 
@@ -36,7 +36,10 @@ function isVideoPlayer(src?: string) {
 	}
 }
 
-export function companyFeature(company: CompanyContentModel['properties'], cmsOrigin: string) {
+export function companyFeature(
+	company: CompanyContentModelOutput['properties'],
+	cmsOrigin: string
+) {
 	const content = contentOptions(cmsOrigin);
 	let hasContent = false;
 	const html = sanitizeHtml(company?.featuredEmbed ?? '', {

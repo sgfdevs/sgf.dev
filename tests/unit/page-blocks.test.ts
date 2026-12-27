@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { ApiLinkModel, IApiElementModel } from '#lib/server/api/generated/delivery.ts';
+import type {
+	ApiLinkModelOutput,
+	IApiElementModelOutput
+} from '#lib/server/api/generated/delivery.schemas.ts';
 import { renderPageBlocks, sanitizeContent } from '#lib/server/page-blocks.ts';
 
 const cmsOrigin = 'http://127.0.0.1:15084';
@@ -85,7 +88,7 @@ test('resolves relative media against the CMS and preserves signed CDN URLs', ()
 	assert.doesNotMatch(html, /onerror|unsafe/);
 });
 
-function item(content: IApiElementModel) {
+function item(content: IApiElementModelOutput) {
 	return { content, settings: null };
 }
 
@@ -102,7 +105,7 @@ test('unwraps unresolved rich text links without losing their contents', () => {
 });
 
 test('omits unsafe or unresolved buttons even when they have a title', () => {
-	const links: ApiLinkModel[] = [
+	const links: ApiLinkModelOutput[] = [
 		{ linkType: 'External', url: 'javascript:alert(1)' },
 		{ linkType: 'External', url: '//' },
 		{ linkType: 'Content', route: null, queryString: '#here' },

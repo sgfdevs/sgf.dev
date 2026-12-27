@@ -5,330 +5,37 @@
  * All endpoints not defined under specific APIs
  * OpenAPI spec version: Latest
  */
-export interface AccountAntiforgeryToken {
-	requestToken: string;
-}
+import { z as zod } from 'zod';
 
-export interface ForgotPasswordModel {
-	email: string;
-}
-
-export type ValidationProblemDetailsErrors = { [key: string]: string[] };
-
-export interface ValidationProblemDetails {
-	/** @nullable */
-	type?: string | null;
-	/** @nullable */
-	title?: string | null;
-	/**
-	 * @nullable
-	 * @pattern ^-?(?:0|[1-9]\d*)$
-	 */
-	status?: number | string | null;
-	/** @nullable */
-	detail?: string | null;
-	/** @nullable */
-	instance?: string | null;
-	errors?: ValidationProblemDetailsErrors;
-}
-
-export type IFormFile = Blob;
-
-export interface ProfileImageResult {
-	imageToken: string;
-}
-
-export interface ProblemDetails {
-	/** @nullable */
-	type?: string | null;
-	/** @nullable */
-	title?: string | null;
-	/**
-	 * @nullable
-	 * @pattern ^-?(?:0|[1-9]\d*)$
-	 */
-	status?: number | string | null;
-	/** @nullable */
-	detail?: string | null;
-	/** @nullable */
-	instance?: string | null;
-}
-
-export interface MemberLoginRequest {
-	username: string;
-	/**
-	 * @minLength 0
-	 * @maxLength 256
-	 */
-	password: string;
-}
-
-export interface ProfileOption {
-	key: string;
-	label: string;
-}
-
-export interface AccountProfile {
-	/** @nullable */
-	image?: string | null;
-	skillOptions: ProfileOption[];
-	groupOptions: ProfileOption[];
-	/** @maxLength 255 */
-	email: string;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	firstName?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	lastName?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	jobTitle?: string | null;
-	/** @nullable */
-	aboutText?: string | null;
-	skills: string[];
-	groups: string[];
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	city?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	state?: string | null;
-	availableForHire?: boolean;
-	availableForContractWork?: boolean;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	twitterUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	twitchUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	facebookUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	instagramUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	linkedInUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	meetupUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	websiteUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	youTubeUrl?: string | null;
-}
-
-export interface ProfileUpdateRequest {
-	originalSkills: string[];
-	originalGroups: string[];
-	/**
-	 * @maxLength 1024
-	 * @nullable
-	 */
-	imageToken?: string | null;
-	/** @maxLength 255 */
-	email: string;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	firstName?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	lastName?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	jobTitle?: string | null;
-	/** @nullable */
-	aboutText?: string | null;
-	skills: string[];
-	groups: string[];
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	city?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	state?: string | null;
-	availableForHire?: boolean;
-	availableForContractWork?: boolean;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	twitterUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	twitchUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	facebookUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	instagramUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	linkedInUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	meetupUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	websiteUrl?: string | null;
-	/**
-	 * @maxLength 255
-	 * @nullable
-	 */
-	youTubeUrl?: string | null;
-}
-
-export interface RegisterModel {
-	firstName: string;
-	lastName: string;
-	email: string;
-	/** @pattern ^[a-zA-Z0-9]*$ */
-	username: string;
-	/** @pattern ^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$ */
-	password: string;
-	/** @pattern SGF|sgf */
-	challengeQuestion: string;
-}
-
-export interface ResetPasswordModel {
-	memberId: string;
-	token: string;
-	/** @pattern ^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$ */
-	password: string;
-	confirmPassword: string;
-}
-
-export interface MemberSession {
-	/** @nullable */
-	name?: string | null;
-	/** @nullable */
-	requestToken?: string | null;
-}
-
-export interface DirectoryResult {
-	name: string;
-	location: string;
-	image: string;
-	username: string;
-	tags: string[];
-}
-
-export interface DirectoryResponse {
-	/** @pattern ^-?(?:0|[1-9]\d*)$ */
-	total: number | string;
-	members: DirectoryResult[];
-}
-
-export interface SkillFilter {
-	/** @pattern ^-?(?:0|[1-9]\d*)$ */
-	id: number | string;
-	name: string;
-}
-
-export interface ProfileSkill {
-	label: string;
-	/** @nullable */
-	segment: string | null;
-}
-
-export interface MemberProfileResult {
-	name: string;
-	displayName: string;
-	/** @nullable */
-	jobTitle: string | null;
-	location: string;
-	image: string;
-	tags: string[];
-	/** @nullable */
-	memberSince: string | null;
-	availableForWork: boolean;
-	/** @nullable */
-	websiteUrl: string | null;
-	/** @nullable */
-	twitterUrl: string | null;
-	/** @nullable */
-	linkedInUrl: string | null;
-	/** @nullable */
-	facebookUrl: string | null;
-	/** @nullable */
-	instagramUrl: string | null;
-	/** @nullable */
-	youTubeUrl: string | null;
-	/** @nullable */
-	aboutText: string | null;
-	skills: ProfileSkill[];
-}
-
-export type PostApiAccountImageBody = {
-	image?: IFormFile;
-};
-
-export type GetApiDirectorySearchParams = {
-	/** @items.pattern ^-?(?:0|[1-9]\d*)$ */
-	skills?: (number | string)[];
-};
-
-export type GetApiMembersByUsernamePathParameters = {
-	username: string;
-};
-export type PostApiNewsletterSignupBody = {
-	email?: string;
-} & {
-	name?: string;
-};
+import {
+	AccountAntiforgeryToken,
+	AccountProfile,
+	DirectoryResponse,
+	MemberProfileResult,
+	MemberSession,
+	ProfileImageResult,
+	SkillFilter
+} from './members.schemas.ts';
+import type {
+	AccountAntiforgeryTokenOutput,
+	AccountProfileOutput,
+	DirectoryResponseOutput,
+	ForgotPasswordModel,
+	GetApiDirectorySearchParams,
+	GetApiMembersByUsernamePathParameters,
+	MemberLoginRequest,
+	MemberProfileResultOutput,
+	MemberSessionOutput,
+	PostApiAccountImageBody,
+	PostApiNewsletterSignupBody,
+	ProblemDetails,
+	ProfileImageResultOutput,
+	ProfileUpdateRequest,
+	RegisterModel,
+	ResetPasswordModel,
+	SkillFilterOutput,
+	ValidationProblemDetails
+} from './members.schemas.ts';
 
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
@@ -433,13 +140,17 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getApiAccountAntiforgeryResponse['data'] = body
+		const parsedBody = body
 			? contentType.includes('json')
 				? JSON.parse(body)
 				: body
 			: body !== null && contentType && !contentType.includes('json')
 				? body
 				: {};
+		const data =
+			res.ok && contentType.includes('json')
+				? AccountAntiforgeryToken.parse(parsedBody)
+				: parsedBody;
 		return { data, status: res.status, headers: res.headers } as getApiAccountAntiforgeryResponse;
 	};
 
@@ -488,13 +199,15 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: postApiAccountImageResponse['data'] = body
+		const parsedBody = body
 			? contentType.includes('json')
 				? JSON.parse(body)
 				: body
 			: body !== null && contentType && !contentType.includes('json')
 				? body
 				: {};
+		const data =
+			res.ok && contentType.includes('json') ? ProfileImageResult.parse(parsedBody) : parsedBody;
 		return { data, status: res.status, headers: res.headers } as postApiAccountImageResponse;
 	};
 
@@ -550,13 +263,15 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getApiAccountProfileResponse['data'] = body
+		const parsedBody = body
 			? contentType.includes('json')
 				? JSON.parse(body)
 				: body
 			: body !== null && contentType && !contentType.includes('json')
 				? body
 				: {};
+		const data =
+			res.ok && contentType.includes('json') ? AccountProfile.parse(parsedBody) : parsedBody;
 		return { data, status: res.status, headers: res.headers } as getApiAccountProfileResponse;
 	};
 
@@ -636,13 +351,15 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getApiAccountSessionResponse['data'] = body
+		const parsedBody = body
 			? contentType.includes('json')
 				? JSON.parse(body)
 				: body
 			: body !== null && contentType && !contentType.includes('json')
 				? body
 				: {};
+		const data =
+			res.ok && contentType.includes('json') ? MemberSession.parse(parsedBody) : parsedBody;
 		return { data, status: res.status, headers: res.headers } as getApiAccountSessionResponse;
 	};
 
@@ -661,13 +378,15 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getApiDirectoryFeaturedResponse['data'] = body
+		const parsedBody = body
 			? contentType.includes('json')
 				? JSON.parse(body)
 				: body
 			: body !== null && contentType && !contentType.includes('json')
 				? body
 				: {};
+		const data =
+			res.ok && contentType.includes('json') ? DirectoryResponse.parse(parsedBody) : parsedBody;
 		return { data, status: res.status, headers: res.headers } as getApiDirectoryFeaturedResponse;
 	};
 
@@ -686,13 +405,17 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getApiDirectoryFiltersSkillsResponse['data'] = body
+		const parsedBody = body
 			? contentType.includes('json')
 				? JSON.parse(body)
 				: body
 			: body !== null && contentType && !contentType.includes('json')
 				? body
 				: {};
+		const data =
+			res.ok && contentType.includes('json')
+				? zod.array(SkillFilter).parse(parsedBody)
+				: parsedBody;
 		return {
 			data,
 			status: res.status,
@@ -733,13 +456,15 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getApiDirectorySearchResponse['data'] = body
+		const parsedBody = body
 			? contentType.includes('json')
 				? JSON.parse(body)
 				: body
 			: body !== null && contentType && !contentType.includes('json')
 				? body
 				: {};
+		const data =
+			res.ok && contentType.includes('json') ? DirectoryResponse.parse(parsedBody) : parsedBody;
 		return { data, status: res.status, headers: res.headers } as getApiDirectorySearchResponse;
 	};
 
@@ -759,13 +484,15 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getApiMembersByUsernameResponse['data'] = body
+		const parsedBody = body
 			? contentType.includes('json')
 				? JSON.parse(body)
 				: body
 			: body !== null && contentType && !contentType.includes('json')
 				? body
 				: {};
+		const data =
+			res.ok && contentType.includes('json') ? MemberProfileResult.parse(parsedBody) : parsedBody;
 		return { data, status: res.status, headers: res.headers } as getApiMembersByUsernameResponse;
 	};
 
@@ -837,12 +564,12 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 };
 
 export type getApiAccountAntiforgeryResponse200ApplicationJson = {
-	data: AccountAntiforgeryToken;
+	data: AccountAntiforgeryTokenOutput;
 	status: 200;
 };
 
 export type getApiAccountAntiforgeryResponse200TextJson = {
-	data: AccountAntiforgeryToken;
+	data: AccountAntiforgeryTokenOutput;
 	status: 200;
 };
 
@@ -884,12 +611,12 @@ export type postApiAccountForgotPasswordResponse =
 	| postApiAccountForgotPasswordResponseError;
 
 export type postApiAccountImageResponse200ApplicationJson = {
-	data: ProfileImageResult;
+	data: ProfileImageResultOutput;
 	status: 200;
 };
 
 export type postApiAccountImageResponse200TextJson = {
-	data: ProfileImageResult;
+	data: ProfileImageResultOutput;
 	status: 200;
 };
 
@@ -975,12 +702,12 @@ export type postApiAccountLogoutResponse =
 	| postApiAccountLogoutResponseError;
 
 export type getApiAccountProfileResponse200ApplicationJson = {
-	data: AccountProfile;
+	data: AccountProfileOutput;
 	status: 200;
 };
 
 export type getApiAccountProfileResponse200TextJson = {
-	data: AccountProfile;
+	data: AccountProfileOutput;
 	status: 200;
 };
 
@@ -1095,12 +822,12 @@ export type postApiAccountResetPasswordResponse =
 	| postApiAccountResetPasswordResponseError;
 
 export type getApiAccountSessionResponse200ApplicationJson = {
-	data: MemberSession;
+	data: MemberSessionOutput;
 	status: 200;
 };
 
 export type getApiAccountSessionResponse200TextJson = {
-	data: MemberSession;
+	data: MemberSessionOutput;
 	status: 200;
 };
 
@@ -1120,12 +847,12 @@ export type getApiAccountSessionResponseSuccess = (
 export type getApiAccountSessionResponse = getApiAccountSessionResponseSuccess;
 
 export type getApiDirectoryFeaturedResponse200ApplicationJson = {
-	data: DirectoryResponse;
+	data: DirectoryResponseOutput;
 	status: 200;
 };
 
 export type getApiDirectoryFeaturedResponse200TextJson = {
-	data: DirectoryResponse;
+	data: DirectoryResponseOutput;
 	status: 200;
 };
 
@@ -1145,12 +872,12 @@ export type getApiDirectoryFeaturedResponseSuccess = (
 export type getApiDirectoryFeaturedResponse = getApiDirectoryFeaturedResponseSuccess;
 
 export type getApiDirectoryFiltersSkillsResponse200ApplicationJson = {
-	data: SkillFilter[];
+	data: SkillFilterOutput[];
 	status: 200;
 };
 
 export type getApiDirectoryFiltersSkillsResponse200TextJson = {
-	data: SkillFilter[];
+	data: SkillFilterOutput[];
 	status: 200;
 };
 
@@ -1170,12 +897,12 @@ export type getApiDirectoryFiltersSkillsResponseSuccess = (
 export type getApiDirectoryFiltersSkillsResponse = getApiDirectoryFiltersSkillsResponseSuccess;
 
 export type getApiDirectorySearchResponse200ApplicationJson = {
-	data: DirectoryResponse;
+	data: DirectoryResponseOutput;
 	status: 200;
 };
 
 export type getApiDirectorySearchResponse200TextJson = {
-	data: DirectoryResponse;
+	data: DirectoryResponseOutput;
 	status: 200;
 };
 
@@ -1205,12 +932,12 @@ export type getApiDirectorySearchResponse =
 	| getApiDirectorySearchResponseError;
 
 export type getApiMembersByUsernameResponse200ApplicationJson = {
-	data: MemberProfileResult;
+	data: MemberProfileResultOutput;
 	status: 200;
 };
 
 export type getApiMembersByUsernameResponse200TextJson = {
-	data: MemberProfileResult;
+	data: MemberProfileResultOutput;
 	status: 200;
 };
 

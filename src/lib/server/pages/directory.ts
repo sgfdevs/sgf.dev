@@ -3,8 +3,11 @@ import { error } from '@sveltejs/kit';
 import { cachedContent } from '#lib/server/api/cached-content.ts';
 import { members } from '#lib/server/api/client.ts';
 import { getCollection, handleContentError } from '#lib/server/api/content.ts';
-import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
-import type { DirectoryResponse, DirectoryResult } from '#lib/server/api/generated/members.ts';
+import type { IApiContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
+import type {
+	DirectoryResponseOutput,
+	DirectoryResultOutput
+} from '#lib/server/api/generated/members.schemas.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { selectedSkills } from '#lib/directory-filters.ts';
@@ -15,45 +18,19 @@ export const getSkillFilters = cachedContent(async (client) => {
 	if (options.status !== 200) {
 		return options;
 	}
-	if (
-		!Array.isArray(options.data) ||
-		options.data.some(
-			(option) =>
-				typeof option?.name !== 'string' ||
-				!isNonNegativeInteger(option.id) ||
-				Number(option.id) === 0
-		)
-	) {
-		error(502, 'Invalid CMS response');
+	for (const { id } of options.data) {
+		const skillId = Number(id);
+		if (!Number.isSafeInteger(skillId) || skillId <= 0) {
+			error(502, 'Invalid CMS response');
+		}
 	}
 	return options;
 });
 
-function isNonNegativeInteger(value: number | string) {
-	if (typeof value === 'string' && /^(0|[1-9]\d*)$/.test(value)) {
-		value = Number(value);
-	}
-	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
-}
-
 export type MemberCardData = ReturnType<typeof memberCard>;
 
-function memberCard(member: DirectoryResult, profile: IApiContentModel | undefined) {
-	if (!member) {
-		error(502, 'Invalid CMS response');
-	}
+function memberCard(member: DirectoryResultOutput, profile: IApiContentModelOutput | undefined) {
 	const { name, location, image, username, tags } = member;
-	if (
-		typeof name !== 'string' ||
-		typeof location !== 'string' ||
-		typeof image !== 'string' ||
-		typeof username !== 'string' ||
-		!Array.isArray(tags) ||
-		tags.some((tag) => typeof tag !== 'string')
-	) {
-		error(502, 'Invalid CMS response');
-	}
-
 	return {
 		name,
 		location,
@@ -63,18 +40,19 @@ function memberCard(member: DirectoryResult, profile: IApiContentModel | undefin
 	};
 }
 
-function directoryCards(data: DirectoryResponse, routes: IApiContentModel[]) {
-	if (!Array.isArray(data?.members) || !isNonNegativeInteger(data.total)) {
+function directoryCards(data: DirectoryResponseOutput, routes: IApiContentModelOutput[]) {
+	const total = Number(data.total);
+	if (!Number.isSafeInteger(total) || total < 0 || data.total === '-0') {
 		error(502, 'Invalid CMS response');
 	}
 	const profile = routes.find((item) => item.contentType === 'memberProfile');
 	return {
-		total: Number(data.total),
+		total,
 		members: data.members.map((member) => memberCard(member, profile))
 	};
 }
 
-function publishedUrl(items: IApiContentModel[]) {
+function publishedUrl(items: IApiContentModelOutput[]) {
 	if (items.length !== 1) {
 		return;
 	}
@@ -87,7 +65,7 @@ function publishedUrl(items: IApiContentModel[]) {
 
 export type FeaturedMembersData = Awaited<ReturnType<typeof featuredMembers>>;
 
-export async function featuredMembers(home: IApiContentModel[]) {
+export async function featuredMembers(home: IApiContentModelOutput[]) {
 	const result = await members.getApiDirectoryFeatured().catch(handleContentError);
 	if (result.status !== 200) {
 		error(503, 'Content is temporarily unavailable');

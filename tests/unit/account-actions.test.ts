@@ -31,8 +31,20 @@ function post(path: string, fields: Record<string, string> | URLSearchParams = c
 }
 
 const startItem = { id: crypto.randomUUID(), path: 'club' };
-const home = { id: startItem.id, contentType: 'home', route: { startItem, path: '/club/' } };
+const contentMetadata = {
+	createDate: '2026-01-02T00:00:00',
+	updateDate: '2026-01-02T00:00:00',
+	cultures: null
+};
+const home = {
+	...contentMetadata,
+	id: startItem.id,
+	contentType: 'home',
+	properties: {},
+	route: { startItem, path: '/club/' }
+};
 const settings = {
+	...contentMetadata,
 	id: crypto.randomUUID(),
 	contentType: 'siteSettings',
 	properties: { siteName: 'Club' },
@@ -45,8 +57,10 @@ const pages = [
 	{ contentType: 'forgottenPassword', path: '/recover/' },
 	{ contentType: 'resetPassword', path: '/choose/' }
 ].map(({ contentType, path, queryString }) => ({
+	...contentMetadata,
 	id: crypto.randomUUID(),
 	contentType,
+	properties: {},
 	route: { path, startItem, queryString }
 }));
 

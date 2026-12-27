@@ -1,4 +1,4 @@
-import type { IApiMediaWithCropsModel } from './api/generated/delivery.ts';
+import type { IApiMediaWithCropsModelOutput } from './api/generated/delivery.schemas.ts';
 
 export function mediaUrl(value: string | null | undefined, cmsOrigin: string) {
 	if (!value || value.startsWith('//')) {
@@ -23,7 +23,7 @@ export function mediaUrl(value: string | null | undefined, cmsOrigin: string) {
 	}
 }
 
-export function imageSource(media: IApiMediaWithCropsModel | undefined, cmsOrigin: string) {
+export function imageSource(media: IApiMediaWithCropsModelOutput | undefined, cmsOrigin: string) {
 	if (media?.mediaType !== 'Image' && media?.mediaType !== 'umbracoMediaVectorGraphics') {
 		return;
 	}

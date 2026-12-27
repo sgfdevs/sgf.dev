@@ -309,13 +309,15 @@ test('discards redirects, HTML and other non-validation error bodies', async () 
 	}
 });
 
-test('unexpected success content and invalid JSON fail without echoing the response', async () => {
+test('empty or invalid 200 responses fail without echoing the response', async () => {
 	const { request } = browser();
 	const fetch = vi.spyOn(globalThis, 'fetch');
-	for (const type of ['text/html', 'application/json']) {
-		fetch.mockImplementation(
-			async () => new Response('private', { headers: { 'content-type': type } })
-		);
+	for (const [type, body] of [
+		['application/json', null],
+		['application/json', 'private'],
+		['text/html', 'private']
+	] as const) {
+		fetch.mockImplementation(async () => new Response(body, { headers: { 'content-type': type } }));
 		await assert.rejects(request('/api/account/session'), { message: 'Account request failed' });
 	}
 });

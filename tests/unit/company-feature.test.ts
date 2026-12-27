@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { ImageMediaWithCropsModel } from '#lib/server/api/generated/delivery.ts';
+import type { ImageMediaWithCropsModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { sanitizeContent } from '#lib/server/page-blocks.ts';
 import { companyFeature } from '#lib/server/pages/company-feature.ts';
 
 const cmsOrigin = 'https://cms.example.org';
-const image: ImageMediaWithCropsModel = {
+const image: ImageMediaWithCropsModelOutput = {
 	id: 'feature',
 	name: 'Feature',
 	mediaType: 'Image',

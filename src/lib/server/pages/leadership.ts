@@ -1,8 +1,8 @@
 import type {
-	IApiContentRouteModel,
-	LeadershipContentPropertiesModel,
-	PublicMember
-} from '#lib/server/api/generated/delivery.ts';
+	IApiContentRouteModelOutput,
+	LeadershipContentPropertiesModelOutput,
+	PublicMemberOutput
+} from '#lib/server/api/generated/delivery.schemas.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { sanitizeContent } from '#lib/server/page-blocks.ts';
 import { profileHref } from './profile-links.ts';
@@ -10,18 +10,18 @@ import { profileHref } from './profile-links.ts';
 export type LeadershipData = ReturnType<typeof leadershipMembers>;
 
 export function leadershipMembers(
-	properties: LeadershipContentPropertiesModel | null | undefined,
-	profileRoot: IApiContentRouteModel | undefined,
+	properties: LeadershipContentPropertiesModelOutput | null | undefined,
+	profileRoot: IApiContentRouteModelOutput | undefined,
 	cmsOrigin: string
 ) {
-	function portrait(member: PublicMember) {
+	function portrait(member: PublicMemberOutput) {
 		return {
 			name: member.name,
 			image: mediaUrl(member.imageUrl, cmsOrigin) ?? '/images/pipey.jpg'
 		};
 	}
 
-	function profile(member: PublicMember) {
+	function profile(member: PublicMemberOutput) {
 		return {
 			...portrait(member),
 			href: profileHref(profileRoot, member.username)

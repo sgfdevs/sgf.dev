@@ -1,6 +1,9 @@
 import { CMS_URL } from '$app/env/private';
 import { getCollection } from '#lib/server/api/content.ts';
-import type { CompanyContentModel, JobContentModel } from '#lib/server/api/generated/delivery.ts';
+import type {
+	CompanyContentModelOutput,
+	JobContentModelOutput
+} from '#lib/server/api/generated/delivery.schemas.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { renderMarkdown, sanitizeContent } from '#lib/server/page-blocks.ts';
@@ -14,7 +17,7 @@ function link(url?: string | null) {
 
 export type CompanyData = Awaited<ReturnType<typeof loadCompany>>;
 
-export async function loadCompany(page: CompanyContentModel) {
+export async function loadCompany(page: CompanyContentModelOutput) {
 	const company = page.properties;
 	const directories = company?.skillTags?.length
 		? await getCollection({
@@ -50,7 +53,7 @@ export async function loadJobs(homeId: string) {
 
 export type JobData = Awaited<ReturnType<typeof loadJob>>;
 
-export async function loadJob(page: JobContentModel) {
+export async function loadJob(page: JobContentModelOutput) {
 	const [parent] = await getCollection({
 		fetch: `ancestors:${page.id}`,
 		fields: 'name,route',

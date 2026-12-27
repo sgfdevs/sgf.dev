@@ -1,4 +1,4 @@
-import type { IApiContentRouteModel } from '#lib/server/api/generated/delivery.ts';
+import type { IApiContentRouteModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { validLink } from '#lib/server/navigation.ts';
 
 export function profileRoute(path: string) {
@@ -16,7 +16,7 @@ export function profileRoute(path: string) {
 }
 
 export function profileHref(
-	route: IApiContentRouteModel | undefined,
+	route: IApiContentRouteModelOutput | undefined,
 	username?: string | null,
 	casing: 'preserve' | 'lowercase' = 'preserve'
 ) {

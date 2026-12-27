@@ -110,7 +110,11 @@ test('the page load only marks the published editor and never reads the account'
 		id: crypto.randomUUID(),
 		name: 'Settings',
 		contentType: 'profile',
-		route: { path: profileUrl, startItem: { id: homeId } }
+		createDate: '2026-01-02T00:00:00',
+		updateDate: '2026-01-02T00:00:00',
+		cultures: null,
+		properties: {},
+		route: { path: profileUrl, startItem: { id: homeId, path: 'club' } }
 	};
 	const reads: string[] = [];
 	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {

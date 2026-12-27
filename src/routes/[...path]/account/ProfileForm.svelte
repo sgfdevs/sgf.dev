@@ -5,7 +5,10 @@
 	import { tick } from 'svelte';
 	import { getAccount } from '#lib/account.ts';
 	import type { SubmitFunction } from '../$types';
-	import type { AccountProfile, ProfileOption } from '#lib/server/api/generated/members.ts';
+	import type {
+		AccountProfileOutput,
+		ProfileOptionOutput
+	} from '#lib/server/api/generated/members.schemas.ts';
 	import AboutEditor from './AboutEditor.svelte';
 	import AvatarUpload from './AvatarUpload.svelte';
 	import { actionSearch } from './action-search.ts';
@@ -17,7 +20,7 @@
 		requestToken,
 		errors: initialErrors = {}
 	}: {
-		profile: AccountProfile;
+		profile: AccountProfileOutput;
 		publishedHref: string | undefined;
 		requestToken: string;
 		errors?: Record<string, string[]>;
@@ -107,7 +110,7 @@
 	</div>
 {/snippet}
 
-{#snippet choices(field: string, name: string, options: ProfileOption[], selected: string[])}
+{#snippet choices(field: string, name: string, options: ProfileOptionOutput[], selected: string[])}
 	<div class="field">
 		<div class="checkbox_list" role="group" aria-labelledby={field}>
 			<div class="label" id={field}>{field}</div>

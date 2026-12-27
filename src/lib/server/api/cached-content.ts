@@ -1,4 +1,5 @@
 import { error, isHttpError } from '@sveltejs/kit';
+import { ZodError } from 'zod';
 import { cached } from '../cache.ts';
 import { contentClient } from './client.ts';
 
@@ -37,7 +38,7 @@ export function cachedContent<Args extends unknown[], T extends ContentResult>(
 		try {
 			return await load(client, ...args);
 		} catch (cause) {
-			if (response?.status !== 200) {
+			if (!response) {
 				throw cause;
 			}
 			return { status: response.status, headers: response.headers, cause };
@@ -48,7 +49,7 @@ export function cachedContent<Args extends unknown[], T extends ContentResult>(
 	return async (...args: Args): Promise<T> => {
 		const result = await cachedRead(...args);
 		if ('cause' in result) {
-			if (result.cause instanceof SyntaxError) {
+			if (result.cause instanceof SyntaxError || result.cause instanceof ZodError) {
 				error(502, 'Invalid CMS response');
 			}
 			throw result.cause;

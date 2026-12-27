@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
+import type { IApiContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { jobListing } from '#lib/server/pages/jobs.ts';
 
 function item(
 	contentType: 'companies' | 'company' | 'job',
 	path: string,
 	name: string
-): IApiContentModel {
+): IApiContentModelOutput {
 	return {
 		contentType,
 		name,

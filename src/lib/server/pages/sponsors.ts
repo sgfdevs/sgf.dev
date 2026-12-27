@@ -1,12 +1,12 @@
 import { error } from '@sveltejs/kit';
-import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
+import type { IApiContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { companiesInOrder } from './companies.ts';
 
 export type SponsorsData = ReturnType<typeof sponsorCards>;
 
-export function sponsorCards(items: IApiContentModel[], cmsOrigin: string) {
+export function sponsorCards(items: IApiContentModelOutput[], cmsOrigin: string) {
 	const sponsors = [];
 	for (const item of companiesInOrder(items)) {
 		if (!item.properties?.isSponsor) {

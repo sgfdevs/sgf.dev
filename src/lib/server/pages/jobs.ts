@@ -1,11 +1,11 @@
 import { error } from '@sveltejs/kit';
-import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
+import type { IApiContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { companiesInOrder, parentPath } from './companies.ts';
 
 export type JobsData = ReturnType<typeof jobListing>;
 
-export function jobListing(items: IApiContentModel[]) {
+export function jobListing(items: IApiContentModelOutput[]) {
 	const companies = new Map<string, { name?: string | null; order: number }>();
 	for (const company of companiesInOrder(items)) {
 		const path = company.route.path?.replace(/\/$/, '');

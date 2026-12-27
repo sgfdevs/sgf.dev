@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type {
-	ApiBlockItemModel,
-	EventContentModel,
-	PublicMember
-} from '#lib/server/api/generated/delivery.ts';
+	ApiBlockItemModelOutput,
+	EventContentModelOutput,
+	PublicMemberOutput
+} from '#lib/server/api/generated/delivery.schemas.ts';
 import { presenters, upcomingEvents } from '#lib/server/pages/events.ts';
 
-function event(id: string, date: string | null): EventContentModel {
+function event(id: string, date: string | null): EventContentModelOutput {
 	return {
 		contentType: 'event',
 		id,
@@ -42,7 +42,7 @@ test('uses Central standard time in winter, including across midnight', () => {
 });
 
 test('keeps presenter order and formatted tags while ignoring empty member pickers', () => {
-	const member: PublicMember = {
+	const member: PublicMemberOutput = {
 		name: 'Speaker',
 		imageUrl: '/media/speaker.svg',
 		tags: ['Volunteer', '2022-2024 Supporting Member'],
@@ -55,11 +55,11 @@ test('keeps presenter order and formatted tags while ignoring empty member picke
 		officerTitle: null,
 		officerBio: null
 	};
-	const emptyPicker: ApiBlockItemModel = {
+	const emptyPicker: ApiBlockItemModelOutput = {
 		content: { id: 'empty', contentType: 'presenterPicker', properties: { member: null } },
 		settings: null
 	};
-	const guest: ApiBlockItemModel = {
+	const guest: ApiBlockItemModelOutput = {
 		content: {
 			id: 'guest',
 			contentType: 'nonMemberPresenter',
@@ -67,7 +67,7 @@ test('keeps presenter order and formatted tags while ignoring empty member picke
 		},
 		settings: null
 	};
-	const memberPicker: ApiBlockItemModel = {
+	const memberPicker: ApiBlockItemModelOutput = {
 		content: { id: 'member', contentType: 'presenterPicker', properties: { member } },
 		settings: null
 	};

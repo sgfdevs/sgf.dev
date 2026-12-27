@@ -1,12 +1,11 @@
 import { CMS_URL } from '$app/env/private';
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
+import { ZodError } from 'zod';
 import { accountClient } from '#lib/server/api/account.ts';
 import type {
-	AccountProfile,
-	ProfileOption,
-	ProfileUpdateRequest,
-	ValidationProblemDetailsErrors
-} from '#lib/server/api/generated/members.ts';
+	AccountProfileOutput,
+	ProfileUpdateRequest
+} from '#lib/server/api/generated/members.schemas.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { accountUnavailable } from './account.server.ts';
 import { accountError, accountPost, type PostEvent } from './actions.server.ts';
@@ -19,29 +18,13 @@ function isSelection(values: unknown): values is string[] {
 	return Array.isArray(values) && values.every(isGuid);
 }
 
-function profileOptions(items: ProfileOption[]) {
-	if (!Array.isArray(items)) {
-		error(502, 'Invalid CMS response');
-	}
-	return items.map((item) => {
-		if (!isGuid(item?.key) || typeof item.label !== 'string') {
-			error(502, 'Invalid CMS response');
-		}
-		return { key: item.key, label: item.label };
-	});
-}
-
-function optionalText(value: string | null | undefined) {
-	if (value != null && typeof value !== 'string') {
-		error(502, 'Invalid CMS response');
-	}
-	return value;
-}
-
-export async function loadProfile(event: RequestEvent): Promise<AccountProfile | null> {
+export async function loadProfile(event: RequestEvent): Promise<AccountProfileOutput | null> {
 	const result = await accountClient(event)
 		.getApiAccountProfile()
-		.catch(() => {
+		.catch((cause) => {
+			if (cause instanceof ZodError) {
+				error(502, 'Invalid CMS response');
+			}
 			error(503, 'Content is temporarily unavailable');
 		});
 	if ([401, 403].includes(result.status)) {
@@ -52,41 +35,29 @@ export async function loadProfile(event: RequestEvent): Promise<AccountProfile |
 	}
 
 	const profile = result.data;
-	if (
-		typeof profile?.email !== 'string' ||
-		!isSelection(profile.skills) ||
-		!isSelection(profile.groups)
-	) {
-		error(502, 'Invalid CMS response');
-	}
-	const availability = [profile.availableForHire, profile.availableForContractWork];
-	if (availability.some((value) => value !== undefined && typeof value !== 'boolean')) {
-		error(502, 'Invalid CMS response');
-	}
-
 	return {
 		email: profile.email,
-		firstName: optionalText(profile.firstName),
-		lastName: optionalText(profile.lastName),
-		jobTitle: optionalText(profile.jobTitle),
-		image: mediaUrl(optionalText(profile.image), CMS_URL),
-		aboutText: optionalText(profile.aboutText),
-		skillOptions: profileOptions(profile.skillOptions),
+		firstName: profile.firstName,
+		lastName: profile.lastName,
+		jobTitle: profile.jobTitle,
+		image: mediaUrl(profile.image, CMS_URL),
+		aboutText: profile.aboutText,
+		skillOptions: profile.skillOptions.map(({ key, label }) => ({ key, label })),
 		skills: profile.skills,
-		groupOptions: profileOptions(profile.groupOptions),
+		groupOptions: profile.groupOptions.map(({ key, label }) => ({ key, label })),
 		groups: profile.groups,
-		city: optionalText(profile.city),
-		state: optionalText(profile.state),
+		city: profile.city,
+		state: profile.state,
 		availableForHire: profile.availableForHire,
 		availableForContractWork: profile.availableForContractWork,
-		twitterUrl: optionalText(profile.twitterUrl),
-		twitchUrl: optionalText(profile.twitchUrl),
-		facebookUrl: optionalText(profile.facebookUrl),
-		instagramUrl: optionalText(profile.instagramUrl),
-		linkedInUrl: optionalText(profile.linkedInUrl),
-		meetupUrl: optionalText(profile.meetupUrl),
-		websiteUrl: optionalText(profile.websiteUrl),
-		youTubeUrl: optionalText(profile.youTubeUrl)
+		twitterUrl: profile.twitterUrl,
+		twitchUrl: profile.twitchUrl,
+		facebookUrl: profile.facebookUrl,
+		instagramUrl: profile.instagramUrl,
+		linkedInUrl: profile.linkedInUrl,
+		meetupUrl: profile.meetupUrl,
+		websiteUrl: profile.websiteUrl,
+		youTubeUrl: profile.youTubeUrl
 	};
 }
 
@@ -99,7 +70,7 @@ const profileMessages: Record<string, string[]> = {
 	Groups: ['Select valid groups.']
 };
 
-function profileErrors(update: ProfileUpdateRequest, validation: ValidationProblemDetailsErrors) {
+function profileErrors(update: ProfileUpdateRequest, validation: Record<string, string[]>) {
 	const errors: Record<string, string[]> = {};
 	for (const [key, value] of Object.entries(update)) {
 		const field = key[0].toUpperCase() + key.slice(1);

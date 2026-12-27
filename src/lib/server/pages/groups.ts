@@ -2,9 +2,9 @@ import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import { getCollection, groupPresentationBatchQuery } from '#lib/server/api/content.ts';
 import type {
-	GroupContentResponseModel,
-	PresentationContentResponseModel
-} from '#lib/server/api/generated/delivery.ts';
+	GroupContentResponseModelOutput,
+	PresentationContentResponseModelOutput
+} from '#lib/server/api/generated/delivery.schemas.ts';
 import { imageSource, mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { renderMarkdown } from '#lib/server/page-blocks.ts';
@@ -58,7 +58,10 @@ async function presentationsByEvent(eventIds: string[]) {
 	});
 }
 
-function groupTalk(item: PresentationContentResponseModel, eventName: string | null | undefined) {
+function groupTalk(
+	item: PresentationContentResponseModelOutput,
+	eventName: string | null | undefined
+) {
 	const people = presenters(item.properties?.presenters, CMS_URL);
 	const [first] = people;
 	return {
@@ -88,7 +91,7 @@ async function groupPresentations(events: ReturnType<typeof upcomingEvents>, gro
 
 export type GroupData = Awaited<ReturnType<typeof groupDetails>>;
 
-export async function groupDetails(group: GroupContentResponseModel) {
+export async function groupDetails(group: GroupContentResponseModelOutput) {
 	const items = await getCollection({
 		fetch: `descendants:${group.route.startItem.id}`,
 		filter: ['contentType:event,directory'],

@@ -1,7 +1,7 @@
 import { error, type RequestEvent } from '@sveltejs/kit';
 import { accountClient, hasMemberCookie } from '#lib/server/api/account.ts';
 import { getSiteSettings, handleContentError } from '#lib/server/api/content.ts';
-import type { IApiContentRouteModel } from '#lib/server/api/generated/delivery.ts';
+import type { IApiContentRouteModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import type { accountLinks } from '#lib/server/pages/account-links.ts';
 
@@ -42,17 +42,13 @@ async function memberSession(event: AccountEvent) {
 	const { status, data } = await accountClient(event)
 		.getApiAccountSession()
 		.catch(accountUnavailable);
-	if (status !== 200 || !data || typeof data !== 'object' || Array.isArray(data)) {
+	if (status !== 200) {
 		accountUnavailable();
 	}
 	if (data.name == null) {
 		return null;
 	}
-	if (
-		typeof data.name !== 'string' ||
-		typeof data.requestToken !== 'string' ||
-		!data.requestToken
-	) {
+	if (!data.requestToken) {
 		accountUnavailable();
 	}
 	return { name: data.name, requestToken: data.requestToken };
@@ -62,14 +58,14 @@ async function formToken(event: AccountEvent) {
 	const { status, data } = await accountClient(event)
 		.getApiAccountAntiforgery()
 		.catch(accountUnavailable);
-	if (status !== 200 || typeof data?.requestToken !== 'string' || !data.requestToken) {
+	if (status !== 200 || !data.requestToken) {
 		accountUnavailable();
 	}
 	return data.requestToken;
 }
 
-export function codeOfConductLink(route: IApiContentRouteModel | undefined) {
-	if (typeof route?.path !== 'string' || !route.path.startsWith('/')) {
+export function codeOfConductLink(route: IApiContentRouteModelOutput | undefined) {
+	if (!route?.path?.startsWith('/')) {
 		return;
 	}
 	const href = route.path + (route.queryString ?? '');

@@ -1,10 +1,13 @@
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
-import type { ApiBlockListModel, ApiLinkModel } from './api/generated/delivery.ts';
+import type {
+	ApiBlockListModelOutput,
+	ApiLinkModelOutput
+} from './api/generated/delivery.schemas.ts';
 import { mediaUrl } from './media.ts';
 import { linkHref } from './navigation.ts';
 
-function button(link: ApiLinkModel | undefined, cmsOrigin: string) {
+function button(link: ApiLinkModelOutput | undefined, cmsOrigin: string) {
 	if (!link?.title?.trim()) {
 		return;
 	}
@@ -55,7 +58,10 @@ export function renderMarkdown(source: string | null | undefined, cmsOrigin: str
 
 export type PageBlocksData = ReturnType<typeof renderPageBlocks>;
 
-export function renderPageBlocks(blocks: ApiBlockListModel | null | undefined, cmsOrigin: string) {
+export function renderPageBlocks(
+	blocks: ApiBlockListModelOutput | null | undefined,
+	cmsOrigin: string
+) {
 	return (blocks?.items ?? [])
 		.map(({ content: { contentType, properties } }) => {
 			switch (contentType) {

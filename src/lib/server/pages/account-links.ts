@@ -1,5 +1,5 @@
 import { getCollection } from '#lib/server/api/content.ts';
-import type { IApiContentResponseModel } from '#lib/server/api/generated/delivery.ts';
+import type { IApiContentResponseModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 
 const accountTypes = [
 	'login',
@@ -7,7 +7,7 @@ const accountTypes = [
 	'profile',
 	'forgottenPassword',
 	'resetPassword'
-] as const satisfies readonly IApiContentResponseModel['contentType'][];
+] as const satisfies readonly IApiContentResponseModelOutput['contentType'][];
 
 export async function accountLinks(homeId: string) {
 	const pages = await getCollection({

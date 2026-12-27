@@ -1,10 +1,13 @@
-import type { ApiLinkModel, SiteSettingsContentPropertiesModel } from './api/generated/delivery.ts';
+import type {
+	ApiLinkModelOutput,
+	SiteSettingsContentPropertiesModelOutput
+} from './api/generated/delivery.schemas.ts';
 import { mediaUrl } from './media.ts';
 
 export type Link = { label: string; href: string; newTab: boolean };
 export type MenuItem = Link | { id: string; label: string; children: Link[] };
 
-function destination(link: ApiLinkModel, cmsOrigin: string) {
+function destination(link: ApiLinkModelOutput, cmsOrigin: string) {
 	switch (link.linkType) {
 		case 'Content':
 			return link.route?.path;
@@ -33,7 +36,7 @@ export function validLink(href: string) {
 	return url?.protocol === 'mailto:' || url?.protocol === 'tel:';
 }
 
-export function linkHref(link: ApiLinkModel, cmsOrigin: string) {
+export function linkHref(link: ApiLinkModelOutput, cmsOrigin: string) {
 	const path = destination(link, cmsOrigin);
 	if (!path) {
 		return;
@@ -44,8 +47,8 @@ export function linkHref(link: ApiLinkModel, cmsOrigin: string) {
 	}
 }
 
-export function navigation(settings: SiteSettingsContentPropertiesModel, cmsOrigin: string) {
-	function links(items?: ApiLinkModel[] | null) {
+export function navigation(settings: SiteSettingsContentPropertiesModelOutput, cmsOrigin: string) {
+	function links(items?: ApiLinkModelOutput[] | null) {
 		const result: Link[] = [];
 		for (const item of items ?? []) {
 			const href = linkHref(item, cmsOrigin);
