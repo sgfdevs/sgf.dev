@@ -8,12 +8,14 @@ import { validLink } from '#lib/server/navigation.ts';
 import { profileRoute, profileWebsite } from './profile-links.ts';
 import { skillHref } from './skills.ts';
 
-export type MemberProfileData = Awaited<ReturnType<typeof loadMemberProfile>>['profile'];
+export type MemberProfileData = NonNullable<
+	Awaited<ReturnType<typeof loadMemberProfile>>
+>['profile'];
 
 export async function loadMemberProfile(homeId: string, path: string) {
 	const route = profileRoute(path);
 	if (!route) {
-		error(404);
+		return null;
 	}
 
 	let parentPath = route.parent;
@@ -24,18 +26,21 @@ export async function loadMemberProfile(homeId: string, path: string) {
 		parentPath = parentPath.toLowerCase();
 		parent = await getPageByPath(homeId, parentPath, { fields: 'route' }).catch(handleContentError);
 	}
-	if ([401, 403, 404].includes(parent.status)) {
+	if (parent.status === 404) {
+		return null;
+	}
+	if ([401, 403].includes(parent.status)) {
 		error(404);
 	}
 	if (parent.status !== 200) {
 		error(503, 'Content is temporarily unavailable');
 	}
 	const root = parent.data;
-	if (
-		root.contentType !== 'memberProfile' ||
-		root.route.path?.replace(/\/?$/, '/') !== parentPath
-	) {
+	if (root.route.path?.replace(/\/?$/, '/') !== parentPath) {
 		error(404);
+	}
+	if (root.contentType !== 'memberProfile') {
+		return null;
 	}
 
 	const candidate = parentPath + route.username + '/';

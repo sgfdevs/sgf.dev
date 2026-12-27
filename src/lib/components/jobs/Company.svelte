@@ -32,7 +32,7 @@
 			</a>
 		{/if}
 	</div>
-	<div class="image w-3/4 flex-auto lg:w-2/5">
+	<div class="image w-3/4 flex-auto lg:w-2/5" data-sveltekit-reload>
 		{#if company.embed}
 			{@html company.embed}
 		{:else if company.featuredImage}
@@ -69,7 +69,7 @@
 					{#each socials as social}
 						{#if social.href}
 							<li class="my-2">
-								<a href={social.href}>
+								<a href={social.href} data-sveltekit-reload>
 									<i
 										aria-hidden="true"
 										data-icon={social.icon}
@@ -84,7 +84,7 @@
 			</div>
 		</div>
 		<div class="flex w-full flex-wrap lg:w-[66%] lg:flex-col lg:pr-8">
-			<div class="w-full">
+			<div class="w-full" data-sveltekit-reload>
 				<h3>Biography</h3>
 				{@html company.biography}
 			</div>

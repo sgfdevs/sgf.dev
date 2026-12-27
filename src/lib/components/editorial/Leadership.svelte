@@ -29,7 +29,10 @@
 				<h3 class="text-base leading-[30px] font-normal tracking-[1.78px] text-sky-blue uppercase">
 					{officer.title}
 				</h3>
-				<div class="bio editorial my-4 text-base text-black [&_p_a]:text-black [&_p_a]:underline">
+				<div
+					class="bio editorial my-4 text-base text-black [&_p_a]:text-black [&_p_a]:underline"
+					data-sveltekit-reload
+				>
 					{@html officer.bio}
 				</div>
 			</li>

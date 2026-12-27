@@ -8,6 +8,7 @@
 {#snippet button(link: Link, classes: string)}
 	<a
 		href={link.href}
+		data-sveltekit-reload={link.external}
 		target={link.newTab ? '_blank' : undefined}
 		rel={link.newTab ? 'noopener' : undefined}
 		class="inline-flex h-10 items-center rounded-[25.5px] px-6 text-[14px] font-semibold {classes}"
@@ -17,7 +18,7 @@
 {/snippet}
 
 {#if blocks.length}
-	<div class="editorial [&_a]:outline-none">
+	<div class="editorial [&_a]:outline-none" data-sveltekit-reload>
 		{#each blocks as block}
 			{#if block.contentType === 'hero'}
 				<section class="hero relative min-h-[353px] overflow-x-hidden rounded-[20px] text-white">

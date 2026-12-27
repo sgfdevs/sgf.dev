@@ -4,7 +4,7 @@ import type {
 } from './api/generated/delivery.schemas.ts';
 import { mediaUrl } from './media.ts';
 
-export type Link = { label: string; href: string; newTab: boolean };
+export type Link = { label: string; href: string; newTab: boolean; external: boolean };
 export type MenuItem = Link | { id: string; label: string; children: Link[] };
 
 function destination(link: ApiLinkModelOutput, cmsOrigin: string) {
@@ -56,7 +56,8 @@ export function navigation(settings: SiteSettingsContentPropertiesModelOutput, c
 				result.push({
 					href,
 					label: item.title?.trim() ? item.title : href,
-					newTab: item.target === '_blank'
+					newTab: item.target === '_blank',
+					external: item.linkType === 'External'
 				});
 			}
 		}

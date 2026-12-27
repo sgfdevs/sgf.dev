@@ -4,6 +4,7 @@ import { logout, submitAccount } from './account/actions.server.ts';
 import { saveProfile } from './account/profile.server.ts';
 import { selectPageLoader } from './page-loader.server.ts';
 import { resolvePage } from './resolve-page.server.ts';
+import { resolveShortcut } from './shortcut.server.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const trailingSlash = 'ignore';
@@ -27,7 +28,8 @@ export const load = (async (event) => {
 	const layout = await event.parent();
 	const page = await resolvePage(layout.homeId, path);
 	if (page === null) {
-		return loadMemberProfile(layout.homeId, path);
+		const profile = await loadMemberProfile(layout.homeId, path);
+		return profile ?? resolveShortcut(path, layout, event);
 	}
 
 	const loadPage = selectPageLoader(page, layout, event);

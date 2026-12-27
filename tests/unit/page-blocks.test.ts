@@ -178,7 +178,8 @@ test('preserves hero and card order, resolves published buttons and skips empty 
 	assert.deepEqual(blocks[0]?.button, {
 		href: '/events/?type=local#today',
 		label: 'More',
-		newTab: true
+		newTab: true,
+		external: false
 	});
 	const rendered = blocks[1]?.cards;
 	assert.deepEqual(
@@ -187,5 +188,6 @@ test('preserves hero and card order, resolves published buttons and skips empty 
 	);
 	assert.equal(rendered?.[0]?.featured, true);
 	assert.equal(rendered?.[0]?.button?.href, '#top');
+	assert.equal(rendered?.[0]?.button?.external, true);
 	assert.equal(rendered?.[1]?.button, undefined);
 });
