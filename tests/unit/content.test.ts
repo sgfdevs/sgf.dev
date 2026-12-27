@@ -1,11 +1,11 @@
-import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
-import { test } from 'node:test';
-import { setImmediate } from 'node:timers/promises';
 import type {
 	EventContentModel,
 	GroupContentResponseModel
 } from '#lib/server/api/generated/delivery.ts';
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { test } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 
 const env = registerHooks({
 	resolve(specifier, context, next) {
