@@ -384,6 +384,19 @@ test('site-wide logout clears the identity and redirects home only after CMS suc
 	assert.equal(event.cookies.get(`${identity}C1`), undefined);
 });
 
+test('logout signs out before reading settings and falls back to the local root', async () => {
+	const event = post('/events/?/logout');
+	event.cookies.set(identity, 'prior');
+	const fetch = vi
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }))
+		.mockImplementation(async () => new Response(null, { status: 503 }));
+
+	await assert.rejects(logout(event), { status: 303, location: '/' });
+	assert.equal(new Request(...fetch.mock.calls[0]).url, 'https://cms.test/api/account/logout');
+	assert.equal(event.cookies.get(identity), undefined);
+});
+
 test('login preserves a CMS rate limit response', async () => {
 	mockCms(() => new Response(null, { status: 429 }));
 	await assert.rejects(submitAccount(post('/enter/'), 'login'), { status: 429 });
