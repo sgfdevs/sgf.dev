@@ -13,7 +13,8 @@
 	"include": [
 		"src",
 		"scripts",
-		"tests/unit",
+		"tests",
+		"playwright.config.ts",
 		"vite.config.ts",
 		"vitest.config.ts",
 		"vitest.unit.config.ts",

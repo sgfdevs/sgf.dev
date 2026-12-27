@@ -3,6 +3,7 @@ node_modules/
 build/
 storybook-static/
 coverage/
+test-results/
 .env
 .env.*
 !.env.example
