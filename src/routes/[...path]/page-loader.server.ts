@@ -1,11 +1,11 @@
 import { error } from '@sveltejs/kit';
 import { imageSource } from '#lib/server/media.ts';
-import { renderPageBlocks } from '#lib/server/page-blocks.ts';
 import { loadCompany, loadJob, loadJobs } from '#lib/server/pages/details.ts';
 import { loadDirectory } from '#lib/server/pages/directory.ts';
 import { groupDetails, groupListing } from '#lib/server/pages/groups.ts';
 import type { LayoutServerData } from '../$types';
 import { loadAccountPage } from './account/load-page.server.ts';
+import { renderPageBlocks } from './blocks/page-blocks.server.ts';
 import { loadHome } from './home.server.ts';
 import { loadLeadership } from './leadership.server.ts';
 import type { ResolvedPage } from './resolve-page.server.ts';

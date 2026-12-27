@@ -2,7 +2,6 @@
 	import { page } from '$app/state';
 	import { getAccount } from '#lib/account.ts';
 	import Leadership from '#lib/components/editorial/Leadership.svelte';
-	import PageBlocks from '#lib/components/editorial/PageBlocks.svelte';
 	import CommunityBanner from '#lib/components/home/CommunityBanner.svelte';
 	import Company from '#lib/components/jobs/Company.svelte';
 	import Job from '#lib/components/jobs/Job.svelte';
@@ -16,6 +15,7 @@
 	import MemberProfile from '#lib/components/members/MemberProfile.svelte';
 	import AccountForm from './account/AccountForm.svelte';
 	import ProfileForm from './account/ProfileForm.svelte';
+	import PageBlocks from './blocks/PageBlocks.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
