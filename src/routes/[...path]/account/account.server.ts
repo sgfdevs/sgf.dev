@@ -1,17 +1,8 @@
 import { error, type RequestEvent } from '@sveltejs/kit';
 import { accountClient, hasMemberCookie } from '#lib/server/api/account.ts';
-import { getSiteSettings, handleContentError } from '#lib/server/api/content.ts';
 import type { IApiContentRouteModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import type { accountLinks } from '#lib/server/pages/account-links.ts';
-
-export async function siteSettings() {
-	const result = await getSiteSettings().catch(handleContentError);
-	if (result.status !== 200 || !result.data) {
-		error(503, 'Site settings are temporarily unavailable');
-	}
-	return result.data;
-}
 
 export function accountUnavailable(): never {
 	error(503, 'Accounts are temporarily unavailable');
