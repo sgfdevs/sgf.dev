@@ -311,6 +311,22 @@ export const MemberProfileResult = zod.object({
 
 export type MemberProfileResult = zod.input<typeof MemberProfileResult>;
 export type MemberProfileResultOutput = zod.output<typeof MemberProfileResult>;
+
+export const RedirectRequest = zod.object({
+	path: zod.string(),
+	query: zod.string()
+});
+
+export type RedirectRequest = zod.input<typeof RedirectRequest>;
+export type RedirectRequestOutput = zod.output<typeof RedirectRequest>;
+
+export const RedirectResponse = zod.object({
+	location: zod.string(),
+	permanent: zod.boolean()
+});
+
+export type RedirectResponse = zod.input<typeof RedirectResponse>;
+export type RedirectResponseOutput = zod.output<typeof RedirectResponse>;
 export const PostApiAccountImageBody = zod.object({
 	image: zod.instanceof(Blob).optional()
 });
