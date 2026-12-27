@@ -18,11 +18,13 @@
 		"api-client:generate": "orval",
 		"api-client:sync": "npm run openapi:fetch && npm run api-client:generate",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-		"test": "npm run test:unit && npm run test:component",
+		"test": "npm run test:unit && npm run test:component && npm run build && playwright test",
 		"test:unit": "vitest run --config vitest.unit.config.ts",
 		"storybook": "storybook dev --host 127.0.0.1 --port 6006 --no-version-updates",
 		"build-storybook": "storybook build",
 		"test:component": "vitest run --project storybook",
+		"test:integration": "playwright test tests/integration",
+		"test:e2e": "playwright test tests/e2e",
 		"lint": "oxlint . && oxfmt --check .",
 		"format": "oxfmt --write ."
 	},
@@ -41,6 +43,7 @@
 		"sanitize-html": "^2.19.0"
 	},
 	"devDependencies": {
+		"@playwright/test": "1.66.1",
 		"@storybook/addon-a11y": "11.1.0",
 		"@storybook/addon-vitest": "11.1.0",
 		"@storybook/sveltekit": "11.1.0",
@@ -55,7 +58,6 @@
 		"orval": "^8.55.0",
 		"oxfmt": "^0.84.0",
 		"oxlint": "^1.99.0",
-		"playwright": "1.66.1",
 		"storybook": "11.1.0",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
