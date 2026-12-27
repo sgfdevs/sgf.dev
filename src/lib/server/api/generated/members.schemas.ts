@@ -198,6 +198,9 @@ export type ProfileUpdateRequest = zod.input<typeof ProfileUpdateRequest>;
 export type ProfileUpdateRequestOutput = zod.output<typeof ProfileUpdateRequest>;
 
 export const registerModelUsernameRegExp = new RegExp('^[a-zA-Z0-9]*$');
+export const registerModelPasswordMin = 0;
+export const registerModelPasswordMax = 256;
+
 export const registerModelPasswordRegExp = new RegExp(
 	'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$'
 );
@@ -208,12 +211,19 @@ export const RegisterModel = zod.object({
 	lastName: zod.string(),
 	email: zod.string(),
 	username: zod.string().regex(registerModelUsernameRegExp),
-	password: zod.string().regex(registerModelPasswordRegExp),
+	password: zod
+		.string()
+		.min(registerModelPasswordMin)
+		.max(registerModelPasswordMax)
+		.regex(registerModelPasswordRegExp),
 	challengeQuestion: zod.string().regex(registerModelChallengeQuestionRegExp)
 });
 
 export type RegisterModel = zod.input<typeof RegisterModel>;
 export type RegisterModelOutput = zod.output<typeof RegisterModel>;
+
+export const resetPasswordModelPasswordMin = 0;
+export const resetPasswordModelPasswordMax = 256;
 
 export const resetPasswordModelPasswordRegExp = new RegExp(
 	'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$'
@@ -222,7 +232,11 @@ export const resetPasswordModelPasswordRegExp = new RegExp(
 export const ResetPasswordModel = zod.object({
 	memberId: zod.string(),
 	token: zod.string(),
-	password: zod.string().regex(resetPasswordModelPasswordRegExp),
+	password: zod
+		.string()
+		.min(resetPasswordModelPasswordMin)
+		.max(resetPasswordModelPasswordMax)
+		.regex(resetPasswordModelPasswordRegExp),
 	confirmPassword: zod.string()
 });
 
