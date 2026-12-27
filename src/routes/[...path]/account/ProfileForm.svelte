@@ -141,7 +141,7 @@
 	<div class="field">
 		<div class="label" aria-hidden="true">{label}</div>
 		<div class="sgf_toggle input">
-			<input type="checkbox" {name} id={name} value="true" {checked} />
+			<input class="sr-only" type="checkbox" {name} id={name} value="true" {checked} />
 			<label for={name}>{label}</label>
 		</div>
 		{@render validation(name)}
@@ -248,7 +248,6 @@
 			width: 27px;
 			height: 27px;
 			background: url('/images/checkbox_unchecked.svg');
-			outline: none;
 			margin-right: 10px;
 			flex-shrink: 0;
 			align-self: flex-start;
@@ -260,10 +259,6 @@
 	}
 
 	.sgf_toggle {
-		input {
-			display: none;
-		}
-
 		label {
 			margin-top: 5px;
 			position: relative;
@@ -273,7 +268,12 @@
 			background: #f0f0f0;
 			border-radius: 32px;
 			cursor: pointer;
-			transition: 0.3s;
+			transition: background-color 0.3s;
+		}
+
+		input:focus-visible + label {
+			outline: 2px solid var(--color-navy);
+			outline-offset: 4px;
 		}
 
 		label::after {
