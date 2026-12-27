@@ -176,6 +176,14 @@ export const getSiteSettings = cachedContent(async (client) => {
 	};
 });
 
+export async function siteSettings() {
+	const result = await getSiteSettings().catch(handleContentError);
+	if (result.status !== 200 || !result.data) {
+		error(503, 'Site settings are temporarily unavailable');
+	}
+	return result.data;
+}
+
 export function handleContentError(cause: unknown): never {
 	if (cause instanceof SyntaxError || cause instanceof ZodError) {
 		error(502, 'Invalid CMS response');

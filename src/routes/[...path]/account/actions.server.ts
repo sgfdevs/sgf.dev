@@ -1,12 +1,12 @@
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { accountClient, hasMemberCookie } from '#lib/server/api/account.ts';
+import { siteSettings } from '#lib/server/api/content.ts';
 import { accountLinks } from '#lib/server/pages/account-links.ts';
 import {
 	accountUnavailable,
 	destination,
 	isAccountPage,
-	setAccountMessage,
-	siteSettings
+	setAccountMessage
 } from './account.server.ts';
 import { fields, type AccountKind } from './validation.ts';
 

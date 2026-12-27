@@ -1,8 +1,8 @@
 import { CMS_URL, SEARCH_INDEXING_ENABLED } from '$app/env/private';
+import { siteSettings } from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { navigation, validLink } from '#lib/server/navigation.ts';
 import { accountLinks } from '#lib/server/pages/account-links.ts';
-import { siteSettings } from './[...path]/account/account.server.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load = (async (event) => {
