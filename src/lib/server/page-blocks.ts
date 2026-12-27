@@ -3,22 +3,17 @@ import type {
 	ApiLinkModelOutput
 } from './api/generated/delivery.schemas.ts';
 import { renderMarkdown, sanitizeContent } from './content-html.ts';
-import { linkHref } from './navigation.ts';
+import { resolveLink } from './navigation.ts';
 
 function button(link: ApiLinkModelOutput | undefined, cmsOrigin: string) {
 	if (!link?.title?.trim()) {
 		return;
 	}
-	const href = linkHref(link, cmsOrigin);
-	if (!href || (link.linkType !== 'External' && /^[#?]/.test(href))) {
+	const resolved = resolveLink(link, cmsOrigin);
+	if (!resolved || (!resolved.external && /^[#?]/.test(resolved.href))) {
 		return;
 	}
-	return {
-		href,
-		label: link.title,
-		newTab: link.target === '_blank',
-		external: link.linkType === 'External'
-	};
+	return { ...resolved, label: link.title };
 }
 
 export type PageBlocksData = ReturnType<typeof renderPageBlocks>;
