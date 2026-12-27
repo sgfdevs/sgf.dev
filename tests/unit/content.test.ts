@@ -1,3 +1,7 @@
+import type {
+	EventContentModel,
+	GroupContentResponseModel
+} from '#lib/server/api/generated/delivery.ts';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
@@ -16,6 +20,8 @@ const env = registerHooks({
 });
 const { getCollection, getContent, getPageByPath, getSiteSettings } =
 	await import('../../src/lib/server/api/content.ts');
+const { devNight } = await import('../../src/lib/server/pages/dev-night.ts');
+const { groupDetails } = await import('../../src/lib/server/pages/groups.ts');
 const { getSkillFilters } = await import('../../src/lib/server/pages/directory.ts');
 const { cachedContent } = await import('../../src/lib/server/api/cached-content.ts');
 const { loadMemberProfile } = await import('../../src/lib/server/pages/profile.ts');
@@ -430,6 +436,225 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		await assert.rejects(read(), { status: 502 });
 	});
 }
+
+const group: GroupContentResponseModel = {
+	...page,
+	id: crypto.randomUUID(),
+	contentType: 'group',
+	createDate: '',
+	updateDate: '',
+	cultures: null,
+	properties: {}
+};
+
+const upcoming: EventContentModel = {
+	...page,
+	id: crypto.randomUUID(),
+	contentType: 'event',
+	createDate: '',
+	updateDate: '',
+	properties: { date: '2099-01-01T18:00:00' }
+};
+
+function collection(items: unknown[], total = items.length) {
+	return Response.json({ items, total });
+}
+
+test('Dev Night requests children of the next event with Meetup links', async (t) => {
+	const meetup = 'https://meetup.test/opening';
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		const params = new URL(url).searchParams;
+		assert.equal(params.get('fetch'), `children:${upcoming.id}`);
+		assert.deepEqual(params.getAll('filter'), ['contentType:presentation']);
+		assert.equal(params.get('fields'), 'properties[group,presenters,meetupURL]');
+		return collection([
+			{ ...page, contentType: 'presentation', properties: { meetupURL: meetup } }
+		]);
+	});
+
+	const night = await devNight([upcoming]);
+	assert.equal(night?.talks[0]?.meetup, meetup);
+});
+
+const guest = {
+	content: { contentType: 'nonMemberPresenter', properties: { presenterName: 'Guest' } }
+};
+
+test('group talks follow event dates and preserve CMS order across presentation pages', async (t) => {
+	const first = { ...upcoming, name: 'First' };
+	const last = {
+		...event,
+		id: crypto.randomUUID(),
+		name: 'Last',
+		properties: { date: '2099-04-01T18:00:00' }
+	};
+	const expired = {
+		...event,
+		id: crypto.randomUUID(),
+		properties: { date: '2000-01-01T18:00:00' }
+	};
+	const member = { name: 'Ada', imageUrl: '/media/ada.jpg', tags: ['Volunteer'] };
+	const picker = { content: { contentType: 'presenterPicker', properties: { member } } };
+	const presenters = { items: [picker, guest] };
+	const properties = { group: [{ id: group.id }], parentEventId: first.id };
+	const otherGroup = [{ id: crypto.randomUUID() }];
+	const talks = [
+		{ name: 'Later', properties: { ...properties, parentEventId: last.id } },
+		{ name: 'Opening', properties: { ...properties, presenters } },
+		{ name: 'Other group', properties: { ...properties, group: otherGroup } },
+		{ name: 'Closing', properties }
+	].map((talk) => ({
+		...talk,
+		id: crypto.randomUUID(),
+		contentType: 'presentation',
+		route: page.route
+	}));
+
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		const params = new URL(url).searchParams;
+		if (params.get('fetch') === `descendants:${homeId}`) {
+			return collection([last, expired, first]);
+		}
+		assert.equal(params.get('fetch'), `eventPresentations:${first.id},${last.id}`);
+		assert.deepEqual(params.getAll('filter'), ['contentType:presentation']);
+		assert.deepEqual(params.getAll('sort'), ['sortOrder:asc']);
+		assert.equal(params.get('fields'), 'properties[group,presenters]');
+		assert.equal(params.has('cache'), false);
+		const skip = Number(params.get('skip'));
+		return collection(talks.slice(skip, skip + 2), talks.length);
+	});
+
+	const { presentations } = await groupDetails(group);
+	assert.deepEqual(presentations, [
+		{
+			title: 'Opening',
+			event: 'First',
+			primary: { name: 'Ada', image: 'http://cms.test/media/ada.jpg', tags: ['Volunteer'] },
+			names: ['Ada', 'Guest']
+		},
+		{ title: 'Closing', event: 'First', primary: undefined, names: [] },
+		{ title: 'Later', event: 'Last', primary: undefined, names: [] }
+	]);
+});
+
+test('group presentation requests include at most 40 upcoming events and skip empty batches', async (t) => {
+	const events = Array.from({ length: 41 }, (_, index) => ({
+		...upcoming,
+		id: crypto.randomUUID(),
+		name: `Event ${index + 1}`
+	}));
+	const ids = events.map(({ id }) => id);
+	const fullBatch = `eventPresentations:${ids.slice(0, 40).join(',')}`;
+	const lastBatch = `eventPresentations:${ids[40]}`;
+	const lastTalk = {
+		...page,
+		contentType: 'presentation',
+		name: 'Final talk',
+		properties: {
+			group: [{ id: group.id }],
+			parentEventId: ids[40],
+			presenters: { items: [guest] }
+		}
+	};
+	const expectedTalk = {
+		title: 'Final talk',
+		event: 'Event 41',
+		primary: { name: 'Guest', image: undefined, tags: [] },
+		names: ['Guest']
+	};
+	const request = t.mock.method(globalThis, 'fetch');
+	for (const { count, expected, talks } of [
+		{ count: 0, expected: [], talks: [] },
+		{ count: 40, expected: [fullBatch], talks: [] },
+		{ count: 41, expected: [fullBatch, lastBatch], talks: [expectedTalk] }
+	]) {
+		const batches: (string | null)[] = [];
+		request.mock.mockImplementation(async (input) => {
+			const query = new URL(new Request(input).url).searchParams.get('fetch');
+			if (query === `descendants:${homeId}`) {
+				return collection(events.slice(0, count));
+			}
+			batches.push(query);
+			return collection(query === lastBatch ? [lastTalk] : []);
+		});
+		const { presentations } = await groupDetails(group);
+		assert.deepEqual(batches, expected, `${count} upcoming events`);
+		assert.deepEqual(presentations, talks, `talks for ${count} events`);
+	}
+});
+
+test('group presentation batches omit unpublished events on the next read', async (t) => {
+	const retained = upcoming;
+	const removed = { ...retained, id: crypto.randomUUID() };
+	let published = [removed, retained];
+	const batches: (string | null)[] = [];
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		const params = new URL(url).searchParams;
+		const query = params.get('fetch');
+		if (query === `descendants:${homeId}`) {
+			assert.equal(params.has('cache'), false);
+			return collection(published);
+		}
+		batches.push(query);
+		return collection([]);
+	});
+
+	await groupDetails(group);
+	published = [retained];
+	await groupDetails(group);
+	assert.deepEqual(batches, [
+		`eventPresentations:${removed.id},${retained.id}`,
+		`eventPresentations:${retained.id}`
+	]);
+});
+
+for (const { name, items, status } of [
+	{ name: 'an empty batch', items: [], status: 200 },
+	{ name: 'a batch containing an event', items: [upcoming], status: 502 }
+]) {
+	test(`group details show a new talk on the next read after ${name}`, async (t) => {
+		const talk = {
+			...page,
+			contentType: 'presentation',
+			name: 'Opening',
+			properties: { group: [{ id: group.id }], parentEventId: upcoming.id }
+		};
+		let batch = collection(items);
+		t.mock.method(globalThis, 'fetch', async (url: string) => {
+			const query = new URL(url).searchParams.get('fetch');
+			return query === `descendants:${homeId}` ? collection([upcoming]) : batch;
+		});
+
+		if (status === 200) {
+			assert.deepEqual((await groupDetails(group)).presentations, []);
+		} else {
+			await assert.rejects(groupDetails(group), { status });
+		}
+
+		batch = collection([talk]);
+		const { presentations } = await groupDetails(group);
+		assert.deepEqual(presentations, [
+			{ title: talk.name, event: upcoming.name, primary: undefined, names: [] }
+		]);
+	});
+}
+
+test('group talks require a parent in the requested batch and propagate outages', async (t) => {
+	let response = new Response(null, { status: 500 });
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		const query = new URL(url).searchParams.get('fetch');
+		return query === `descendants:${homeId}` ? collection([upcoming]) : response;
+	});
+	await assert.rejects(groupDetails(group), { status: 503 });
+	response = new Response(null, { status: 400 });
+	await assert.rejects(groupDetails(group), { status: 503 });
+
+	for (const parentEventId of [undefined, 'invalid', crypto.randomUUID()]) {
+		const properties = { group: [{ id: group.id }], parentEventId };
+		response = collection([{ ...page, contentType: 'presentation', properties }]);
+		await assert.rejects(groupDetails(group), { status: 502 }, `parent: ${parentEventId}`);
+	}
+});
 
 test('member pickers follow approval changes without falling back to stale people', async (t) => {
 	const request = t.mock.method(globalThis, 'fetch');

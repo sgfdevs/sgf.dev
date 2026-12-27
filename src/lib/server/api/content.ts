@@ -233,7 +233,28 @@ export const getPageByPath = cachedContent(
 	}
 );
 
-async function readContent({ delivery }: ContentClient, params: GetContentParams) {
+const eventPresentationsPrefix = 'eventPresentations:';
+
+type ContentQuery = GetContentParams & { cache?: 'no-store' };
+
+export function devNightPresentationQuery(eventId: string): ContentQuery {
+	return {
+		fetch: `children:${eventId}`,
+		filter: ['contentType:presentation'],
+		fields: 'properties[group,presenters,meetupURL]'
+	};
+}
+
+export function groupPresentationBatchQuery(eventIds: string[]): ContentQuery {
+	return {
+		fetch: `${eventPresentationsPrefix}${eventIds.join(',')}`,
+		filter: ['contentType:presentation'],
+		fields: 'properties[group,presenters]',
+		cache: 'no-store'
+	};
+}
+
+async function readContent({ delivery }: ContentClient, { cache, ...params }: ContentQuery) {
 	const result = await delivery.getContent(params);
 	if (result.status !== 200) {
 		return result;
@@ -257,12 +278,18 @@ async function readContent({ delivery }: ContentClient, params: GetContentParams
 	if (!page.items.every(validContent)) {
 		error(502, 'Invalid CMS response');
 	}
-	return { ...result, cacheable: page.items.every(canCache) };
+	if (
+		params.fetch?.startsWith(eventPresentationsPrefix) &&
+		page.items.some((item) => item.contentType !== 'presentation')
+	) {
+		error(502, 'Invalid CMS response');
+	}
+	return { ...result, cacheable: cache !== 'no-store' && page.items.every(canCache) };
 }
 
 export const getContent = cachedContent(readContent);
 
-export async function getCollection(params: GetContentParams) {
+export async function getCollection(params: ContentQuery) {
 	const items: IApiContentResponseModel[] = [];
 	while (true) {
 		const result = await getContent({

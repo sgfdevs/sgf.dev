@@ -1,12 +1,15 @@
 import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
-import { getCollection } from '#lib/server/api/content.ts';
-import type { GroupContentResponseModel } from '#lib/server/api/generated/delivery.ts';
+import { getCollection, groupPresentationBatchQuery } from '#lib/server/api/content.ts';
+import type {
+	GroupContentResponseModel,
+	PresentationContentResponseModel
+} from '#lib/server/api/generated/delivery.ts';
 import { imageSource, mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { renderMarkdown } from '#lib/server/page-blocks.ts';
 import { skills } from './skills.ts';
-import { presentationQuery, presenters, upcomingEvents } from './events.ts';
+import { presenters, upcomingEvents } from './events.ts';
 
 export type GroupsData = Awaited<ReturnType<typeof groupListing>>;
 
@@ -41,21 +44,44 @@ export async function groupListing(id: string, hostGroupId?: string) {
 	return groups;
 }
 
-async function eventPresentations(event: { id: string; name?: string | null }, groupId: string) {
-	const items = await getCollection(presentationQuery(event.id));
-	const talks = [];
-	for (const item of items) {
-		if (item.contentType !== 'presentation' || item.properties?.group?.[0]?.id !== groupId) {
-			continue;
+const eventBatchSize = 40;
+
+async function presentationsByEvent(eventIds: string[]) {
+	const items = await getCollection(groupPresentationBatchQuery(eventIds));
+	const presentations = items.filter((item) => item.contentType === 'presentation');
+	return Map.groupBy(presentations, ({ properties }) => {
+		const parentId = properties?.parentEventId;
+		if (!parentId || !eventIds.includes(parentId)) {
+			error(502, 'Invalid CMS response');
 		}
-		const people = presenters(item.properties.presenters, CMS_URL);
-		const primary = people[0];
-		talks.push({
-			title: item.name,
-			event: event.name,
-			primary: primary && { name: primary.name, image: primary.image, tags: primary.tags },
-			names: people.map((person) => person.name)
-		});
+		return parentId;
+	});
+}
+
+function groupTalk(item: PresentationContentResponseModel, eventName: string | null | undefined) {
+	const people = presenters(item.properties?.presenters, CMS_URL);
+	const [first] = people;
+	return {
+		title: item.name,
+		event: eventName,
+		primary: first && { name: first.name, image: first.image, tags: first.tags },
+		names: people.map((person) => person.name)
+	};
+}
+
+async function groupPresentations(events: ReturnType<typeof upcomingEvents>, groupId: string) {
+	const talks = [];
+	for (let start = 0; start < events.length; start += eventBatchSize) {
+		const batch = events.slice(start, start + eventBatchSize);
+		const byEvent = await presentationsByEvent(batch.map((event) => event.id));
+
+		for (const event of batch) {
+			for (const item of byEvent.get(event.id) ?? []) {
+				if (item.properties?.group?.[0]?.id === groupId) {
+					talks.push(groupTalk(item, event.name));
+				}
+			}
+		}
 	}
 	return talks;
 }
@@ -66,11 +92,10 @@ export async function groupDetails(group: GroupContentResponseModel) {
 	const items = await getCollection({
 		fetch: `descendants:${group.route.startItem.id}`,
 		filter: ['contentType:event,directory'],
-		fields: 'properties[date]'
+		fields: 'properties[date]',
+		cache: 'no-store'
 	});
-	const presentations = await Promise.all(
-		upcomingEvents(items).map((event) => eventPresentations(event, group.id))
-	);
+	const presentations = await groupPresentations(upcomingEvents(items), group.id);
 	const props = group.properties;
 	const directory = items.find((item) => item.contentType === 'directory')?.route;
 	const website = props?.websiteUrl && validLink(props.websiteUrl) ? props.websiteUrl : null;
@@ -91,7 +116,7 @@ export async function groupDetails(group: GroupContentResponseModel) {
 		website,
 		socials,
 		skills: skills(props?.skillTags, directory) ?? [],
-		presentations: presentations.flat(),
+		presentations,
 		leaders: (props?.leaders ?? []).map(({ name, city, state, imageUrl, tags }) => ({
 			name,
 			image: mediaUrl(imageUrl, CMS_URL),
