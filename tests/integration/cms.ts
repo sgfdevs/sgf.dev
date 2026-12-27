@@ -6,13 +6,22 @@ const content = '/umbraco/delivery/api/v2/content';
 const itemPrefix = `${content}/item/`;
 const startItem = { id: crypto.randomUUID(), path: 'home' };
 
+const contentDefaults = {
+	createDate: '2025-01-01T00:00:00Z',
+	updateDate: '2025-01-01T00:00:00Z',
+	cultures: {},
+	properties: {}
+};
+
 const home = {
+	...contentDefaults,
 	id: startItem.id,
 	contentType: 'home',
 	name: 'Home',
 	route: { path: '/', startItem }
 };
 const settings = {
+	...contentDefaults,
 	id: crypto.randomUUID(),
 	contentType: 'siteSettings',
 	route: { path: null, startItem },
@@ -24,18 +33,21 @@ const settings = {
 };
 const accountPages = [
 	{
+		...contentDefaults,
 		id: crypto.randomUUID(),
 		contentType: 'login',
 		name: 'Sign in',
 		route: { path: '/sign-in/', startItem }
 	},
 	{
+		...contentDefaults,
 		id: crypto.randomUUID(),
 		contentType: 'forgottenPassword',
 		name: 'Forgotten password',
 		route: { path: '/recover/', startItem }
 	},
 	{
+		...contentDefaults,
 		id: crypto.randomUUID(),
 		contentType: 'resetPassword',
 		name: 'Reset password',
@@ -45,6 +57,7 @@ const accountPages = [
 const pages = [
 	...accountPages,
 	{
+		...contentDefaults,
 		id: crypto.randomUUID(),
 		contentType: 'page',
 		name: 'Community handbook',
@@ -52,6 +65,7 @@ const pages = [
 		properties: { titleTag: null, description: null, blocks: null }
 	},
 	{
+		...contentDefaults,
 		id: crypto.randomUUID(),
 		contentType: 'directory',
 		name: 'Team',

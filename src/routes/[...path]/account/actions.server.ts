@@ -1,6 +1,5 @@
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { accountClient, hasMemberCookie } from '#lib/server/api/account.ts';
-import type { ValidationProblemDetailsErrors } from '#lib/server/api/generated/members.ts';
 import { accountLinks } from '#lib/server/pages/account-links.ts';
 import {
 	accountUnavailable,
@@ -97,8 +96,8 @@ function sendForm(
 	}
 }
 
-function validationFailure(kind: AccountKind, problems: ValidationProblemDetailsErrors) {
-	const errors: ValidationProblemDetailsErrors = {};
+function validationFailure(kind: AccountKind, problems: Record<string, string[]>) {
+	const errors: Record<string, string[]> = {};
 	for (const name of ['', ...fields[kind]]) {
 		const camelName = name.slice(0, 1).toLowerCase() + name.slice(1);
 		const messages = problems[name] ?? problems[camelName];

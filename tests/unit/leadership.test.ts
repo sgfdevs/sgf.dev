@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { PublicMember } from '#lib/server/api/generated/delivery.ts';
+import type { PublicMemberOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { leadershipMembers } from '#lib/server/pages/leadership.ts';
 
 const cmsOrigin = 'https://cms.example.org';
-const member: PublicMember = {
+const member: PublicMemberOutput = {
 	name: 'Avery',
 	username: 'Avery42',
 	firstName: null,

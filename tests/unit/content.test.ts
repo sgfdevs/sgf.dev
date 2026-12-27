@@ -1,7 +1,8 @@
 import type {
-	EventContentModel,
-	GroupContentResponseModel
-} from '#lib/server/api/generated/delivery.ts';
+	EventContentModelOutput,
+	GroupContentResponseModelOutput,
+	PublicMemberOutput
+} from '#lib/server/api/generated/delivery.schemas.ts';
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { test, vi } from 'vitest';
@@ -22,18 +23,23 @@ vi.mock('$app/env/private', () => ({ CMS_URL: 'http://cms.test' }));
 
 const homeId = crypto.randomUUID();
 const startItem = { id: homeId, path: 'renamed' };
-const home = { contentType: 'home', id: homeId, route: { path: '/', startItem } };
 const page = {
 	id: crypto.randomUUID(),
 	contentType: 'page',
 	name: 'Published',
-	route: { path: '/published/', startItem }
+	createDate: '2026-01-02T00:01:00-06:00',
+	updateDate: '2026-01-02T00:02:00-06:00',
+	route: { path: '/published/', startItem },
+	cultures: null,
+	properties: {}
 };
-const job = { ...page, contentType: 'job', createDate: '2026-01-02T00:01:00-06:00' };
+const home = { ...page, contentType: 'home', id: homeId, route: { path: '/', startItem } };
+const job = { ...page, contentType: 'job' };
 const event = { ...page, contentType: 'event' };
 const sponsor = { ...page, contentType: 'company', properties: { isSponsor: true } };
 const empty = { items: [], total: 0 };
 const settings = {
+	...page,
 	id: crypto.randomUUID(),
 	contentType: 'siteSettings',
 	route: { path: null, startItem },
@@ -156,7 +162,7 @@ test('the published Home GUID scopes both the Delivery request and the page cach
 	vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, options) => {
 		const id = new Headers(options?.headers).get('Start-Item');
 		requested.push(id);
-		return Response.json({ ...page, route: { path: '/same/', startItem: { id } } });
+		return Response.json({ ...page, route: { path: '/same/', startItem: { ...startItem, id } } });
 	});
 	await getPageByPath(home.id, '/same/');
 	await getPageByPath(home.id, '/same/');
@@ -214,7 +220,7 @@ test('rejects malformed content before caching pages and collections', async () 
 	const cases = {
 		'invalid content ID': { ...page, id: 'invalid' },
 		'boolean route': { ...page, route: true },
-		'missing job creation date': { ...page, contentType: 'job' },
+		'missing job creation date': { ...job, createDate: undefined },
 		'non-ISO job calendar': { ...job, createDate: '2026-01-02[u-ca=hebrew]' },
 		'event date outside CMS range': { ...event, properties: { date: '+275760-09-13T23:00:00' } },
 		'null job path': { ...job, route: { ...page.route, path: null } },
@@ -226,7 +232,10 @@ test('rejects malformed content before caching pages and collections', async () 
 		'null group path': { ...page, contentType: 'group', route: { ...page.route, path: null } },
 		'empty route': { ...page, route: {} },
 		'missing start item': { ...page, route: { path: '/published/' } },
-		'numeric start item ID': { ...page, route: { ...page.route, startItem: { id: 42 } } },
+		'numeric start item ID': {
+			...page,
+			route: { ...page.route, startItem: { ...startItem, id: 42 } }
+		},
 		'numeric path': { ...page, route: { ...page.route, path: 42 } },
 		'protocol-relative path': { ...page, route: { ...page.route, path: '//bad' } },
 		'object query string': { ...page, route: { ...page.route, queryString: {} } }
@@ -284,13 +293,32 @@ for (const [header, value] of [
 			next = () => Response.json(page);
 			assert.deepEqual((await read()).data, page);
 			now += 61_000;
-			next = () => new Response(body, { headers: { [header]: value } });
+			const headers = { 'content-type': 'application/json', [header]: value };
+			next = () => new Response(body, { headers });
 			assert.deepEqual((await read()).data, page);
 			await setImmediate();
 			await assert.rejects(read(), { status: 502 });
 		}
 	});
 }
+
+test('a private 204 JSON response evicts the stale page even when parsing fails', async () => {
+	let now = 100;
+	vi.spyOn(performance, 'now').mockImplementation(() => now);
+	const headers = { 'content-type': 'application/json', 'cache-control': 'private' };
+	const updated = { ...page, name: 'Updated' };
+	vi.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(page))
+		.mockResolvedValueOnce(new Response(null, { status: 204, headers }))
+		.mockResolvedValueOnce(Response.json(updated));
+	const read = () => getPageByPath(homeId, '/private-204/');
+
+	assert.deepEqual((await read()).data, page);
+	now += 61_000;
+	assert.deepEqual((await read()).data, page);
+	await setImmediate();
+	assert.deepEqual((await read()).data, updated);
+});
 
 const clubRoute = { startItem, path: '/club/' };
 
@@ -310,10 +338,10 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		replacement: { ...page, name: 'Updated' }
 	},
 	{
-		name: 'direct collection',
+		name: 'collection with a string sponsor flag',
 		read: async () => (await getContent({ take: 1 })).data,
-		good: { items: [page], total: 1 },
-		malformed: { items: [{ ...page, route: { ...page.route, path: 3 } }], total: 1 },
+		good: { items: [sponsor], total: 1 },
+		malformed: { items: [{ ...sponsor, properties: { isSponsor: 'true' } }], total: 1 },
 		replacement: empty
 	},
 	{
@@ -396,9 +424,10 @@ for (const { name, read, good, malformed, replacement, expected } of [
 			return next();
 		});
 
-		await assert.rejects(read(), { status: 502 });
+		const invalidResponse = { status: 502, body: { status: 502, message: 'Invalid CMS response' } };
+		await assert.rejects(read(), invalidResponse);
 		next = () => Response.json(malformed);
-		await assert.rejects(read(), { status: 502 });
+		await assert.rejects(read(), invalidResponse);
 		next = () => Response.json(good);
 		const original = await read();
 		now += 61_000;
@@ -408,7 +437,7 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		assert.deepEqual(await read(), original);
 
 		now += 6_000;
-		next = () => new Response('{');
+		next = () => new Response('{', { headers: { 'content-type': 'application/json' } });
 		await read();
 		await setImmediate();
 		assert.deepEqual(await read(), original);
@@ -423,26 +452,20 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		next = () => Response.json(malformed, { headers: { 'cache-control': 'private' } });
 		await read();
 		await setImmediate();
-		await assert.rejects(read(), { status: 502 });
+		await assert.rejects(read(), invalidResponse);
 	});
 }
 
-const group: GroupContentResponseModel = {
+const group: GroupContentResponseModelOutput = {
 	...page,
 	id: crypto.randomUUID(),
-	contentType: 'group',
-	createDate: '',
-	updateDate: '',
-	cultures: null,
-	properties: {}
+	contentType: 'group'
 };
 
-const upcoming: EventContentModel = {
+const upcoming: EventContentModelOutput = {
 	...page,
 	id: crypto.randomUUID(),
 	contentType: 'event',
-	createDate: '',
-	updateDate: '',
 	properties: { date: '2099-01-01T18:00:00' }
 };
 
@@ -467,7 +490,30 @@ test('Dev Night requests children of the next event with Meetup links', async ()
 });
 
 const guest = {
-	content: { contentType: 'nonMemberPresenter', properties: { presenterName: 'Guest' } }
+	content: {
+		id: crypto.randomUUID(),
+		contentType: 'nonMemberPresenter',
+		properties: { presenterName: 'Guest' }
+	},
+	settings: null
+};
+const member: PublicMemberOutput = {
+	name: 'Ada',
+	firstName: null,
+	lastName: null,
+	username: null,
+	imageUrl: '/media/ada.jpg',
+	city: null,
+	state: null,
+	jobTitle: null,
+	officerTitle: null,
+	officerBio: null,
+	tags: ['Volunteer']
+};
+const presenterPicker = {
+	id: crypto.randomUUID(),
+	contentType: 'presenterPicker',
+	properties: { member }
 };
 
 test('group talks follow event dates and preserve CMS order across presentation pages', async () => {
@@ -483,21 +529,20 @@ test('group talks follow event dates and preserve CMS order across presentation 
 		id: crypto.randomUUID(),
 		properties: { date: '2000-01-01T18:00:00' }
 	};
-	const member = { name: 'Ada', imageUrl: '/media/ada.jpg', tags: ['Volunteer'] };
-	const picker = { content: { contentType: 'presenterPicker', properties: { member } } };
+	const picker = { content: presenterPicker, settings: null };
 	const presenters = { items: [picker, guest] };
-	const properties = { group: [{ id: group.id }], parentEventId: first.id };
-	const otherGroup = [{ id: crypto.randomUUID() }];
+	const properties = { group: [group], parentEventId: first.id };
+	const otherGroup = [{ ...group, id: crypto.randomUUID() }];
 	const talks = [
 		{ name: 'Later', properties: { ...properties, parentEventId: last.id } },
 		{ name: 'Opening', properties: { ...properties, presenters } },
 		{ name: 'Other group', properties: { ...properties, group: otherGroup } },
 		{ name: 'Closing', properties }
 	].map((talk) => ({
+		...page,
 		...talk,
 		id: crypto.randomUUID(),
-		contentType: 'presentation',
-		route: page.route
+		contentType: 'presentation'
 	}));
 
 	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
@@ -541,7 +586,7 @@ test('group presentation requests include at most 40 upcoming events and skip em
 		contentType: 'presentation',
 		name: 'Final talk',
 		properties: {
-			group: [{ id: group.id }],
+			group: [group],
 			parentEventId: ids[40],
 			presenters: { items: [guest] }
 		}
@@ -607,7 +652,7 @@ for (const { name, items, status } of [
 			...page,
 			contentType: 'presentation',
 			name: 'Opening',
-			properties: { group: [{ id: group.id }], parentEventId: upcoming.id }
+			properties: { group: [group], parentEventId: upcoming.id }
 		};
 		let batch = collection(items);
 		vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
@@ -640,7 +685,7 @@ test('group talks require a parent in the requested batch and propagate outages'
 	await assert.rejects(groupDetails(group), { status: 503 });
 
 	for (const parentEventId of [undefined, 'invalid', crypto.randomUUID()]) {
-		const properties = { group: [{ id: group.id }], parentEventId };
+		const properties = { group: [group], parentEventId };
 		response = collection([{ ...page, contentType: 'presentation', properties }]);
 		await assert.rejects(groupDetails(group), { status: 502 }, `parent: ${parentEventId}`);
 	}
@@ -652,7 +697,6 @@ test('member pickers follow approval changes without falling back to stale peopl
 	const readGroups = () => getContent({ filter: ['contentType:group'] });
 	const readPresentations = () => getContent({ filter: ['contentType:presentation'] });
 
-	const member = { name: 'Ada', tags: [] };
 	for (const { name, picks, picker } of [
 		{ name: 'approved', picks: [member], picker: { member } },
 		{ name: 'revoked', picks: [], picker: {} },
@@ -660,7 +704,7 @@ test('member pickers follow approval changes without falling back to stale peopl
 	]) {
 		const leadership = { ...page, contentType: 'leadership', properties: { officers: picks } };
 		const group = { ...page, contentType: 'group', properties: { leaders: picks } };
-		const presenter = { content: { contentType: 'presenterPicker', properties: picker } };
+		const presenter = { content: { ...presenterPicker, properties: picker }, settings: null };
 		const presentation = {
 			...page,
 			contentType: 'presentation',

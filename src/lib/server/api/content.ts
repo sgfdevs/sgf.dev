@@ -1,29 +1,16 @@
 import { error } from '@sveltejs/kit';
+import { ZodError } from 'zod';
 import { validLink } from '../navigation.ts';
 import { cachedContent, type ContentClient } from './cached-content.ts';
 import type {
 	GetContentItemByPathParams,
 	GetContentParams,
-	IApiContentResponseModel
-} from './generated/delivery.ts';
+	IApiContentResponseModelOutput
+} from './generated/delivery.schemas.ts';
 
-function hasText(value: unknown): value is string {
-	return typeof value === 'string' && value.length > 0;
-}
+const emptyId = '00000000-0000-0000-0000-000000000000';
 
-function optionalText(value: unknown) {
-	return value == null || typeof value === 'string';
-}
-
-function validId(value: string) {
-	return (
-		hasText(value) &&
-		/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value) &&
-		value !== '00000000-0000-0000-0000-000000000000'
-	);
-}
-
-function canCache(item: IApiContentResponseModel) {
+function canCache(item: IApiContentResponseModelOutput) {
 	return (
 		item.contentType !== 'leadership' &&
 		item.contentType !== 'group' &&
@@ -31,28 +18,28 @@ function canCache(item: IApiContentResponseModel) {
 	);
 }
 
-function validContent(item: IApiContentResponseModel) {
-	const route = item?.route;
-	if (
-		item?.contentType === 'job' ||
-		item?.contentType === 'group' ||
-		(item?.contentType === 'company' && item.properties?.isSponsor)
-	) {
-		if (!route?.path || !hasText(item.name)) {
-			return false;
-		}
+function validContent(item: IApiContentResponseModelOutput) {
+	const { path, queryString, startItem } = item.route;
+	if (item.id === emptyId || startItem.id === emptyId) {
+		return false;
 	}
+
+	const requiresLink =
+		item.contentType === 'job' ||
+		item.contentType === 'group' ||
+		(item.contentType === 'company' && item.properties.isSponsor);
+	if (requiresLink && (!path || !item.name)) {
+		return false;
+	}
+	if (path !== null && (!path.startsWith('/') || !validLink(path + (queryString ?? '')))) {
+		return false;
+	}
+
 	try {
 		let date;
-		if (item?.contentType === 'job') {
-			if (!hasText(item.createDate)) {
-				return false;
-			}
+		if (item.contentType === 'job') {
 			date = Temporal.PlainDate.from(item.createDate);
-		} else if (item?.contentType === 'event' && item.properties?.date != null) {
-			if (!hasText(item.properties.date)) {
-				return false;
-			}
+		} else if (item.contentType === 'event' && item.properties.date != null) {
 			date = Temporal.PlainDateTime.from(item.properties.date);
 		}
 		// Temporal accepts calendars and extended years outside Umbraco's DateTime range.
@@ -62,16 +49,7 @@ function validContent(item: IApiContentResponseModel) {
 	} catch {
 		return false;
 	}
-	return (
-		hasText(item?.contentType) &&
-		validId(item.id) &&
-		validId(route?.startItem?.id) &&
-		optionalText(route.queryString) &&
-		(route.path === null ||
-			(hasText(route.path) &&
-				route.path.startsWith('/') &&
-				validLink(route.path + (route.queryString ?? ''))))
-	);
+	return true;
 }
 
 export const getPageByPath = cachedContent(
@@ -83,11 +61,11 @@ export const getPageByPath = cachedContent(
 			return result;
 		}
 		const page = result.data;
-		const rootId = page?.route?.startItem?.id;
-		if (validId(rootId) && rootId !== homeId) {
+		const rootId = page.route.startItem.id;
+		if (rootId !== emptyId && rootId !== homeId) {
 			error(404);
 		}
-		if (!validContent(page) || !page.route.path || !hasText(page.name)) {
+		if (!validContent(page) || !page.route.path || !page.name) {
 			error(502, 'Invalid CMS response');
 		}
 		return { ...result, cacheable: canCache(page), data: { ...page, name: page.name } };
@@ -122,7 +100,7 @@ async function readContent({ delivery }: ContentClient, { cache, ...params }: Co
 	}
 
 	const page = result.data;
-	if (!Array.isArray(page?.items) || !Number.isSafeInteger(page.total) || page.total < 0) {
+	if (page.total < 0) {
 		error(502, 'Invalid CMS response');
 	}
 
@@ -151,7 +129,7 @@ async function readContent({ delivery }: ContentClient, { cache, ...params }: Co
 export const getContent = cachedContent(readContent);
 
 export async function getCollection(params: ContentQuery) {
-	const items: IApiContentResponseModel[] = [];
+	const items: IApiContentResponseModelOutput[] = [];
 	while (true) {
 		const result = await getContent({
 			sort: ['sortOrder:asc'],
@@ -180,9 +158,6 @@ export const getSiteSettings = cachedContent(async (client) => {
 	const home = items.find((item) => item.contentType === 'home');
 	const properties = items.find((item) => item.contentType === 'siteSettings')?.properties;
 	const siteName = properties?.siteName;
-	if (siteName != null && typeof siteName !== 'string') {
-		error(502, 'Invalid CMS response');
-	}
 
 	// Returning null evicts previously published settings, even during a background refresh.
 	if (total !== 2 || !home || home.id !== home.route.startItem.id || !siteName?.trim()) {
@@ -202,7 +177,7 @@ export const getSiteSettings = cachedContent(async (client) => {
 });
 
 export function handleContentError(cause: unknown): never {
-	if (cause instanceof SyntaxError) {
+	if (cause instanceof SyntaxError || cause instanceof ZodError) {
 		error(502, 'Invalid CMS response');
 	}
 	if (cause instanceof TypeError || cause instanceof DOMException) {

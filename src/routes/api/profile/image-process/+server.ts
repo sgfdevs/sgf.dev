@@ -1,4 +1,5 @@
 import { json } from '@sveltejs/kit';
+import { ZodError } from 'zod';
 import { accountClient, hasMemberCookie } from '#lib/server/api/account.ts';
 import type { RequestHandler } from './$types';
 
@@ -36,18 +37,24 @@ export const POST: RequestHandler = async (event) => {
 		return rejected(415);
 	}
 
-	const result = await accountClient(event)
-		.postApiAccountImage({ image }, { headers: { RequestVerificationToken: token } })
-		.catch(() => null);
-	if (!result || result.status !== 200) {
-		if (result && [400, 401, 403, 413, 415].includes(result.status)) {
+	let result;
+	try {
+		result = await accountClient(event).postApiAccountImage(
+			{ image },
+			{ headers: { RequestVerificationToken: token } }
+		);
+	} catch (cause) {
+		return rejected(cause instanceof ZodError ? 502 : 503);
+	}
+	if (result.status !== 200) {
+		if ([400, 401, 403, 413, 415].includes(result.status)) {
 			return rejected(result.status);
 		}
 		return rejected(503);
 	}
 
-	const imageToken = result.data?.imageToken;
-	if (typeof imageToken !== 'string' || !imageToken.trim() || imageToken.length > 1024) {
+	const { imageToken } = result.data;
+	if (!imageToken.trim() || imageToken.length > 1024) {
 		return rejected(502);
 	}
 	return json({ imageToken }, { headers });

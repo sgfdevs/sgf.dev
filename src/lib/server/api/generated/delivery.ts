@@ -5,1319 +5,33 @@
  * You can find out more about the Umbraco Delivery API in [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api).
  * OpenAPI spec version: Latest
  */
-export type AboutContentModelContentType = 'about';
-export interface IApiContentStartItemModel {
-	id: string;
-	/** @nullable */
-	path: string | null;
-}
-
-export interface IApiContentRouteModel {
-	/** @nullable */
-	path: string | null;
-	/** @nullable */
-	queryString?: string | null;
-	startItem: IApiContentStartItemModel;
-}
-
-/**
- * @nullable
- */
-export type IApiContentBaseModelProperties = null | { [key: string]: unknown };
-
-export interface IApiContentBaseModel {
-	/** @nullable */
-	contentType: string | null;
-	/** @nullable */
-	name?: string | null;
-	createDate: string;
-	updateDate: string;
-	route: IApiContentRouteModel;
-	id: string;
-	/** @nullable */
-	properties: IApiContentBaseModelProperties;
-}
-
-export interface ImageFocalPointModel {
-	left: number;
-	top: number;
-}
-
-export interface ImageCropCoordinatesModel {
-	x1: number;
-	y1: number;
-	x2: number;
-	y2: number;
-}
-
-export interface ImageCropModel {
-	/** @nullable */
-	alias: string | null;
-	width: number;
-	height: number;
-	coordinates: ImageCropCoordinatesModel;
-}
-
-/**
- * @nullable
- */
-export type IApiMediaWithCropsBaseModelProperties = null | { [key: string]: unknown };
-
-export interface IApiMediaWithCropsBaseModel {
-	focalPoint?: ImageFocalPointModel | null;
-	/** @nullable */
-	crops?: ImageCropModel[] | null;
-	id: string;
-	/** @nullable */
-	name: string | null;
-	/** @nullable */
-	mediaType: string | null;
-	/** @nullable */
-	url: string | null;
-	/** @nullable */
-	extension?: string | null;
-	/** @nullable */
-	width?: number | null;
-	/** @nullable */
-	height?: number | null;
-	/** @nullable */
-	bytes?: number | null;
-	/** @nullable */
-	properties: IApiMediaWithCropsBaseModelProperties;
-}
-
-export type FolderMediaWithCropsModelMediaType = 'Folder';
-export interface FolderMediaPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type FolderMediaWithCropsModel = IApiMediaWithCropsBaseModel & {
-	mediaType: FolderMediaWithCropsModelMediaType;
-	properties?: FolderMediaPropertiesModel;
-};
-
-export type ImageMediaWithCropsModelMediaType = 'Image';
-export interface ApiImageCropperValueModel {
-	url: string;
-	focalPoint: ImageFocalPointModel;
-	/** @nullable */
-	crops: ImageCropModel[] | null;
-}
-
-export interface ImageMediaPropertiesModel {
-	umbracoFile?: ApiImageCropperValueModel | null;
-	/** @nullable */
-	umbracoWidth?: number | null;
-	/** @nullable */
-	umbracoHeight?: number | null;
-	/** @nullable */
-	umbracoBytes?: number | null;
-	/** @nullable */
-	umbracoExtension?: string | null;
-}
-
-export type ImageMediaWithCropsModel = IApiMediaWithCropsBaseModel & {
-	mediaType: ImageMediaWithCropsModelMediaType;
-	properties?: ImageMediaPropertiesModel;
-};
-
-export type FileMediaWithCropsModelMediaType = 'File';
-export interface FileMediaPropertiesModel {
-	/** @nullable */
-	umbracoFile?: string | null;
-	/** @nullable */
-	umbracoExtension?: string | null;
-	/** @nullable */
-	umbracoBytes?: number | null;
-}
-
-export type FileMediaWithCropsModel = IApiMediaWithCropsBaseModel & {
-	mediaType: FileMediaWithCropsModelMediaType;
-	properties?: FileMediaPropertiesModel;
-};
-
-export type UmbracoMediaVideoMediaWithCropsModelMediaType = 'umbracoMediaVideo';
-export interface UmbracoMediaVideoMediaPropertiesModel {
-	/** @nullable */
-	umbracoFile?: string | null;
-	/** @nullable */
-	umbracoExtension?: string | null;
-	/** @nullable */
-	umbracoBytes?: number | null;
-}
-
-export type UmbracoMediaVideoMediaWithCropsModel = IApiMediaWithCropsBaseModel & {
-	mediaType: UmbracoMediaVideoMediaWithCropsModelMediaType;
-	properties?: UmbracoMediaVideoMediaPropertiesModel;
-};
-
-export type UmbracoMediaAudioMediaWithCropsModelMediaType = 'umbracoMediaAudio';
-export interface UmbracoMediaAudioMediaPropertiesModel {
-	/** @nullable */
-	umbracoFile?: string | null;
-	/** @nullable */
-	umbracoExtension?: string | null;
-	/** @nullable */
-	umbracoBytes?: number | null;
-}
-
-export type UmbracoMediaAudioMediaWithCropsModel = IApiMediaWithCropsBaseModel & {
-	mediaType: UmbracoMediaAudioMediaWithCropsModelMediaType;
-	properties?: UmbracoMediaAudioMediaPropertiesModel;
-};
-
-export type UmbracoMediaArticleMediaWithCropsModelMediaType = 'umbracoMediaArticle';
-export interface UmbracoMediaArticleMediaPropertiesModel {
-	/** @nullable */
-	umbracoFile?: string | null;
-	/** @nullable */
-	umbracoExtension?: string | null;
-	/** @nullable */
-	umbracoBytes?: number | null;
-}
-
-export type UmbracoMediaArticleMediaWithCropsModel = IApiMediaWithCropsBaseModel & {
-	mediaType: UmbracoMediaArticleMediaWithCropsModelMediaType;
-	properties?: UmbracoMediaArticleMediaPropertiesModel;
-};
-
-export type UmbracoMediaVectorGraphicsMediaWithCropsModelMediaType = 'umbracoMediaVectorGraphics';
-export interface UmbracoMediaVectorGraphicsMediaPropertiesModel {
-	/** @nullable */
-	umbracoFile?: string | null;
-	/** @nullable */
-	umbracoExtension?: string | null;
-	/** @nullable */
-	umbracoBytes?: number | null;
-	/** @nullable */
-	umbracoWidth?: number | null;
-	/** @nullable */
-	umbracoHeight?: number | null;
-}
-
-export type UmbracoMediaVectorGraphicsMediaWithCropsModel = IApiMediaWithCropsBaseModel & {
-	mediaType: UmbracoMediaVectorGraphicsMediaWithCropsModelMediaType;
-	properties?: UmbracoMediaVectorGraphicsMediaPropertiesModel;
-};
-
-export type IApiMediaWithCropsModel =
-	| FolderMediaWithCropsModel
-	| ImageMediaWithCropsModel
-	| FileMediaWithCropsModel
-	| UmbracoMediaVideoMediaWithCropsModel
-	| UmbracoMediaAudioMediaWithCropsModel
-	| UmbracoMediaArticleMediaWithCropsModel
-	| UmbracoMediaVectorGraphicsMediaWithCropsModel;
-
-export interface MetaElementPropertiesModel {
-	/** @nullable */
-	OgImage?: IApiMediaWithCropsModel[] | null;
-	/** @nullable */
-	description?: string | null;
-	/** @nullable */
-	titleTag?: string | null;
-}
-
-/**
- * @nullable
- */
-export type IApiElementBaseModelProperties = null | { [key: string]: unknown };
-
-export interface IApiElementBaseModel {
-	/** @nullable */
-	contentType: string | null;
-	id: string;
-	/** @nullable */
-	name?: string | null;
-	/** @nullable */
-	properties: IApiElementBaseModelProperties;
-}
-
-export type MetaElementModelContentType = 'meta';
-export type MetaElementModel = IApiElementBaseModel & {
-	contentType: MetaElementModelContentType;
-	properties?: MetaElementPropertiesModel;
-};
-
-export type NavigationDropdownElementModelContentType = 'navigationDropdown';
-export type LinkTypeModel = 'Content' | 'Media' | 'External';
-export interface ApiLinkModel {
-	/** @nullable */
-	url?: string | null;
-	/** @nullable */
-	queryString?: string | null;
-	/** @nullable */
-	title?: string | null;
-	/** @nullable */
-	target?: string | null;
-	/** @nullable */
-	destinationId?: string | null;
-	/** @nullable */
-	destinationType?: string | null;
-	route?: IApiContentRouteModel | null;
-	linkType: LinkTypeModel;
-	/** @nullable */
-	culture?: string | null;
-}
-
-export interface NavigationDropdownElementPropertiesModel {
-	/** @nullable */
-	label?: string | null;
-	/** @nullable */
-	links?: ApiLinkModel[] | null;
-}
-
-export type NavigationDropdownElementModel = IApiElementBaseModel & {
-	contentType: NavigationDropdownElementModelContentType;
-	properties?: NavigationDropdownElementPropertiesModel;
-};
-
-export type LeaderElementModelContentType = 'leader';
-export interface PublicMember {
-	name: string;
-	/** @nullable */
-	firstName: string | null;
-	/** @nullable */
-	lastName: string | null;
-	/** @nullable */
-	username: string | null;
-	/** @nullable */
-	imageUrl: string | null;
-	/** @nullable */
-	city: string | null;
-	/** @nullable */
-	state: string | null;
-	/** @nullable */
-	jobTitle: string | null;
-	/** @nullable */
-	officerTitle: string | null;
-	/** @nullable */
-	officerBio: string | null;
-	tags: string[];
-}
-
-export interface LeaderElementPropertiesModel {
-	member?: PublicMember | null;
-	/** @nullable */
-	title?: string | null;
-	/** @nullable */
-	shortBio?: string | null;
-	/** @nullable */
-	dateStart?: string | null;
-	/** @nullable */
-	dateEnd?: string | null;
-}
-
-export type LeaderElementModel = IApiElementBaseModel & {
-	contentType: LeaderElementModelContentType;
-	properties?: LeaderElementPropertiesModel;
-};
-
-export type NavigationLinkElementModelContentType = 'navigationLink';
-export interface NavigationLinkElementPropertiesModel {
-	/** @nullable */
-	link?: ApiLinkModel[] | null;
-}
-
-export type NavigationLinkElementModel = IApiElementBaseModel & {
-	contentType: NavigationLinkElementModelContentType;
-	properties?: NavigationLinkElementPropertiesModel;
-};
-
-export type CardElementModelContentType = 'card';
-export interface CardElementPropertiesModel {
-	/** @nullable */
-	heading?: string | null;
-	/** @nullable */
-	description?: string | null;
-	/** @nullable */
-	button?: ApiLinkModel[] | null;
-	/** @nullable */
-	featured?: boolean | null;
-}
-
-export type CardElementModel = IApiElementBaseModel & {
-	contentType: CardElementModelContentType;
-	properties?: CardElementPropertiesModel;
-};
-
-export type MarkdownElementModelContentType = 'markdown';
-export interface MarkdownElementPropertiesModel {
-	/** @nullable */
-	content?: string | null;
-}
-
-export type MarkdownElementModel = IApiElementBaseModel & {
-	contentType: MarkdownElementModelContentType;
-	properties?: MarkdownElementPropertiesModel;
-};
-
-export type NonMemberPresenterElementModelContentType = 'nonMemberPresenter';
-export interface NonMemberPresenterElementPropertiesModel {
-	/** @nullable */
-	presenterName?: string | null;
-	/** @nullable */
-	profileImage?: IApiMediaWithCropsModel[] | null;
-}
-
-export type NonMemberPresenterElementModel = IApiElementBaseModel & {
-	contentType: NonMemberPresenterElementModelContentType;
-	properties?: NonMemberPresenterElementPropertiesModel;
-};
-
-export type PresenterPickerElementModelContentType = 'presenterPicker';
-export interface PresenterPickerElementPropertiesModel {
-	member?: PublicMember | null;
-}
-
-export type PresenterPickerElementModel = IApiElementBaseModel & {
-	contentType: PresenterPickerElementModelContentType;
-	properties?: PresenterPickerElementPropertiesModel;
-};
-
-export type IntroImageElementModelContentType = 'introImage';
-export interface IntroImageElementPropertiesModel {
-	/** @nullable */
-	media?: IApiMediaWithCropsModel[] | null;
-}
-
-export type IntroImageElementModel = IApiElementBaseModel & {
-	contentType: IntroImageElementModelContentType;
-	properties?: IntroImageElementPropertiesModel;
-};
-
-export type ManualEntryHostElementModelContentType = 'manualEntryHost';
-export interface ManualEntryHostElementPropertiesModel {
-	/** @nullable */
-	hostName?: string | null;
-	/** @nullable */
-	hostUrl?: string | null;
-}
-
-export type ManualEntryHostElementModel = IApiElementBaseModel & {
-	contentType: ManualEntryHostElementModelContentType;
-	properties?: ManualEntryHostElementPropertiesModel;
-};
-
-export type HeroElementModelContentType = 'hero';
-export interface HeroElementPropertiesModel {
-	/** @nullable */
-	heading?: string | null;
-	/** @nullable */
-	introduction?: string | null;
-	/** @nullable */
-	button?: ApiLinkModel[] | null;
-}
-
-export type HeroElementModel = IApiElementBaseModel & {
-	contentType: HeroElementModelContentType;
-	properties?: HeroElementPropertiesModel;
-};
-
-export type CardGridElementModelContentType = 'cardGrid';
-export interface CardGridElementPropertiesModel {
-	cards?: ApiBlockListModel | null;
-}
-
-export type CardGridElementModel = IApiElementBaseModel & {
-	contentType: CardGridElementModelContentType;
-	properties?: CardGridElementPropertiesModel;
-};
-
-export type RichTextEditorElementModelContentType = 'richTextEditor';
-export interface RichTextModel {
-	markup: string;
-	blocks: ApiBlockItemModel[];
-}
-
-export interface RichTextEditorElementPropertiesModel {
-	content?: RichTextModel | null;
-}
-
-export type RichTextEditorElementModel = IApiElementBaseModel & {
-	contentType: RichTextEditorElementModelContentType;
-	properties?: RichTextEditorElementPropertiesModel;
-};
-
-export type IntroVideoElementModelContentType = 'introVideo';
-export interface IntroVideoElementPropertiesModel {
-	/** @nullable */
-	videoUrl?: string | null;
-}
-
-export type IntroVideoElementModel = IApiElementBaseModel & {
-	contentType: IntroVideoElementModelContentType;
-	properties?: IntroVideoElementPropertiesModel;
-};
-
-export type GroupHostElementModelContentType = 'groupHost';
-export type GroupContentModelContentType = 'group';
-export interface GroupContentPropertiesModel {
-	/** @nullable */
-	leaders?: PublicMember[] | null;
-	/** @nullable */
-	aboutText?: string | null;
-	/** @nullable */
-	location?: string | null;
-	/** @nullable */
-	establishedText?: string | null;
-	/** @nullable */
-	groupImage?: IApiMediaWithCropsModel[] | null;
-	/** @nullable */
-	websiteUrl?: string | null;
-	/** @nullable */
-	twitterUrl?: string | null;
-	/** @nullable */
-	linkedInUrl?: string | null;
-	/** @nullable */
-	facebookUrl?: string | null;
-	/** @nullable */
-	instagramUrl?: string | null;
-	introImageVideo?: ApiBlockListModel | null;
-	/** @nullable */
-	twitchUrl?: string | null;
-	/** @nullable */
-	meetupUrl?: string | null;
-	/** @nullable */
-	youTubeUrl?: string | null;
-	/** @nullable */
-	skillTags?: IApiContentModel[] | null;
-}
-
-export type GroupContentModel = IApiContentBaseModel & {
-	contentType: GroupContentModelContentType;
-	properties?: GroupContentPropertiesModel;
-};
-
-export type CompanyContentModelContentType = 'company';
-export interface CompanyContentPropertiesModel {
-	/** @nullable */
-	umbracoUrlName?: string | null;
-	/** @nullable */
-	isSponsor?: boolean | null;
-	/** @nullable */
-	isFoundingSponsor?: boolean | null;
-	/** @nullable */
-	availableForHire?: boolean | null;
-	/** @nullable */
-	location?: string | null;
-	/** @nullable */
-	aboutText?: string | null;
-	/** @nullable */
-	websiteUrl?: string | null;
-	/** @nullable */
-	twitterUrl?: string | null;
-	/** @nullable */
-	linkedInUrl?: string | null;
-	/** @nullable */
-	facebookUrl?: string | null;
-	/** @nullable */
-	headline?: string | null;
-	/** @nullable */
-	image?: IApiMediaWithCropsModel[] | null;
-	/** @nullable */
-	instagramUrl?: string | null;
-	/** @nullable */
-	featuredImage?: IApiMediaWithCropsModel[] | null;
-	/** @nullable */
-	featuredEmbed?: string | null;
-	/** @nullable */
-	companyTags?: IApiContentModel[] | null;
-	/** @nullable */
-	skillTags?: IApiContentModel[] | null;
-}
-
-export type CompanyContentModel = IApiContentBaseModel & {
-	contentType: CompanyContentModelContentType;
-	properties?: CompanyContentPropertiesModel;
-};
-
-export type RegisterContentModelContentType = 'register';
-export interface RegisterContentPropertiesModel {
-	codeOfConductPage?: IApiContentModel | null;
-}
-
-export type RegisterContentModel = IApiContentBaseModel & {
-	contentType: RegisterContentModelContentType;
-	properties?: RegisterContentPropertiesModel;
-};
-
-export type ForgottenPasswordContentModelContentType = 'forgottenPassword';
-export interface ForgottenPasswordContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type ForgottenPasswordContentModel = IApiContentBaseModel & {
-	contentType: ForgottenPasswordContentModelContentType;
-	properties?: ForgottenPasswordContentPropertiesModel;
-};
-
-export type ResetPasswordContentModelContentType = 'resetPassword';
-export interface ResetPasswordContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type ResetPasswordContentModel = IApiContentBaseModel & {
-	contentType: ResetPasswordContentModelContentType;
-	properties?: ResetPasswordContentPropertiesModel;
-};
-
-export type EventContentModelContentType = 'event';
-export interface EventContentPropertiesModel {
-	/** @nullable */
-	date?: string | null;
-	/** @nullable */
-	helpTextPresentations?: string | null;
-}
-
-export type EventContentModel = IApiContentBaseModel & {
-	contentType: EventContentModelContentType;
-	properties?: EventContentPropertiesModel;
-};
-
-export type CompaniesContentModelContentType = 'companies';
-export interface CompaniesContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type CompaniesContentModel = IApiContentBaseModel & {
-	contentType: CompaniesContentModelContentType;
-	properties?: CompaniesContentPropertiesModel;
-};
-
-export type GroupsContentModelContentType = 'groups';
-export interface GroupsContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type GroupsContentModel = IApiContentBaseModel & {
-	contentType: GroupsContentModelContentType;
-	properties?: GroupsContentPropertiesModel;
-};
-
-export type TagGroupContentModelContentType = 'tagGroup';
-export interface TagGroupContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type TagGroupContentModel = IApiContentBaseModel & {
-	contentType: TagGroupContentModelContentType;
-	properties?: TagGroupContentPropertiesModel;
-};
-
-export type TagContentModelContentType = 'tag';
-export interface TagContentPropertiesModel {
-	/** @nullable */
-	displayName?: string | null;
-}
-
-export type TagContentModel = IApiContentBaseModel & {
-	contentType: TagContentModelContentType;
-	properties?: TagContentPropertiesModel;
-};
-
-export type HomeContentModelContentType = 'home';
-export interface HomeContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type HomeContentModel = IApiContentBaseModel & {
-	contentType: HomeContentModelContentType;
-	properties?: HomeContentPropertiesModel;
-};
-
-export type SiteSettingsContentModelContentType = 'siteSettings';
-export interface SiteSettingsContentPropertiesModel {
-	/** @nullable */
-	siteName?: string | null;
-	sponsorshipPage?: IApiContentModel | null;
-	/** @nullable */
-	hostGroup?: IApiContentModel[] | null;
-	mainNavigation?: ApiBlockListModel | null;
-	/** @nullable */
-	footerLinks?: ApiLinkModel[] | null;
-	/** @nullable */
-	socialLinks?: ApiLinkModel[] | null;
-	/** @nullable */
-	newsletterHeading?: string | null;
-	/** @nullable */
-	newsletterDescription?: string | null;
-	/** @nullable */
-	titleTemplate?: string | null;
-	/** @nullable */
-	defaultMetaDescription?: string | null;
-	/** @nullable */
-	defaultSocialImage?: IApiMediaWithCropsModel[] | null;
-}
-
-export type SiteSettingsContentModel = IApiContentBaseModel & {
-	contentType: SiteSettingsContentModelContentType;
-	properties?: SiteSettingsContentPropertiesModel;
-};
-
-export type TagsContentModelContentType = 'tags';
-export interface TagsContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type TagsContentModel = IApiContentBaseModel & {
-	contentType: TagsContentModelContentType;
-	properties?: TagsContentPropertiesModel;
-};
-
-export type JobsContentModelContentType = 'jobs';
-export interface JobsContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type JobsContentModel = IApiContentBaseModel & {
-	contentType: JobsContentModelContentType;
-	properties?: JobsContentPropertiesModel;
-};
-
-export type LeadershipContentModelContentType = 'leadership';
-export interface LeadershipContentPropertiesModel {
-	/** @nullable */
-	officers?: PublicMember[] | null;
-	/** @nullable */
-	boardOfDirectors?: PublicMember[] | null;
-	/** @nullable */
-	history?: PublicMember[] | null;
-}
-
-export type LeadershipContentModel = IApiContentBaseModel & {
-	contentType: LeadershipContentModelContentType;
-	properties?: LeadershipContentPropertiesModel;
-};
-
-export type CommunityEventContentModelContentType = 'communityEvent';
-export interface CommunityEventContentPropertiesModel {
-	/** @nullable */
-	hostName?: string | null;
-	/** @nullable */
-	image?: IApiMediaWithCropsModel[] | null;
-	/** @nullable */
-	city?: string | null;
-	/** @nullable */
-	state?: string | null;
-	/** @nullable */
-	eventUrl?: string | null;
-	/** @nullable */
-	startTime?: string | null;
-	/** @nullable */
-	endTime?: string | null;
-	/** @nullable */
-	price?: string | null;
-}
-
-export type CommunityEventContentModel = IApiContentBaseModel & {
-	contentType: CommunityEventContentModelContentType;
-	properties?: CommunityEventContentPropertiesModel;
-};
-
-export type ProfileContentModelContentType = 'profile';
-export interface ProfileContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type ProfileContentModel = IApiContentBaseModel & {
-	contentType: ProfileContentModelContentType;
-	properties?: ProfileContentPropertiesModel;
-};
-
-export type JobContentModelContentType = 'job';
-export interface JobContentPropertiesModel {
-	/** @nullable */
-	skillTags?: IApiContentModel[] | null;
-	/** @nullable */
-	jobTags?: IApiContentModel[] | null;
-	/** @nullable */
-	compensation?: string | null;
-	/** @nullable */
-	employmentType?: string | null;
-	/** @nullable */
-	location?: string | null;
-	jobDescription?: RichTextModel | null;
-	/** @nullable */
-	bannerImage?: IApiMediaWithCropsModel[] | null;
-	/** @nullable */
-	applyURL?: string | null;
-}
-
-export type JobContentModel = IApiContentBaseModel & {
-	contentType: JobContentModelContentType;
-	properties?: JobContentPropertiesModel;
-};
-
-export type PresentationContentModelContentType = 'presentation';
-export interface PresentationContentPropertiesModel {
-	/** @nullable */
-	group?: IApiContentModel[] | null;
-	presenters?: ApiBlockListModel | null;
-	/** @nullable */
-	meetupURL?: string | null;
-	/** @nullable */
-	description?: string | null;
-	/** @nullable */
-	image?: IApiMediaWithCropsModel[] | null;
-	/** @nullable */
-	transcript?: string | null;
-	/** @nullable */
-	sessionizeId?: string | null;
-	/** @nullable */
-	videoUrl?: string | null;
-	/** @nullable */
-	skillTags?: IApiContentModel[] | null;
-	/** Direct parent event ID for eventPresentations queries. */
-	parentEventId?: string;
-}
-
-export type PresentationContentModel = IApiContentBaseModel & {
-	contentType: PresentationContentModelContentType;
-	properties?: PresentationContentPropertiesModel;
-};
-
-export type EventsContentModelContentType = 'events';
-export interface EventsContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type EventsContentModel = IApiContentBaseModel & {
-	contentType: EventsContentModelContentType;
-	properties?: EventsContentPropertiesModel;
-};
-
-export type LoginContentModelContentType = 'login';
-export interface LoginContentPropertiesModel {
-	[key: string]: unknown;
-}
-
-export type LoginContentModel = IApiContentBaseModel & {
-	contentType: LoginContentModelContentType;
-	properties?: LoginContentPropertiesModel;
-};
-
-export type PageContentModelContentType = 'page';
-export type PageContentModel = IApiContentBaseModel & {
-	contentType: PageContentModelContentType;
-	properties?: PageContentPropertiesModel;
-};
-
-export type MemberProfileContentModelContentType = 'memberProfile';
-export type MemberProfileContentPropertiesModel = PageContentPropertiesModel &
-	MetaElementPropertiesModel;
-
-export type MemberProfileContentModel = IApiContentBaseModel & {
-	contentType: MemberProfileContentModelContentType;
-	properties?: MemberProfileContentPropertiesModel;
-};
-
-export type DirectoryContentModelContentType = 'directory';
-export type DirectoryContentPropertiesModel = PageContentPropertiesModel &
-	MetaElementPropertiesModel;
-
-export type DirectoryContentModel = IApiContentBaseModel & {
-	contentType: DirectoryContentModelContentType;
-	properties?: DirectoryContentPropertiesModel;
-};
-
-export type IApiContentModel =
-	| GroupContentModel
-	| CompanyContentModel
-	| RegisterContentModel
-	| ForgottenPasswordContentModel
-	| ResetPasswordContentModel
-	| EventContentModel
-	| CompaniesContentModel
-	| GroupsContentModel
-	| TagGroupContentModel
-	| TagContentModel
-	| HomeContentModel
-	| SiteSettingsContentModel
-	| TagsContentModel
-	| JobsContentModel
-	| LeadershipContentModel
-	| CommunityEventContentModel
-	| ProfileContentModel
-	| JobContentModel
-	| PresentationContentModel
-	| EventsContentModel
-	| LoginContentModel
-	| PageContentModel
-	| MemberProfileContentModel
-	| DirectoryContentModel
-	| AboutContentModel;
-
-export interface GroupHostElementPropertiesModel {
-	/** @nullable */
-	group?: IApiContentModel[] | null;
-}
-
-export type GroupHostElementModel = IApiElementBaseModel & {
-	contentType: GroupHostElementModelContentType;
-	properties?: GroupHostElementPropertiesModel;
-};
-
-export type CompanyHostElementModelContentType = 'companyHost';
-export interface CompanyHostElementPropertiesModel {
-	/** @nullable */
-	company?: IApiContentModel[] | null;
-}
-
-export type CompanyHostElementModel = IApiElementBaseModel & {
-	contentType: CompanyHostElementModelContentType;
-	properties?: CompanyHostElementPropertiesModel;
-};
-
-export type IApiElementModel =
-	| MetaElementModel
-	| NavigationDropdownElementModel
-	| LeaderElementModel
-	| NavigationLinkElementModel
-	| CardElementModel
-	| MarkdownElementModel
-	| NonMemberPresenterElementModel
-	| PresenterPickerElementModel
-	| IntroImageElementModel
-	| ManualEntryHostElementModel
-	| HeroElementModel
-	| CardGridElementModel
-	| RichTextEditorElementModel
-	| IntroVideoElementModel
-	| GroupHostElementModel
-	| CompanyHostElementModel;
-
-export interface ApiBlockItemModel {
-	content: IApiElementModel;
-	settings: IApiElementModel | null;
-}
-
-export interface ApiBlockListModel {
-	items: ApiBlockItemModel[];
-}
-
-export type PageContentPropertiesModel = MetaElementPropertiesModel & {
-	blocks?: ApiBlockListModel | null;
-};
-
-export type AboutContentPropertiesModel = PageContentPropertiesModel & MetaElementPropertiesModel;
-
-export type AboutContentModel = IApiContentBaseModel & {
-	contentType: AboutContentModelContentType;
-	properties?: AboutContentPropertiesModel;
-};
-
-export type AboutContentResponseModelContentType = 'about';
-/**
- * @nullable
- */
-export type IApiContentResponseBaseModelProperties = null | { [key: string]: unknown };
-
-/**
- * @nullable
- */
-export type IApiContentResponseBaseModelCultures = null | {
-	[key: string]: {
-		/** @nullable */
-		path: string | null;
-		/** @nullable */
-		queryString?: string | null;
-		startItem: {
-			id: string;
-			/** @nullable */
-			path: string | null;
-		};
-	};
-};
-
-export interface IApiContentResponseBaseModel {
-	/** @nullable */
-	contentType: string | null;
-	/** @nullable */
-	name?: string | null;
-	createDate: string;
-	updateDate: string;
-	route: IApiContentRouteModel;
-	id: string;
-	/** @nullable */
-	properties: IApiContentResponseBaseModelProperties;
-	/** @nullable */
-	cultures: IApiContentResponseBaseModelCultures;
-}
-
-export type AboutContentResponseModel = IApiContentResponseBaseModel &
-	AboutContentModel & {
-		contentType: AboutContentResponseModelContentType;
-	};
-
-export type CommunityEventContentResponseModelContentType = 'communityEvent';
-export type CommunityEventContentResponseModel = IApiContentResponseBaseModel &
-	CommunityEventContentModel & {
-		contentType: CommunityEventContentResponseModelContentType;
-	};
-
-export type CompaniesContentResponseModelContentType = 'companies';
-export type CompaniesContentResponseModel = IApiContentResponseBaseModel &
-	CompaniesContentModel & {
-		contentType: CompaniesContentResponseModelContentType;
-	};
-
-export type CompanyContentResponseModelContentType = 'company';
-export type CompanyContentResponseModel = IApiContentResponseBaseModel &
-	CompanyContentModel & {
-		contentType: CompanyContentResponseModelContentType;
-	};
-
-export type DirectoryContentResponseModelContentType = 'directory';
-export type DirectoryContentResponseModel = IApiContentResponseBaseModel &
-	DirectoryContentModel & {
-		contentType: DirectoryContentResponseModelContentType;
-	};
-
-export type EventContentResponseModelContentType = 'event';
-export type EventContentResponseModel = IApiContentResponseBaseModel &
-	EventContentModel & {
-		contentType: EventContentResponseModelContentType;
-	};
-
-export type EventsContentResponseModelContentType = 'events';
-export type EventsContentResponseModel = IApiContentResponseBaseModel &
-	EventsContentModel & {
-		contentType: EventsContentResponseModelContentType;
-	};
-
-export type FileMediaWithCropsResponseModelMediaType = 'File';
-/**
- * @nullable
- */
-export type IApiMediaWithCropsResponseBaseModelProperties = null | { [key: string]: unknown };
-
-export interface IApiMediaWithCropsResponseBaseModel {
-	/** @nullable */
-	path: string | null;
-	createDate: string;
-	updateDate: string;
-	focalPoint?: ImageFocalPointModel | null;
-	/** @nullable */
-	crops?: ImageCropModel[] | null;
-	id: string;
-	/** @nullable */
-	name: string | null;
-	/** @nullable */
-	mediaType: string | null;
-	/** @nullable */
-	url: string | null;
-	/** @nullable */
-	extension?: string | null;
-	/** @nullable */
-	width?: number | null;
-	/** @nullable */
-	height?: number | null;
-	/** @nullable */
-	bytes?: number | null;
-	/** @nullable */
-	properties: IApiMediaWithCropsResponseBaseModelProperties;
-}
-
-export type FileMediaWithCropsResponseModel = IApiMediaWithCropsResponseBaseModel &
-	FileMediaWithCropsModel & {
-		mediaType: FileMediaWithCropsResponseModelMediaType;
-	};
-
-export type FolderMediaWithCropsResponseModelMediaType = 'Folder';
-export type FolderMediaWithCropsResponseModel = IApiMediaWithCropsResponseBaseModel &
-	FolderMediaWithCropsModel & {
-		mediaType: FolderMediaWithCropsResponseModelMediaType;
-	};
-
-export type ForgottenPasswordContentResponseModelContentType = 'forgottenPassword';
-export type ForgottenPasswordContentResponseModel = IApiContentResponseBaseModel &
-	ForgottenPasswordContentModel & {
-		contentType: ForgottenPasswordContentResponseModelContentType;
-	};
-
-export type GroupContentResponseModelContentType = 'group';
-export type GroupContentResponseModel = IApiContentResponseBaseModel &
-	GroupContentModel & {
-		contentType: GroupContentResponseModelContentType;
-	};
-
-export type GroupsContentResponseModelContentType = 'groups';
-export type GroupsContentResponseModel = IApiContentResponseBaseModel &
-	GroupsContentModel & {
-		contentType: GroupsContentResponseModelContentType;
-	};
-
-export type HomeContentResponseModelContentType = 'home';
-export type HomeContentResponseModel = IApiContentResponseBaseModel &
-	HomeContentModel & {
-		contentType: HomeContentResponseModelContentType;
-	};
-
-export type RegisterContentResponseModelContentType = 'register';
-export type RegisterContentResponseModel = IApiContentResponseBaseModel &
-	RegisterContentModel & {
-		contentType: RegisterContentResponseModelContentType;
-	};
-
-export type ResetPasswordContentResponseModelContentType = 'resetPassword';
-export type ResetPasswordContentResponseModel = IApiContentResponseBaseModel &
-	ResetPasswordContentModel & {
-		contentType: ResetPasswordContentResponseModelContentType;
-	};
-
-export type TagGroupContentResponseModelContentType = 'tagGroup';
-export type TagGroupContentResponseModel = IApiContentResponseBaseModel &
-	TagGroupContentModel & {
-		contentType: TagGroupContentResponseModelContentType;
-	};
-
-export type TagContentResponseModelContentType = 'tag';
-export type TagContentResponseModel = IApiContentResponseBaseModel &
-	TagContentModel & {
-		contentType: TagContentResponseModelContentType;
-	};
-
-export type SiteSettingsContentResponseModelContentType = 'siteSettings';
-export type SiteSettingsContentResponseModel = IApiContentResponseBaseModel &
-	SiteSettingsContentModel & {
-		contentType: SiteSettingsContentResponseModelContentType;
-	};
-
-export type TagsContentResponseModelContentType = 'tags';
-export type TagsContentResponseModel = IApiContentResponseBaseModel &
-	TagsContentModel & {
-		contentType: TagsContentResponseModelContentType;
-	};
-
-export type JobsContentResponseModelContentType = 'jobs';
-export type JobsContentResponseModel = IApiContentResponseBaseModel &
-	JobsContentModel & {
-		contentType: JobsContentResponseModelContentType;
-	};
-
-export type LeadershipContentResponseModelContentType = 'leadership';
-export type LeadershipContentResponseModel = IApiContentResponseBaseModel &
-	LeadershipContentModel & {
-		contentType: LeadershipContentResponseModelContentType;
-	};
-
-export type ProfileContentResponseModelContentType = 'profile';
-export type ProfileContentResponseModel = IApiContentResponseBaseModel &
-	ProfileContentModel & {
-		contentType: ProfileContentResponseModelContentType;
-	};
-
-export type JobContentResponseModelContentType = 'job';
-export type JobContentResponseModel = IApiContentResponseBaseModel &
-	JobContentModel & {
-		contentType: JobContentResponseModelContentType;
-	};
-
-export type PresentationContentResponseModelContentType = 'presentation';
-export type PresentationContentResponseModel = IApiContentResponseBaseModel &
-	PresentationContentModel & {
-		contentType: PresentationContentResponseModelContentType;
-	};
-
-export type LoginContentResponseModelContentType = 'login';
-export type LoginContentResponseModel = IApiContentResponseBaseModel &
-	LoginContentModel & {
-		contentType: LoginContentResponseModelContentType;
-	};
-
-export type PageContentResponseModelContentType = 'page';
-export type PageContentResponseModel = IApiContentResponseBaseModel &
-	PageContentModel & {
-		contentType: PageContentResponseModelContentType;
-	};
-
-export type MemberProfileContentResponseModelContentType = 'memberProfile';
-export type MemberProfileContentResponseModel = IApiContentResponseBaseModel &
-	MemberProfileContentModel & {
-		contentType: MemberProfileContentResponseModelContentType;
-	};
-
-export type IApiContentResponseModel =
-	| GroupContentResponseModel
-	| CompanyContentResponseModel
-	| RegisterContentResponseModel
-	| ForgottenPasswordContentResponseModel
-	| ResetPasswordContentResponseModel
-	| EventContentResponseModel
-	| CompaniesContentResponseModel
-	| GroupsContentResponseModel
-	| TagGroupContentResponseModel
-	| TagContentResponseModel
-	| HomeContentResponseModel
-	| SiteSettingsContentResponseModel
-	| TagsContentResponseModel
-	| JobsContentResponseModel
-	| LeadershipContentResponseModel
-	| CommunityEventContentResponseModel
-	| ProfileContentResponseModel
-	| JobContentResponseModel
-	| PresentationContentResponseModel
-	| EventsContentResponseModel
-	| LoginContentResponseModel
-	| PageContentResponseModel
-	| MemberProfileContentResponseModel
-	| DirectoryContentResponseModel
-	| AboutContentResponseModel;
-
-export type ImageMediaWithCropsResponseModelMediaType = 'Image';
-export type ImageMediaWithCropsResponseModel = IApiMediaWithCropsResponseBaseModel &
-	ImageMediaWithCropsModel & {
-		mediaType: ImageMediaWithCropsResponseModelMediaType;
-	};
-
-export type UmbracoMediaVideoMediaWithCropsResponseModelMediaType = 'umbracoMediaVideo';
-export type UmbracoMediaVideoMediaWithCropsResponseModel = IApiMediaWithCropsResponseBaseModel &
-	UmbracoMediaVideoMediaWithCropsModel & {
-		mediaType: UmbracoMediaVideoMediaWithCropsResponseModelMediaType;
-	};
-
-export type UmbracoMediaAudioMediaWithCropsResponseModelMediaType = 'umbracoMediaAudio';
-export type UmbracoMediaAudioMediaWithCropsResponseModel = IApiMediaWithCropsResponseBaseModel &
-	UmbracoMediaAudioMediaWithCropsModel & {
-		mediaType: UmbracoMediaAudioMediaWithCropsResponseModelMediaType;
-	};
-
-export type UmbracoMediaArticleMediaWithCropsResponseModelMediaType = 'umbracoMediaArticle';
-export type UmbracoMediaArticleMediaWithCropsResponseModel = IApiMediaWithCropsResponseBaseModel &
-	UmbracoMediaArticleMediaWithCropsModel & {
-		mediaType: UmbracoMediaArticleMediaWithCropsResponseModelMediaType;
-	};
-
-export type UmbracoMediaVectorGraphicsMediaWithCropsResponseModelMediaType =
-	'umbracoMediaVectorGraphics';
-export type UmbracoMediaVectorGraphicsMediaWithCropsResponseModel =
-	IApiMediaWithCropsResponseBaseModel &
-		UmbracoMediaVectorGraphicsMediaWithCropsModel & {
-			mediaType: UmbracoMediaVectorGraphicsMediaWithCropsResponseModelMediaType;
-		};
-
-export type IApiMediaWithCropsResponseModel =
-	| FolderMediaWithCropsResponseModel
-	| ImageMediaWithCropsResponseModel
-	| FileMediaWithCropsResponseModel
-	| UmbracoMediaVideoMediaWithCropsResponseModel
-	| UmbracoMediaAudioMediaWithCropsResponseModel
-	| UmbracoMediaArticleMediaWithCropsResponseModel
-	| UmbracoMediaVectorGraphicsMediaWithCropsResponseModel;
-
-export interface PagedIApiContentResponseModel {
-	total: number;
-	items: IApiContentResponseModel[];
-}
-
-export interface PagedIApiMediaWithCropsResponseModel {
-	total: number;
-	items: IApiMediaWithCropsResponseModel[];
-}
-
-export interface ProblemDetails {
-	/** @nullable */
-	type?: string | null;
-	/** @nullable */
-	title?: string | null;
-	/** @nullable */
-	status?: number | null;
-	/** @nullable */
-	detail?: string | null;
-	/** @nullable */
-	instance?: string | null;
-}
-
-export type GetContentParams = {
-	/** Specifies the content items to fetch. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api#query-parameters) for more details on this. */
-	fetch?: string;
-	/** Defines how to filter the fetched content items. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api#query-parameters) for more details on this. */
-	filter?: string[];
-	/** Defines how to sort the found content items. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api#query-parameters) for more details on this. */
-	sort?: string[];
-	/** Specifies the number of found content items to skip. Use this to control pagination of the response. */
-	skip?: number;
-	/** Specifies the number of found content items to take. Use this to control pagination of the response. */
-	take?: number;
-	/** Defines the properties that should be expanded in the response. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api#query-parameters) for more details on this. */
-	expand?: string;
-	/** Explicitly defines which properties should be included in the response (by default all properties are included). Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api#query-parameters) for more details on this. */
-	fields?: string;
-};
-
-export type GetContentItemByIdPathParameters = {
-	id: string;
-};
-export type GetContentItemByIdParams = {
-	/** Defines the properties that should be expanded in the response. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api#query-parameters) for more details on this. */
-	expand?: string;
-	/** Explicitly defines which properties should be included in the response (by default all properties are included). Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api#query-parameters) for more details on this. */
-	fields?: string;
-};
-
-export type GetContentItemByPathPathParameters = {
-	path?: string;
-};
-export type GetContentItemByPathParams = {
-	/** Defines the properties that should be expanded in the response. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api#query-parameters) for more details on this. */
-	expand?: string;
-	/** Explicitly defines which properties should be included in the response (by default all properties are included). Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api#query-parameters) for more details on this. */
-	fields?: string;
-};
-
-export type GetContentItemsParams = {
-	id?: string[];
-	/** Defines the properties that should be expanded in the response. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api#query-parameters) for more details on this. */
-	expand?: string;
-	/** Explicitly defines which properties should be included in the response (by default all properties are included). Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api#query-parameters) for more details on this. */
-	fields?: string;
-};
-
-export type GetMediaParams = {
-	/** Specifies the media items to fetch. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api/media-delivery-api#query-parameters) for more details on this. */
-	fetch?: string;
-	/** Defines how to filter the fetched media items. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api/media-delivery-api#query-parameters) for more details on this. */
-	filter?: string[];
-	/** Defines how to sort the found media items. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api/media-delivery-api#query-parameters) for more details on this. */
-	sort?: string[];
-	/** Specifies the number of found media items to skip. Use this to control pagination of the response. */
-	skip?: number;
-	/** Specifies the number of found media items to take. Use this to control pagination of the response. */
-	take?: number;
-	/** Defines the properties that should be expanded in the response. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api/media-delivery-api#query-parameters) for more details on this. */
-	expand?: string;
-	/** Explicitly defines which properties should be included in the response (by default all properties are included). Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api/media-delivery-api#query-parameters) for more details on this. */
-	fields?: string;
-};
-
-export type GetMediaItemByIdPathParameters = {
-	id: string;
-};
-export type GetMediaItemByIdParams = {
-	/** Defines the properties that should be expanded in the response. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api/media-delivery-api#query-parameters) for more details on this. */
-	expand?: string;
-	/** Explicitly defines which properties should be included in the response (by default all properties are included). Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api/media-delivery-api#query-parameters) for more details on this. */
-	fields?: string;
-};
-
-export type GetMediaItemByPathPathParameters = {
-	path: string;
-};
-export type GetMediaItemByPathParams = {
-	/** Defines the properties that should be expanded in the response. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api/media-delivery-api#query-parameters) for more details on this. */
-	expand?: string;
-	/** Explicitly defines which properties should be included in the response (by default all properties are included). Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api/media-delivery-api#query-parameters) for more details on this. */
-	fields?: string;
-};
-
-export type GetMediaItemsParams = {
-	id?: string[];
-	/** Defines the properties that should be expanded in the response. Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api/media-delivery-api#query-parameters) for more details on this. */
-	expand?: string;
-	/** Explicitly defines which properties should be included in the response (by default all properties are included). Refer to [the documentation](https://docs.umbraco.com/umbraco-cms/reference/content-delivery-api/media-delivery-api#query-parameters) for more details on this. */
-	fields?: string;
-};
+import { z as zod } from 'zod';
+
+import {
+	IApiContentResponseModel,
+	IApiMediaWithCropsResponseModel,
+	PagedIApiContentResponseModel,
+	PagedIApiMediaWithCropsResponseModel
+} from './delivery.schemas.ts';
+import type {
+	GetContentItemByIdParams,
+	GetContentItemByIdPathParameters,
+	GetContentItemByPathParams,
+	GetContentItemByPathPathParameters,
+	GetContentItemsParams,
+	GetContentParams,
+	GetMediaItemByIdParams,
+	GetMediaItemByIdPathParameters,
+	GetMediaItemByPathParams,
+	GetMediaItemByPathPathParameters,
+	GetMediaItemsParams,
+	GetMediaParams,
+	IApiContentResponseModelOutput,
+	IApiMediaWithCropsResponseModelOutput,
+	PagedIApiContentResponseModelOutput,
+	PagedIApiMediaWithCropsResponseModelOutput,
+	ProblemDetails
+} from './delivery.schemas.ts';
 
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
@@ -1396,9 +110,14 @@ export const getUmbracoDeliveryAPI = (fetchFn: typeof globalThis.fetch = fetch) 
 			method: 'GET'
 		});
 
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getContentResponse['data'] = body ? JSON.parse(body) : {};
+		const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {};
+		const data =
+			res.ok && contentType.includes('json')
+				? PagedIApiContentResponseModel.parse(parsedBody)
+				: parsedBody;
 		return { data, status: res.status, headers: res.headers } as getContentResponse;
 	};
 
@@ -1431,9 +150,14 @@ export const getUmbracoDeliveryAPI = (fetchFn: typeof globalThis.fetch = fetch) 
 			method: 'GET'
 		});
 
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getContentItemByIdResponse['data'] = body ? JSON.parse(body) : {};
+		const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {};
+		const data =
+			res.ok && contentType.includes('json')
+				? IApiContentResponseModel.parse(parsedBody)
+				: parsedBody;
 		return { data, status: res.status, headers: res.headers } as getContentItemByIdResponse;
 	};
 
@@ -1466,9 +190,14 @@ export const getUmbracoDeliveryAPI = (fetchFn: typeof globalThis.fetch = fetch) 
 			method: 'GET'
 		});
 
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getContentItemByPathResponse['data'] = body ? JSON.parse(body) : {};
+		const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {};
+		const data =
+			res.ok && contentType.includes('json')
+				? IApiContentResponseModel.parse(parsedBody)
+				: parsedBody;
 		return { data, status: res.status, headers: res.headers } as getContentItemByPathResponse;
 	};
 
@@ -1506,9 +235,14 @@ export const getUmbracoDeliveryAPI = (fetchFn: typeof globalThis.fetch = fetch) 
 			method: 'GET'
 		});
 
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getContentItemsResponse['data'] = body ? JSON.parse(body) : {};
+		const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {};
+		const data =
+			res.ok && contentType.includes('json')
+				? zod.array(IApiContentResponseModel).parse(parsedBody)
+				: parsedBody;
 		return { data, status: res.status, headers: res.headers } as getContentItemsResponse;
 	};
 
@@ -1546,9 +280,14 @@ export const getUmbracoDeliveryAPI = (fetchFn: typeof globalThis.fetch = fetch) 
 			method: 'GET'
 		});
 
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getMediaResponse['data'] = body ? JSON.parse(body) : {};
+		const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {};
+		const data =
+			res.ok && contentType.includes('json')
+				? PagedIApiMediaWithCropsResponseModel.parse(parsedBody)
+				: parsedBody;
 		return { data, status: res.status, headers: res.headers } as getMediaResponse;
 	};
 
@@ -1581,9 +320,14 @@ export const getUmbracoDeliveryAPI = (fetchFn: typeof globalThis.fetch = fetch) 
 			method: 'GET'
 		});
 
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getMediaItemByIdResponse['data'] = body ? JSON.parse(body) : {};
+		const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {};
+		const data =
+			res.ok && contentType.includes('json')
+				? IApiMediaWithCropsResponseModel.parse(parsedBody)
+				: parsedBody;
 		return { data, status: res.status, headers: res.headers } as getMediaItemByIdResponse;
 	};
 
@@ -1616,9 +360,14 @@ export const getUmbracoDeliveryAPI = (fetchFn: typeof globalThis.fetch = fetch) 
 			method: 'GET'
 		});
 
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getMediaItemByPathResponse['data'] = body ? JSON.parse(body) : {};
+		const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {};
+		const data =
+			res.ok && contentType.includes('json')
+				? IApiMediaWithCropsResponseModel.parse(parsedBody)
+				: parsedBody;
 		return { data, status: res.status, headers: res.headers } as getMediaItemByPathResponse;
 	};
 
@@ -1656,9 +405,14 @@ export const getUmbracoDeliveryAPI = (fetchFn: typeof globalThis.fetch = fetch) 
 			method: 'GET'
 		});
 
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
 		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-		const data: getMediaItemsResponse['data'] = body ? JSON.parse(body) : {};
+		const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {};
+		const data =
+			res.ok && contentType.includes('json')
+				? zod.array(IApiMediaWithCropsResponseModel).parse(parsedBody)
+				: parsedBody;
 		return { data, status: res.status, headers: res.headers } as getMediaItemsResponse;
 	};
 
@@ -1683,7 +437,7 @@ export const getUmbracoDeliveryAPI = (fetchFn: typeof globalThis.fetch = fetch) 
 };
 
 export type getContentResponse200 = {
-	data: PagedIApiContentResponseModel;
+	data: PagedIApiContentResponseModelOutput;
 	status: 200;
 };
 
@@ -1707,7 +461,7 @@ export type getContentResponseError = (getContentResponse400 | getContentRespons
 export type getContentResponse = getContentResponseSuccess | getContentResponseError;
 
 export type getContentItemByIdResponse200 = {
-	data: IApiContentResponseModel;
+	data: IApiContentResponseModelOutput;
 	status: 200;
 };
 
@@ -1742,7 +496,7 @@ export type getContentItemByIdResponse =
 	| getContentItemByIdResponseError;
 
 export type getContentItemByPathResponse200 = {
-	data: IApiContentResponseModel;
+	data: IApiContentResponseModelOutput;
 	status: 200;
 };
 
@@ -1777,7 +531,7 @@ export type getContentItemByPathResponse =
 	| getContentItemByPathResponseError;
 
 export type getContentItemsResponse200 = {
-	data: IApiContentResponseModel[];
+	data: IApiContentResponseModelOutput[];
 	status: 200;
 };
 
@@ -1804,7 +558,7 @@ export type getContentItemsResponseError = (
 export type getContentItemsResponse = getContentItemsResponseSuccess | getContentItemsResponseError;
 
 export type getMediaResponse200 = {
-	data: PagedIApiMediaWithCropsResponseModel;
+	data: PagedIApiMediaWithCropsResponseModelOutput;
 	status: 200;
 };
 
@@ -1823,7 +577,7 @@ export type getMediaResponseError = getMediaResponse400 & {
 export type getMediaResponse = getMediaResponseSuccess | getMediaResponseError;
 
 export type getMediaItemByIdResponse200 = {
-	data: IApiMediaWithCropsResponseModel;
+	data: IApiMediaWithCropsResponseModelOutput;
 	status: 200;
 };
 
@@ -1844,7 +598,7 @@ export type getMediaItemByIdResponse =
 	| getMediaItemByIdResponseError;
 
 export type getMediaItemByPathResponse200 = {
-	data: IApiMediaWithCropsResponseModel;
+	data: IApiMediaWithCropsResponseModelOutput;
 	status: 200;
 };
 
@@ -1865,7 +619,7 @@ export type getMediaItemByPathResponse =
 	| getMediaItemByPathResponseError;
 
 export type getMediaItemsResponse200 = {
-	data: IApiMediaWithCropsResponseModel[];
+	data: IApiMediaWithCropsResponseModelOutput[];
 	status: 200;
 };
 

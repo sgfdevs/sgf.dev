@@ -1,10 +1,10 @@
 import type {
-	IApiContentModel,
-	IApiContentRouteModel
-} from '#lib/server/api/generated/delivery.ts';
+	IApiContentModelOutput,
+	IApiContentRouteModelOutput
+} from '#lib/server/api/generated/delivery.schemas.ts';
 import { validLink } from '#lib/server/navigation.ts';
 
-export function skillHref(segment?: string | null, directory?: IApiContentRouteModel) {
+export function skillHref(segment?: string | null, directory?: IApiContentRouteModelOutput) {
 	if (!segment || !directory?.path) {
 		return;
 	}
@@ -16,7 +16,10 @@ export function skillHref(segment?: string | null, directory?: IApiContentRouteM
 	}
 }
 
-export function skills(tags?: IApiContentModel[] | null, directory?: IApiContentRouteModel) {
+export function skills(
+	tags?: IApiContentModelOutput[] | null,
+	directory?: IApiContentRouteModelOutput
+) {
 	return tags
 		?.filter((tag) => tag.contentType === 'tag')
 		.map((tag) => {

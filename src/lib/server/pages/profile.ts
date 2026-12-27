@@ -2,7 +2,6 @@ import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import { members } from '#lib/server/api/client.ts';
 import { getCollection, getPageByPath, handleContentError } from '#lib/server/api/content.ts';
-import type { MemberProfileResult } from '#lib/server/api/generated/members.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { sanitizeContent } from '#lib/server/page-blocks.ts';
@@ -10,41 +9,6 @@ import { profileRoute, profileWebsite } from './profile-links.ts';
 import { skillHref } from './skills.ts';
 
 export type MemberProfileData = Awaited<ReturnType<typeof loadMemberProfile>>['profile'];
-
-function validProfile(member: MemberProfileResult) {
-	if (
-		typeof member?.name !== 'string' ||
-		typeof member.displayName !== 'string' ||
-		typeof member.location !== 'string' ||
-		typeof member.image !== 'string' ||
-		typeof member.availableForWork !== 'boolean'
-	) {
-		return false;
-	}
-
-	const nullableText = [
-		member.jobTitle,
-		member.memberSince,
-		member.websiteUrl,
-		member.twitterUrl,
-		member.linkedInUrl,
-		member.facebookUrl,
-		member.instagramUrl,
-		member.youTubeUrl,
-		member.aboutText
-	];
-	return (
-		nullableText.every((value) => value === null || typeof value === 'string') &&
-		Array.isArray(member.tags) &&
-		member.tags.every((tag) => typeof tag === 'string') &&
-		Array.isArray(member.skills) &&
-		member.skills.every(
-			(skill) =>
-				typeof skill?.label === 'string' &&
-				(skill.segment === null || typeof skill.segment === 'string')
-		)
-	);
-}
 
 export async function loadMemberProfile(homeId: string, path: string) {
 	const route = profileRoute(path);
@@ -97,9 +61,6 @@ export async function loadMemberProfile(homeId: string, path: string) {
 		error(503, 'Content is temporarily unavailable');
 	}
 	const member = result.data;
-	if (!validProfile(member)) {
-		error(502, 'Invalid CMS response');
-	}
 
 	const directories = member.skills.length
 		? await getCollection({

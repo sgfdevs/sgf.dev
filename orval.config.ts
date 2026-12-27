@@ -1,22 +1,34 @@
 import { camel, defineConfig, type OutputOptions } from 'orval';
 import { defaultApiOperations } from './scripts/default-api-operations.ts';
 
-const output: OutputOptions = {
-	client: 'fetch',
-	formatter: 'oxfmt',
-	urlEncodeParameters: true,
-	override: {
-		operationName: ({ operationId }) => camel(operationId?.replace(/2\.0$/, '')),
-		useNamedParameters: true,
-		enumGenerationType: 'union',
-		fetch: { httpClientInjection: 'factory' }
-	}
-};
+function clientOutput(name: string): OutputOptions {
+	const path = `./src/lib/server/api/generated/${name}`;
+
+	return {
+		client: 'fetch',
+		target: `${path}.ts`,
+		schemas: { type: 'zod', mode: 'single', path: `${path}.schemas.ts` },
+		formatter: 'oxfmt',
+		urlEncodeParameters: true,
+		override: {
+			operationName: ({ operationId }) => camel(operationId?.replace(/2\.0$/, '')),
+			useNamedParameters: true,
+			enumGenerationType: 'union',
+			fetch: { httpClientInjection: 'factory', runtimeValidation: true },
+			formatType: { uuid: { type: 'string', zod: { codec: 'zod.guid()' } } },
+			zod: {
+				version: 4,
+				generateReusableSchemas: true,
+				dateTimeOptions: { local: true, offset: true }
+			}
+		}
+	};
+}
 
 export default defineConfig({
 	delivery: {
 		input: './openapi/umbraco-delivery.json',
-		output: { ...output, target: './src/lib/server/api/generated/delivery.ts' }
+		output: clientOutput('delivery')
 	},
 	members: {
 		input: {
@@ -26,6 +38,6 @@ export default defineConfig({
 				operationIds: defaultApiOperations.map(([, , operationId]) => operationId)
 			}
 		},
-		output: { ...output, target: './src/lib/server/api/generated/members.ts' }
+		output: clientOutput('members')
 	}
 });

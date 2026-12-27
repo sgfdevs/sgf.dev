@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { skills } from '#lib/server/pages/skills.ts';
-import type { TagContentModel } from '#lib/server/api/generated/delivery.ts';
+import type { TagContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 
 function directory(path: string) {
 	return { path, startItem: { id: 'root', path: 'home' } };
 }
 
-function tag(name: string, path: string, displayName?: string): TagContentModel {
+function tag(name: string, path: string, displayName?: string): TagContentModelOutput {
 	return {
 		id: name,
 		name,

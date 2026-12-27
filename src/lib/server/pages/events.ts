@@ -1,7 +1,10 @@
-import type { ApiBlockListModel, IApiContentModel } from '#lib/server/api/generated/delivery.ts';
+import type {
+	ApiBlockListModelOutput,
+	IApiContentModelOutput
+} from '#lib/server/api/generated/delivery.schemas.ts';
 import { imageSource, mediaUrl } from '#lib/server/media.ts';
 
-export function upcomingEvents(items: IApiContentModel[], now = Temporal.Now.instant()) {
+export function upcomingEvents(items: IApiContentModelOutput[], now = Temporal.Now.instant()) {
 	const localTime = now.toZonedDateTimeISO('America/Chicago').toPlainDateTime();
 	const events = [];
 	for (const item of items) {
@@ -16,7 +19,7 @@ export function upcomingEvents(items: IApiContentModel[], now = Temporal.Now.ins
 	return events.sort((a, b) => Temporal.PlainDateTime.compare(a.date, b.date));
 }
 
-export function presenters(blocks: ApiBlockListModel | null | undefined, cmsOrigin: string) {
+export function presenters(blocks: ApiBlockListModelOutput | null | undefined, cmsOrigin: string) {
 	const people = [];
 	for (const { content } of blocks?.items ?? []) {
 		if (content.contentType === 'presenterPicker' && content.properties?.member) {

@@ -1,28 +1,36 @@
 import { CMS_URL } from '$app/env/private';
+import { error } from '@sveltejs/kit';
 import { getUmbracoDeliveryAPI } from './generated/delivery.ts';
 import { getDefaultAPI } from './generated/members.ts';
 
-const cmsFetch: typeof fetch = async (path, options) => {
-	const timeout = AbortSignal.timeout(10_000);
-	const signal = options?.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
+function cmsFetch(onResponse?: (response: Response) => void): typeof fetch {
+	return async (path, options) => {
+		const timeout = AbortSignal.timeout(10_000);
+		const signal = options?.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
 
-	const response = await fetch(`${CMS_URL}${path}`, { ...options, signal, redirect: 'manual' });
+		const response = await fetch(`${CMS_URL}${path}`, { ...options, signal, redirect: 'manual' });
+		onResponse?.(response);
 
-	// Orval parses nonempty bodies as JSON, even for bodyless errors served as HTML by a proxy.
-	if (!response.ok) {
-		await response.body?.cancel();
-		return new Response(null, response);
-	}
-	return response;
-};
+		if (!response.ok) {
+			await response.body?.cancel();
+			return new Response(null, response);
+		}
 
-export function contentClient(onResponse: (response: Response) => void) {
-	const request: typeof fetch = async (path, options) => {
-		const response = await cmsFetch(path, options);
-		onResponse(response);
+		// Orval skips schema validation for non-JSON responses.
+		if (options?.method === 'GET' && response.status === 200) {
+			const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+			if (type !== 'application/json' && type !== 'text/json' && !type?.endsWith('+json')) {
+				await response.body?.cancel();
+				error(502, 'Invalid CMS response');
+			}
+		}
 		return response;
 	};
+}
+
+export function contentClient(onResponse: (response: Response) => void) {
+	const request = cmsFetch(onResponse);
 	return { delivery: getUmbracoDeliveryAPI(request), members: getDefaultAPI(request) };
 }
 
-export const members = getDefaultAPI(cmsFetch);
+export const members = getDefaultAPI(cmsFetch());

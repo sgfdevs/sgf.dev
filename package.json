@@ -40,7 +40,8 @@
 		"filepond-plugin-image-transform": "3.8.8",
 		"lru-cache": "^11.6.6",
 		"marked": "^18.4.4",
-		"sanitize-html": "^2.19.0"
+		"sanitize-html": "^2.19.0",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@playwright/test": "1.66.1",

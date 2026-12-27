@@ -1,5 +1,5 @@
 import { CMS_URL } from '$app/env/private';
-import type { IApiContentModel } from '#lib/server/api/generated/delivery.ts';
+import type { IApiContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { devNightPresentationQuery, getCollection } from '#lib/server/api/content.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { presenters, upcomingEvents } from './events.ts';
@@ -7,7 +7,7 @@ import { profileHref } from './profile-links.ts';
 
 export type DevNightData = NonNullable<Awaited<ReturnType<typeof devNight>>>;
 
-export async function devNight(items: IApiContentModel[], hostGroupId?: string) {
+export async function devNight(items: IApiContentModelOutput[], hostGroupId?: string) {
 	const [event] = upcomingEvents(items);
 	if (!event) {
 		return null;

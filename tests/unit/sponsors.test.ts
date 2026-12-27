@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { CompanyContentModel } from '#lib/server/api/generated/delivery.ts';
+import type { CompanyContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { sponsorCards } from '#lib/server/pages/sponsors.ts';
 
-function company(name: string, properties: CompanyContentModel['properties']): CompanyContentModel {
+function company(
+	name: string,
+	properties: CompanyContentModelOutput['properties']
+): CompanyContentModelOutput {
 	return {
 		contentType: 'company',
 		id: name,
