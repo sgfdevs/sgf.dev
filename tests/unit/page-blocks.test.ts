@@ -5,7 +5,7 @@ import type {
 	IApiElementModelOutput
 } from '#lib/server/api/generated/delivery.schemas.ts';
 import { sanitizeContent } from '#lib/server/content-html.ts';
-import { renderPageBlocks } from '#lib/server/page-blocks.ts';
+import { renderPageBlocks } from '../../src/routes/[...path]/blocks/page-blocks.server.ts';
 
 vi.mock('$app/env/private', () => ({ CMS_URL: 'http://127.0.0.1:15084' }));
 
@@ -169,10 +169,9 @@ test('preserves hero and card order, resolves published buttons and skips empty 
 	];
 	const blocks = renderPageBlocks({ items });
 
-	assert.deepEqual(
-		blocks.map((block) => block.contentType),
-		['hero', 'cardGrid']
-	);
+	assert.equal(blocks.length, 2);
+	assert.equal(blocks[0]?.contentType, 'hero');
+	assert.equal(blocks[1]?.contentType, 'cardGrid');
 	assert.deepEqual(blocks[0]?.button, {
 		href: '/events/?type=local#today',
 		label: 'More',
