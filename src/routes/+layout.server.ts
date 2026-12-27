@@ -1,21 +1,20 @@
 import { CMS_URL, SEARCH_INDEXING_ENABLED } from '$app/env/private';
-import { error } from '@sveltejs/kit';
-import { getSiteSettings, handleContentError } from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { navigation, validLink } from '#lib/server/navigation.ts';
+import { accountLinks } from '#lib/server/pages/account-links.ts';
+import { siteSettings } from './[...path]/account/account.server.ts';
 import type { LayoutServerLoad } from './$types';
 
-export const load = (async ({ url }) => {
-	const result = await getSiteSettings().catch(handleContentError);
-	if (result.status !== 200 || !result.data) {
-		error(503, 'Site settings are temporarily unavailable');
-	}
+export const load = (async (event) => {
+	const { url } = event;
+	const settings = await siteSettings();
+	const links = await accountLinks(settings.homeId);
 
-	const settings = result.data;
 	const sponsorship = settings.sponsorshipPage?.route;
 	const sponsorshipUrl = sponsorship?.path && sponsorship.path + (sponsorship.queryString ?? '');
 	return {
 		pageUrl: url.origin + url.pathname,
+		accountLinks: links,
 		searchIndexingEnabled: SEARCH_INDEXING_ENABLED,
 		homeId: settings.homeId,
 		homeUrl: settings.homeUrl,

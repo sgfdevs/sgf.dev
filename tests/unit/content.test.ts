@@ -14,6 +14,7 @@ const { devNight } = await import('../../src/lib/server/pages/dev-night.ts');
 const { groupDetails } = await import('../../src/lib/server/pages/groups.ts');
 const { getSkillFilters } = await import('../../src/lib/server/pages/directory.ts');
 const { cachedContent } = await import('../../src/lib/server/api/cached-content.ts');
+const { accountLinks } = await import('../../src/lib/server/pages/account-links.ts');
 const { loadMemberProfile } = await import('../../src/lib/server/pages/profile.ts');
 env.deregister();
 
@@ -81,6 +82,78 @@ test('requires one published Home root and one Site Settings document', async (t
 	await assert.rejects(read([home, { ...settings, properties: { siteName: 42 } }]), {
 		status: 502
 	});
+});
+
+test('account links use one public route lookup for the published Home children', async (t) => {
+	const items = [
+		{
+			...page,
+			contentType: 'login',
+			route: { startItem, path: '/sign-in/', queryString: '?a=1&b=%2F' }
+		},
+		{ ...page, contentType: 'register', route: { startItem, path: '/join/' } },
+		{ ...page, contentType: 'profile', route: { startItem, path: '/settings/' } },
+		{ ...page, contentType: 'forgottenPassword', route: { startItem, path: '/recover/' } },
+		{ ...page, contentType: 'resetPassword', route: { startItem, path: '/choose/' } }
+	];
+	const request = t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+		const params = new URL(url).searchParams;
+		assert.equal(params.get('fetch'), `children:${homeId}`);
+		assert.deepEqual(params.getAll('filter'), [
+			'contentType:login,register,profile,forgottenPassword,resetPassword'
+		]);
+		assert.equal(params.get('fields'), 'route');
+		const headers = new Headers(init.headers);
+		assert.equal(headers.has('Preview'), false);
+		assert.equal(headers.has('Cookie'), false);
+		return Response.json(
+			{ items, total: items.length },
+			{ headers: { 'cache-control': 'no-store' } }
+		);
+	});
+
+	assert.deepEqual(await accountLinks(homeId), {
+		login: '/sign-in/?a=1&b=%2F',
+		register: '/join/',
+		profile: '/settings/',
+		forgottenPassword: '/recover/',
+		resetPassword: '/choose/'
+	});
+	assert.equal(request.mock.callCount(), 1);
+});
+
+test('account links omit missing, ambiguous and unrelated routes without guessing paths', async (t) => {
+	const otherRoot = { ...startItem, id: crypto.randomUUID() };
+	const items = [
+		{ ...page, contentType: 'login' },
+		{ ...page, contentType: 'register', route: { startItem, path: '/join/' } },
+		{ ...page, contentType: 'register', route: { startItem, path: '/another/' } },
+		{ ...page, contentType: 'profile', route: { startItem: otherRoot, path: '/settings/' } },
+		{ ...page, contentType: 'memberProfile' },
+		{ ...page, contentType: 'resetPassword', route: { startItem, path: null } }
+	];
+	t.mock.method(globalThis, 'fetch', async () =>
+		Response.json({ items, total: items.length }, { headers: { 'cache-control': 'no-store' } })
+	);
+
+	assert.deepEqual(await accountLinks(homeId), { login: '/published/' });
+});
+
+test('account links reject unsafe paths and invalid query suffixes', async (t) => {
+	const request = t.mock.method(globalThis, 'fetch');
+	async function read(path: string, queryString = '') {
+		const login = { ...page, contentType: 'login', route: { startItem, path, queryString } };
+		request.mock.mockImplementation(async () =>
+			Response.json({ items: [login], total: 1 }, { headers: { 'cache-control': 'no-store' } })
+		);
+		return accountLinks(homeId);
+	}
+
+	assert.deepEqual(await read('/sign-in/', '/other/'), {});
+	assert.deepEqual(await read('/sign-in/../other/'), {});
+	assert.deepEqual(await read('/sign-in//other/'), {});
+	await assert.rejects(read('//other.test/'), { status: 502 });
+	await assert.rejects(read('/sign-in/', '?a=\\bad'), { status: 502 });
 });
 
 test('the published Home GUID scopes both the Delivery request and the page cache', async (t) => {
@@ -282,6 +355,8 @@ for (const [header, value] of [
 	});
 }
 
+const clubRoute = { startItem, path: '/club/' };
+
 for (const { name, read, good, malformed, replacement, expected } of [
 	{
 		name: 'page',
@@ -370,6 +445,20 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		malformed: { items: [settings] },
 		replacement: { items: [{ ...settings, properties: { siteName: 'Updated' } }, home], total: 2 },
 		expected: { siteName: 'Updated', homeId, homeUrl: '/' }
+	},
+	{
+		name: 'Home query string',
+		read: async () => (await getSiteSettings()).data,
+		good: { items: [settings, home], total: 2 },
+		malformed: {
+			items: [settings, { ...home, route: { ...clubRoute, queryString: '../other/' } }],
+			total: 2
+		},
+		replacement: {
+			items: [settings, { ...home, route: { ...clubRoute, queryString: '?a=1&b=%2F' } }],
+			total: 2
+		},
+		expected: { ...settings.properties, homeId, homeUrl: '/club/?a=1&b=%2F' }
 	},
 	{
 		name: 'site metadata',

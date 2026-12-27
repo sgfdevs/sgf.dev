@@ -330,9 +330,15 @@ export const getSiteSettings = cachedContent(async (client) => {
 		return { ...result, data: null };
 	}
 
+	const { path, queryString } = home.route;
+	if (queryString && !queryString.startsWith('?')) {
+		error(502, 'Invalid CMS response');
+	}
+
+	const homeUrl = path ? path + (queryString ?? '') : '/';
 	return {
 		...result,
-		data: { ...properties, siteName, homeId: home.id, homeUrl: home.route.path || '/' }
+		data: { ...properties, siteName, homeId: home.id, homeUrl }
 	};
 });
 
