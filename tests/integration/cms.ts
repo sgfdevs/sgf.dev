@@ -59,6 +59,13 @@ const pages = [
 	{
 		...contentDefaults,
 		id: crypto.randomUUID(),
+		contentType: 'events',
+		name: 'Events',
+		route: { path: '/events/', startItem }
+	},
+	{
+		...contentDefaults,
+		id: crypto.randomUUID(),
 		contentType: 'page',
 		name: 'Community handbook',
 		route: { path: '/handbook/', startItem },
