@@ -11,6 +11,8 @@ permissions:
 jobs:
   frontend:
     runs-on: ubuntu-latest
+    env:
+      STORYBOOK_DISABLE_TELEMETRY: '1'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -22,8 +24,10 @@ jobs:
       - run: git diff --exit-code
       - run: npm run lint
       - run: npm run check
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm test
       - run: npm run build
+      - run: npm run build-storybook
 
   actionlint:
     runs-on: ubuntu-latest

@@ -53,12 +53,26 @@ By default, `/robots.txt` disallows crawling and pages include `noindex, nofollo
 
 Commit changes to `openapi/` and `src/lib/server/api/generated/` together. CI regenerates both clients and checks for differences.
 
+## Tests
+
+Neither suite needs a CMS. `npm run test:unit` runs logic tests in Node.js without a browser.
+
+For component tests, install Chromium's headless shell after `npm ci`, then run both suites:
+
+```sh
+npx playwright install --only-shell chromium
+npm test
+```
+
+- `npm run test:component` runs Storybook interactions and accessibility checks in Vitest Browser Mode.
+- `npm run storybook` serves the stories at [127.0.0.1:6006](http://127.0.0.1:6006). To include accessibility checks in a manual run, select Accessibility in the Component tests panel.
+- `npm run build-storybook` writes the static site to `storybook-static/`.
+
 ## Development commands
 
 - `npm run check` checks TypeScript and Svelte components. Warnings fail the check.
 - `npm run lint` runs Oxlint and checks formatting with Oxfmt.
 - `npm run format` formats the project and sorts Tailwind classes.
-- `npm test` and `npm run test:unit` run the unit tests with Vitest in Node.js. No CMS is required.
 - `npm run build` builds the Node.js server.
 - `npm start` runs the production build with adapter-node.
 
