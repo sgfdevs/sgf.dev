@@ -33,6 +33,12 @@ Umbraco owns editorial URLs, including the homepage. The layout reads the publis
 
 `src/routes/[...path]/+page.server.ts` resolves published paths and selects pages by document type. Explicit SvelteKit routes, such as the health endpoints, take precedence over the catch-all.
 
+### Member accounts
+
+The browser requests `/api/account` from SvelteKit after each navigation and when restoring a page from the back/forward cache. Public page loads do not read the member cookie. Active account forms request `/api/account?form` so signed-out visitors get an antiforgery token only when they need one.
+
+Account controls require JavaScript. SvelteKit forwards form submissions to Umbraco, which manages identities and validates antiforgery tokens. Password reset forms read the member ID and token from the browser URL and submit them in the POST body. Account responses, submissions, reset links and one-time confirmations use `private, no-store`.
+
 ### Search indexing
 
 By default, `/robots.txt` disallows crawling and pages include `noindex, nofollow`. Set `SEARCH_INDEXING_ENABLED=true` in the server environment to allow crawling and omit the robots meta tag.
@@ -40,7 +46,7 @@ By default, `/robots.txt` disallows crawling and pages include `noindex, nofollo
 ### Updating the API clients
 
 - `npm run openapi:fetch` downloads the Delivery and default API specifications from the configured CMS.
-- `npm run api-client:generate` runs Orval against the checked-in specifications without contacting the CMS. Orval limits the default API client to public directory and member reads.
+- `npm run api-client:generate` runs Orval against the checked-in specifications without contacting the CMS. The default API client includes only the operations listed in `scripts/default-api-operations.ts`.
 - `npm run api-client:sync` runs both commands.
 
 Commit changes to `openapi/` and `src/lib/server/api/generated/` together. CI regenerates both clients and checks for differences.

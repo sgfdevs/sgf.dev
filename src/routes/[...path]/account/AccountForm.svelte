@@ -2,6 +2,7 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { beforeNavigate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
+	import { getAccount } from '#lib/account.ts';
 	import type { ActionData, PageData } from '../$types';
 	import { actionSearch } from './action-search.ts';
 	import ChallengeHelp from './ChallengeHelp.svelte';
@@ -34,6 +35,8 @@
 		Password: 'Enter your email...'
 	};
 
+	const context = getAccount();
+	const requestToken = $derived(context.current?.requestToken);
 	const kind = $derived(account.kind);
 	const errors = $derived(attempt?.errors);
 	let messages: Partial<Record<Field, string>> = $derived(
@@ -79,8 +82,8 @@
 
 	beforeNavigate(abortPending);
 
-	const submit: SubmitFunction = ({ action, formElement, cancel, controller }) => {
-		if (account.disabled || pending || navigating.to) {
+	const submit: SubmitFunction = ({ formElement, cancel, controller }) => {
+		if (!requestToken || account.disabled || pending || navigating.to) {
 			cancel();
 			return;
 		}
@@ -104,7 +107,6 @@
 			return;
 		}
 
-		action.search = actionSearch(kind, page.url, links[kind], 'enhanced');
 		pending = controller;
 		return async ({ result, update }) => {
 			if (controller.signal.aborted) {
@@ -114,6 +116,11 @@
 			try {
 				await update({ navigate: false });
 				if (result.type === 'failure' && !navigating.to) {
+					for (const input of formElement.querySelectorAll<HTMLInputElement>(
+						'input[type="password"]'
+					)) {
+						input.value = '';
+					}
 					window.scrollTo(0, 0);
 				}
 			} finally {
@@ -186,81 +193,82 @@
 			{#if links.forgottenPassword}
 				<p><a href={links.forgottenPassword}>Request a new reset link</a></p>
 			{/if}
-		{:else if account.requestToken}
-			{#key [kind, errors]}
-				<form
-					method="post"
-					action={actionSearch(kind, page.url, links[kind], 'native')}
-					novalidate
-					{@attach enhance(submit)}
-					{@attach () => abortPending}
-				>
-					<input type="hidden" name="__RequestVerificationToken" value={account.requestToken} />
-					{#if kind === 'login' || kind === 'resetPassword'}
-						{@render summary()}
-					{/if}
-					{#if kind === 'resetPassword'}
-						<input type="hidden" name="MemberId" value={page.url.searchParams.get('memberId')} />
-						<input type="hidden" name="Token" value={page.url.searchParams.get('token')} />
-					{/if}
-					{#each fields[kind] as name}
-						{const id = $derived(kind === 'login' ? name.toLowerCase() : name)}
-						{const type = $derived(inputTypes[name] ?? 'text')}
-						<div class="field">
-							{#if name === 'ChallengeQuestion'}
-								<div class="label">
-									<label for={id} style="display: inline">
-										Null Check <span>(What is the Springfield, MO Airport Code?)</span>
-									</label>
-									<ChallengeHelp />
-								</div>
-							{:else}
-								<label for={id}>{labels[name]}</label>
-							{/if}
-							<input
-								{id}
-								{name}
-								{type}
-								value={type === 'password' ? undefined : attempt?.values[name]}
-								placeholder={kind === 'login' ? loginPlaceholders[name] : undefined}
-								maxlength={kind === 'login' && type === 'password' ? 256 : undefined}
-								autocomplete={kind === 'login' && type === 'password' ? 'off' : undefined}
-								required
-								aria-invalid={!!messages[name]}
-								aria-describedby="{id}-error"
-								onblur={(event) => leaveField(name, event.currentTarget)}
-								oninput={(event) => checkField(name, event.currentTarget)}
-							/>
-							<span id="{id}-error" class="field-validation-error" aria-live="polite">
-								{messages[name] ?? ''}
-							</span>
-						</div>
-					{/each}
-					<footer>
-						<button type="submit" disabled={account.disabled || !!pending}>
-							{submitLabels[kind]}
-						</button>
-						{#if kind === 'register'}
-							<p>
-								By clicking the "get started" button, you are creating a Springfield Devs account,
-								and you agree to Springfield Devs
-								{#if account.codeOfConduct}
-									<a href={account.codeOfConduct}>Code of Conduct</a>.
-								{:else}
-									Code of Conduct.
-								{/if}
-							</p>
-						{:else if kind !== 'login'}
-							{@render backToLogin()}
+		{:else if account.message !== 'recovered' && context.unavailable}
+			<p role="alert">Accounts are temporarily unavailable</p>
+		{:else if account.message !== 'recovered' && context.current}
+			<form
+				method="post"
+				action={actionSearch(kind, page.url, links[kind])}
+				novalidate
+				{@attach enhance(submit)}
+				{@attach () => abortPending}
+			>
+				{#if requestToken}
+					<input type="hidden" name="__RequestVerificationToken" value={requestToken} />
+				{/if}
+				{#if kind === 'login' || kind === 'resetPassword'}
+					{@render summary()}
+				{/if}
+				{#if kind === 'resetPassword'}
+					<input type="hidden" name="MemberId" value={page.url.searchParams.get('memberId')} />
+					<input type="hidden" name="Token" value={page.url.searchParams.get('token')} />
+				{/if}
+				{#each fields[kind] as name}
+					{const id = $derived(kind === 'login' ? name.toLowerCase() : name)}
+					{const type = $derived(inputTypes[name] ?? 'text')}
+					<div class="field">
+						{#if name === 'ChallengeQuestion'}
+							<div class="label">
+								<label for={id} style="display: inline">
+									Null Check <span>(What is the Springfield, MO Airport Code?)</span>
+								</label>
+								<ChallengeHelp />
+							</div>
+						{:else}
+							<label for={id}>{labels[name]}</label>
 						{/if}
-					</footer>
-					{#if kind === 'login' && links.forgottenPassword}
-						<footer class="mt-[25px]">
-							<p><a href={links.forgottenPassword}>Forgot your password?</a></p>
-						</footer>
+						<input
+							{id}
+							{name}
+							{type}
+							placeholder={kind === 'login' ? loginPlaceholders[name] : undefined}
+							maxlength={kind === 'login' && type === 'password' ? 256 : undefined}
+							autocomplete={kind === 'login' && type === 'password' ? 'off' : undefined}
+							required
+							aria-invalid={!!messages[name]}
+							aria-describedby="{id}-error"
+							onblur={(event) => leaveField(name, event.currentTarget)}
+							oninput={(event) => checkField(name, event.currentTarget)}
+						/>
+						<span id="{id}-error" class="field-validation-error" aria-live="polite">
+							{messages[name] ?? ''}
+						</span>
+					</div>
+				{/each}
+				<footer>
+					<button type="submit" disabled={!requestToken || account.disabled || !!pending}>
+						{submitLabels[kind]}
+					</button>
+					{#if kind === 'register'}
+						<p>
+							By clicking the "get started" button, you are creating a Springfield Devs account, and
+							you agree to Springfield Devs
+							{#if account.codeOfConduct}
+								<a href={account.codeOfConduct}>Code of Conduct</a>.
+							{:else}
+								Code of Conduct.
+							{/if}
+						</p>
+					{:else if kind !== 'login'}
+						{@render backToLogin()}
 					{/if}
-				</form>
-			{/key}
+				</footer>
+				{#if kind === 'login' && links.forgottenPassword}
+					<footer class="mt-[25px]">
+						<p><a href={links.forgottenPassword}>Forgot your password?</a></p>
+					</footer>
+				{/if}
+			</form>
 		{/if}
 	</div>
 	<div class="mt-[75px]"></div>

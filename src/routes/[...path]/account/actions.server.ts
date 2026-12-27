@@ -11,7 +11,7 @@ import {
 } from './account.server.ts';
 import { fields, type AccountKind } from './validation.ts';
 
-type PostEvent = Pick<RequestEvent, 'cookies' | 'url' | 'request' | 'locals'>;
+type PostEvent = Pick<RequestEvent, 'cookies' | 'url' | 'request'>;
 
 function value(form: FormData, name: string) {
 	const field = form.get(name);
@@ -92,15 +92,8 @@ function sendForm(
 	}
 }
 
-const retainedFields = new Set(['FirstName', 'LastName', 'Email', 'Username', 'ChallengeQuestion']);
-
-function validationFailure(
-	kind: AccountKind,
-	form: FormData,
-	problems: ValidationProblemDetailsErrors
-) {
+function validationFailure(kind: AccountKind, problems: ValidationProblemDetailsErrors) {
 	const errors: ValidationProblemDetailsErrors = {};
-	const values: Record<string, string> = {};
 	for (const name of ['', ...fields[kind]]) {
 		const camelName = name.slice(0, 1).toLowerCase() + name.slice(1);
 		const messages = problems[name] ?? problems[camelName];
@@ -111,14 +104,11 @@ function validationFailure(
 		) {
 			errors[name] = messages;
 		}
-		if (retainedFields.has(name)) {
-			values[name] = value(form, name);
-		}
 	}
 	if (!Object.keys(errors).length) {
 		error(400);
 	}
-	return fail(400, { kind, errors, values });
+	return fail(400, { kind, errors });
 }
 
 function accountError(status: number): never {
@@ -132,8 +122,7 @@ export async function submitAccount(event: PostEvent, kind: AccountKind) {
 	const post = await accountPost(event, kind);
 	const result = await sendForm(kind, post).catch(accountUnavailable);
 	if (result.status === 400 && result.data?.errors) {
-		event.locals.submittedRequestToken = post.headers.RequestVerificationToken;
-		return validationFailure(kind, post.form, result.data.errors);
+		return validationFailure(kind, result.data.errors);
 	}
 	if (result.status !== 204) {
 		accountError(result.status);

@@ -4,7 +4,7 @@ import { cookieJar } from './account-cookies.ts';
 import { registerCmsEnv } from './cms-env.ts';
 
 const env = registerCmsEnv('https://cms.test');
-const { memberSession, formToken, takeAccountMessage, codeOfConductLink } =
+const { readAccount, takeAccountMessage, codeOfConductLink } =
 	await import('../../src/routes/[...path]/account/account.server.ts');
 const { submitAccount, logout } =
 	await import('../../src/routes/[...path]/account/actions.server.ts');
@@ -23,7 +23,7 @@ function post(path: string, fields: Record<string, string> = csrf) {
 		body: new URLSearchParams(fields)
 	});
 	const { cookies } = cookieJar();
-	return { request, cookies, url, locals: {} };
+	return { request, cookies, url };
 }
 
 const startItem = { id: crypto.randomUUID(), path: 'club' };
@@ -63,34 +63,65 @@ function mockCms(t: TestContext, respond: () => Response, published = pages) {
 	return accountCalls;
 }
 
-test('anonymous pages skip sessions; only GET forms fetch a token; member approval is checked afresh', async (t) => {
-	const event = post('/enter/');
-	const get = { ...event, request: new Request(event.url) };
-	let data: object = { requestToken: 'anonymous' };
-	const calls = mockCms(t, () => Response.json(data));
-	assert.equal(await memberSession(get), null);
-	event.cookies.set('.AspNetCore.Antiforgery.AbcdE-_1234', 'csrf');
-	event.cookies.set(`${identity}C1`, 'orphan');
-	assert.equal(await memberSession(get), null);
-	event.cookies.set(identity, '');
-	assert.equal(await memberSession(get), null);
+test('anonymous reads only call Umbraco for form tokens', async (t) => {
+	const { cookies } = cookieJar();
+	const url = new URL('/api/account', origin);
+	const calls = mockCms(t, () => Response.json({ requestToken: 'anonymous' }));
+	const anonymous = { name: null, requestToken: null };
+	assert.deepEqual(await readAccount({ cookies, url }), anonymous);
+	cookies.set('.AspNetCore.Antiforgery.AbcdE-_1234', 'csrf');
+	cookies.set(`${identity}C1`, 'orphan');
+	assert.deepEqual(await readAccount({ cookies, url }), anonymous);
+	cookies.set(identity, '');
+	assert.deepEqual(await readAccount({ cookies, url }), anonymous);
 	assert.equal(calls.length, 0);
-	assert.equal(await formToken(get, null), 'anonymous');
-	await assert.rejects(formToken(event, null), { status: 400 });
 
-	event.cookies.set(identity, 'chunks-2');
+	url.search = '?form';
+	assert.deepEqual(await readAccount({ cookies, url }), { name: null, requestToken: 'anonymous' });
+	assert.deepEqual(
+		calls.map((request) => request.url),
+		['https://cms.test/api/account/antiforgery']
+	);
+});
+
+test('account reads recheck approval, reuse the session token and omit extra member fields', async (t) => {
+	const { cookies } = cookieJar();
+	cookies.set(identity, 'signed-in');
+	const url = new URL('/api/account?form', origin);
 	const member = { name: 'Example', requestToken: 'approved' };
-	data = { ...member, email: 'example@example.test' };
-	const session = await memberSession(get);
-	assert.deepEqual(session, member);
-	assert.equal(await formToken(get, session.requestToken), 'approved');
+	let data: object = { ...member, email: 'example@example.test' };
+	const calls = mockCms(t, () => Response.json(data));
+	assert.deepEqual(await readAccount({ cookies, url }), member);
 
+	url.search = '';
 	data = { name: null, requestToken: null };
-	assert.equal(await memberSession(get), null);
+	assert.deepEqual(await readAccount({ cookies, url }), data);
 	assert.deepEqual(
 		calls.map((request) => new URL(request.url).pathname),
-		['/api/account/antiforgery', '/api/account/session', '/api/account/session']
+		['/api/account/session', '/api/account/session']
 	);
+});
+
+test('an expired session on a form gets a new anonymous token', async (t) => {
+	const { cookies } = cookieJar();
+	cookies.set(identity, 'expired');
+	const url = new URL('/api/account?form', origin);
+	const responses = [{ name: null, requestToken: null }, { requestToken: 'anonymous' }];
+	const calls = mockCms(t, () => Response.json(responses.shift()));
+	assert.deepEqual(await readAccount({ cookies, url }), { name: null, requestToken: 'anonymous' });
+	assert.deepEqual(
+		calls.map((request) => new URL(request.url).pathname),
+		['/api/account/session', '/api/account/antiforgery']
+	);
+});
+
+test('an unavailable session does not become an anonymous form', async (t) => {
+	const { cookies } = cookieJar();
+	cookies.set(identity, 'signed-in');
+	const url = new URL('/api/account?form', origin);
+	const calls = mockCms(t, () => Response.json({ name: 'Example' }));
+	await assert.rejects(readAccount({ cookies, url }), { status: 503 });
+	assert.equal(calls.length, 1);
 });
 
 test('rejects cross-origin, missing and duplicate verification tokens before any CMS request', async (t) => {
@@ -120,7 +151,7 @@ test('actions require their own published path and registration requires a profi
 	assert.equal(calls.length, 0);
 });
 
-test('login sends the submitted token and returns only validation and the attempted username', async (t) => {
+test('login sends the submitted token and returns only validation errors', async (t) => {
 	const event = post('/enter/', {
 		...csrf,
 		Username: 'Example',
@@ -133,16 +164,14 @@ test('login sends the submitted token and returns only validation and the attemp
 	assert.equal(result.status, 400);
 	assert.deepEqual(result.data, {
 		kind: 'login',
-		errors: { '': ['Unable to log in.'], Password: ['Required'] },
-		values: { Username: 'Example' }
+		errors: { '': ['Unable to log in.'], Password: ['Required'] }
 	});
-	assert.equal(await formToken(event, null), 'submitted');
 	assert.equal(calls.length, 1);
 	assert.equal(calls[0].headers.get('RequestVerificationToken'), 'submitted');
 	assert.deepEqual(await calls[0].json(), { username: 'Example', password: 'private' });
 });
 
-test('registration validation retains only the visible non-password fields', async (t) => {
+test('registration validation never returns submitted fields', async (t) => {
 	const values = {
 		FirstName: 'Example',
 		LastName: 'Member',
@@ -155,7 +184,7 @@ test('registration validation retains only the visible non-password fields', asy
 	mockCms(t, () => Response.json({ errors }, validation));
 
 	const result = await submitAccount(event, 'register');
-	assert.deepEqual(result.data, { kind: 'register', errors, values });
+	assert.deepEqual(result.data, { kind: 'register', errors });
 });
 
 test('reset validation never returns either password, the member ID or either token', async (t) => {
@@ -169,7 +198,7 @@ test('reset validation never returns either password, the member ID or either to
 	const errors = { ConfirmPassword: ['Passwords do not match.'] };
 	const calls = mockCms(t, () => Response.json({ errors }, validation));
 	const result = await submitAccount(event, 'resetPassword');
-	assert.deepEqual(result.data, { kind: 'resetPassword', errors, values: {} });
+	assert.deepEqual(result.data, { kind: 'resetPassword', errors });
 	assert.deepEqual(await calls[0].json(), {
 		password: 'private',
 		confirmPassword: 'different',

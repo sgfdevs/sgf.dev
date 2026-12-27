@@ -18,7 +18,6 @@ import { sponsorCards } from '#lib/server/pages/sponsors.ts';
 import {
 	codeOfConductLink,
 	destination,
-	formToken,
 	isAccountPage,
 	takeAccountMessage
 } from './account/account.server.ts';
@@ -43,7 +42,7 @@ export const load = (async (request) => {
 		error(404);
 	}
 
-	const { homeId, hostGroupId, accountLinks, homeUrl, session } = await parent();
+	const { homeId, hostGroupId, accountLinks, homeUrl } = await parent();
 	const result = await getPageByPath(homeId, path, {
 		fields:
 			'properties[titleTag,description,OgImage,blocks,image,officers,boardOfDirectors,history,aboutText,groupImage,leaders,location,establishedText,' +
@@ -109,15 +108,13 @@ export const load = (async (request) => {
 		const invalidLink =
 			accountKind === 'resetPassword' &&
 			(!url.searchParams.get('memberId')?.trim() || !url.searchParams.get('token')?.trim());
-		const showForm = !invalidLink && message !== 'recovered';
 
 		account = {
 			kind: accountKind,
 			codeOfConduct: codeOfConductLink(route),
 			disabled: !published || !target,
 			invalidLink,
-			message,
-			requestToken: showForm ? await formToken(request, session?.requestToken ?? null) : null
+			message
 		};
 	}
 

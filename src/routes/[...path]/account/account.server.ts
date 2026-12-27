@@ -18,7 +18,19 @@ export function accountUnavailable(): never {
 	error(503, 'Accounts are temporarily unavailable');
 }
 
-export async function memberSession(event: Pick<RequestEvent, 'cookies' | 'url'>) {
+type AccountEvent = Pick<RequestEvent, 'cookies' | 'url'>;
+
+export async function readAccount(event: AccountEvent) {
+	const session = await memberSession(event);
+	if (session) {
+		return session;
+	}
+
+	const requestToken = event.url.searchParams.has('form') ? await formToken(event) : null;
+	return { name: null, requestToken };
+}
+
+async function memberSession(event: AccountEvent) {
 	if (!hasMemberCookie(event.cookies)) {
 		return null;
 	}
@@ -42,20 +54,7 @@ export async function memberSession(event: Pick<RequestEvent, 'cookies' | 'url'>
 	return { name: data.name, requestToken: data.requestToken };
 }
 
-export async function formToken(
-	event: Pick<RequestEvent, 'cookies' | 'url' | 'request' | 'locals'>,
-	sessionToken: string | null
-) {
-	if (sessionToken) {
-		return sessionToken;
-	}
-	if (event.request.method === 'POST') {
-		if (!event.locals.submittedRequestToken) {
-			error(400);
-		}
-		return event.locals.submittedRequestToken;
-	}
-
+async function formToken(event: AccountEvent) {
 	const { status, data } = await accountClient(event)
 		.getApiAccountAntiforgery()
 		.catch(accountUnavailable);

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getAccount } from '#lib/account.ts';
 	import type { MenuItem } from '#lib/server/navigation.ts';
 	import NavigationLink from './NavigationLink.svelte';
 
@@ -6,15 +7,16 @@
 		homeUrl,
 		siteName,
 		links,
-		accountLinks,
-		session
+		accountLinks
 	}: {
 		homeUrl: string;
 		siteName: string;
 		links: MenuItem[];
 		accountLinks: { login?: string; register?: string; profile?: string };
-		session: { name: string; requestToken: string } | null;
 	} = $props();
+
+	const account = getAccount();
+	const session = $derived(account.current);
 
 	let toggle: HTMLButtonElement;
 	let menu: HTMLElement;
@@ -151,10 +153,10 @@
 				{/each}
 			</ul>
 		</nav>
-		{#if session || accountLinks.login || accountLinks.register}
-			<nav aria-label="Account">
+		{#if session?.name != null || accountLinks.login || accountLinks.register}
+			<nav aria-label="Account" class={{ invisible: !session }}>
 				<ul class="lg:flex lg:flex-wrap lg:gap-x-[25px] lg:gap-y-2">
-					{#if session}
+					{#if session?.name != null}
 						{#if accountLinks.profile}
 							<li><a href={accountLinks.profile}>{session.name}</a></li>
 						{/if}
