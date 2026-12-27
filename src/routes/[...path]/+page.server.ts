@@ -18,7 +18,6 @@ import { sponsorCards } from '#lib/server/pages/sponsors.ts';
 import { codeOfConductLink, destination, isAccountPage } from './account/account.server.ts';
 import { logout, submitAccount } from './account/actions.server.ts';
 import { saveProfile } from './account/profile.server.ts';
-import type { AccountKind } from './account/validation.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const trailingSlash = 'ignore';
@@ -62,21 +61,20 @@ export const load = (async ({ url, parent, request, setHeaders }) => {
 		error(404);
 	}
 
-	let meta;
-	let accountKind: AccountKind | undefined;
-	switch (page.contentType) {
-		case 'login':
-		case 'register':
-		case 'forgottenPassword':
+	const { contentType, name, properties } = page;
+	switch (contentType) {
 		case 'resetPassword':
-			accountKind = page.contentType;
+			if (request.method !== 'POST') {
+				setHeaders({ 'cache-control': 'private, no-store' });
+			}
 			break;
 		case 'page':
 		case 'about':
 		case 'directory':
 		case 'memberProfile':
-			meta = page.properties;
-			break;
+		case 'login':
+		case 'register':
+		case 'forgottenPassword':
 		case 'profile':
 		case 'home':
 		case 'leadership':
@@ -90,91 +88,104 @@ export const load = (async ({ url, parent, request, setHeaders }) => {
 			error(404);
 	}
 
-	if (page.contentType === 'resetPassword' && request.method !== 'POST') {
-		setHeaders({ 'cache-control': 'private, no-store' });
-	}
-
 	if (url.pathname !== path) {
 		redirect(308, path + url.search);
 	}
 
-	let account;
-	if (accountKind) {
-		const route =
-			page.contentType === 'register' ? page.properties?.codeOfConductPage?.route : undefined;
-		const published = isAccountPage(accountLinks, accountKind, path);
-		const target = destination(accountKind, accountLinks, homeUrl);
-		const invalidLink =
-			accountKind === 'resetPassword' &&
-			(!url.searchParams.get('memberId')?.trim() || !url.searchParams.get('token')?.trim());
-
-		account = {
-			kind: accountKind,
-			codeOfConduct: codeOfConductLink(route),
-			disabled: !published || !target,
-			invalidLink
-		};
-	}
-
-	let leadership;
-	if (page.contentType === 'leadership') {
-		let profileRoot;
-		if (page.properties?.officers?.length || page.properties?.boardOfDirectors?.length) {
-			const profiles = await getContent({
+	switch (contentType) {
+		case 'home': {
+			const homeItems = await getCollection({
 				fetch: `descendants:${homeId}`,
-				filter: ['contentType:memberProfile'],
-				sort: ['sortOrder:asc'],
-				fields: 'route',
-				take: 1
-			}).catch(handleContentError);
-			if (profiles.status !== 200) {
-				error(503, 'Content is temporarily unavailable');
-			}
-			profileRoot = profiles.data.items[0]?.route;
+				filter: ['contentType:event,memberProfile,companies,company,directory'],
+				fields: 'properties[date,image,isSponsor,isFoundingSponsor,websiteUrl]'
+			});
+			const [event, featured] = await Promise.all([
+				devNight(homeItems, hostGroupId),
+				featuredMembers(homeItems)
+			]);
+			return {
+				contentType,
+				name,
+				devNight: event,
+				featured,
+				sponsors: sponsorCards(homeItems, CMS_URL)
+			};
 		}
-		leadership = leadershipMembers(page.properties, profileRoot, CMS_URL);
-	}
+		case 'login':
+		case 'register':
+		case 'forgottenPassword':
+		case 'resetPassword': {
+			const route = contentType === 'register' ? properties?.codeOfConductPage?.route : undefined;
+			const published = isAccountPage(accountLinks, contentType, path);
+			const target = destination(contentType, accountLinks, homeUrl);
+			const invalidLink =
+				contentType === 'resetPassword' &&
+				(!url.searchParams.get('memberId')?.trim() || !url.searchParams.get('token')?.trim());
 
-	let event = null;
-	let featured = null;
-	let sponsors = null;
-	if (page.contentType === 'home') {
-		const homeItems = await getCollection({
-			fetch: `descendants:${homeId}`,
-			filter: ['contentType:event,memberProfile,companies,company,directory'],
-			fields: 'properties[date,image,isSponsor,isFoundingSponsor,websiteUrl]'
-		});
-		[event, featured] = await Promise.all([
-			devNight(homeItems, hostGroupId),
-			featuredMembers(homeItems)
-		]);
-		sponsors = sponsorCards(homeItems, CMS_URL);
+			return {
+				contentType,
+				name,
+				account: {
+					kind: contentType,
+					codeOfConduct: codeOfConductLink(route),
+					disabled: !published || !target,
+					invalidLink
+				}
+			};
+		}
+		case 'profile':
+			return { contentType, name, profileEditor: isAccountPage(accountLinks, 'profile', path) };
+		case 'groups':
+			return { contentType, name, groups: await groupListing(page.id, hostGroupId) };
+		case 'group':
+			return { contentType, name, group: await groupDetails(page) };
+		case 'company':
+			return { contentType, name, company: await loadCompany(page) };
+		case 'job': {
+			const job = await loadJob(page);
+			return { contentType, name: job.company ? `${name} at ${job.company}` : name, job };
+		}
+		case 'jobs':
+			return { contentType, name, jobs: await loadJobs(homeId) };
+		case 'leadership': {
+			let profileRoot;
+			if (properties?.officers?.length || properties?.boardOfDirectors?.length) {
+				const profiles = await getContent({
+					fetch: `descendants:${homeId}`,
+					filter: ['contentType:memberProfile'],
+					sort: ['sortOrder:asc'],
+					fields: 'route',
+					take: 1
+				}).catch(handleContentError);
+				if (profiles.status !== 200) {
+					error(503, 'Content is temporarily unavailable');
+				}
+				profileRoot = profiles.data.items[0]?.route;
+			}
+			return {
+				contentType,
+				name,
+				leadership: leadershipMembers(properties, profileRoot, CMS_URL)
+			};
+		}
+		case 'page':
+		case 'about':
+		case 'memberProfile':
+		case 'directory': {
+			const metadata = {
+				name,
+				titleTag: properties?.titleTag,
+				description: properties?.description,
+				socialImage: imageSource(properties?.OgImage?.[0], CMS_URL)?.src
+			};
+			if (contentType === 'directory') {
+				return { contentType, ...metadata, directory: await loadDirectory(homeId, url) };
+			}
+			return {
+				contentType,
+				...metadata,
+				blocks: renderPageBlocks(properties?.blocks, CMS_URL)
+			};
+		}
 	}
-
-	const job = page.contentType === 'job' ? await loadJob(page) : null;
-	return {
-		contentType: page.contentType,
-		account,
-		profileEditor: page.contentType === 'profile' && isAccountPage(accountLinks, 'profile', path),
-		leadership,
-		directory: page.contentType === 'directory' ? await loadDirectory(homeId, url) : null,
-		name: job?.company ? `${page.name} at ${job.company}` : page.name,
-		titleTag: meta?.titleTag,
-		description: meta?.description,
-		socialImage: imageSource(meta?.OgImage?.[0], CMS_URL)?.src,
-		devNight: event,
-		featured,
-		sponsors,
-		groups: page.contentType === 'groups' ? await groupListing(page.id, hostGroupId) : null,
-		group: page.contentType === 'group' ? await groupDetails(page) : null,
-		company: page.contentType === 'company' ? await loadCompany(page) : null,
-		job,
-		jobs: page.contentType === 'jobs' ? await loadJobs(homeId) : null,
-		blocks:
-			page.contentType === 'page' ||
-			page.contentType === 'about' ||
-			page.contentType === 'memberProfile'
-				? renderPageBlocks(page.properties?.blocks, CMS_URL)
-				: []
-	};
 }) satisfies PageServerLoad;

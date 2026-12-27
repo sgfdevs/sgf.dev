@@ -58,12 +58,8 @@
 	{#if data.devNight}
 		<DevNight event={data.devNight} />
 	{/if}
-	{#if data.featured}
-		<FeaturedMembers featured={data.featured} />
-	{/if}
-	{#if data.sponsors}
-		<Sponsors sponsors={data.sponsors} sponsorshipUrl={data.sponsorshipUrl} />
-	{/if}
+	<FeaturedMembers featured={data.featured} />
+	<Sponsors sponsors={data.sponsors} sponsorshipUrl={data.sponsorshipUrl} />
 	<CommunityBanner />
 {:else if data.account}
 	{const attempt = $derived(form?.kind === data.account.kind ? form : null)}
@@ -83,11 +79,11 @@
 			/>
 		{/key}
 	{/if}
-{:else if data.directory}
+{:else if data.contentType === 'directory'}
 	<Directory directory={data.directory} />
-{:else if data.groups}
+{:else if data.contentType === 'groups'}
 	<Groups groups={data.groups} />
-{:else if data.group}
+{:else if data.contentType === 'group'}
 	{#key data.pageUrl}
 		<Group name={data.name} group={data.group} />
 	{/key}
@@ -95,19 +91,19 @@
 	{#key data.pageUrl}
 		<MemberProfile profile={data.profile} />
 	{/key}
-{:else if data.company}
+{:else if data.contentType === 'company'}
 	<article class="editorial isolate mx-[5vmax] [&_a]:outline-none">
 		{#key data.pageUrl}
 			<Company company={data.company} name={data.name} />
 		{/key}
 	</article>
-{:else if data.job}
+{:else if data.contentType === 'job'}
 	<article class="editorial px-[30px] lg:px-[50px] [&_a]:outline-none">
 		<Job job={data.job} />
 	</article>
-{:else if data.jobs}
+{:else if data.contentType === 'jobs'}
 	<Jobs jobs={data.jobs} sponsorshipUrl={data.sponsorshipUrl} />
-{:else if data.leadership}
+{:else if data.contentType === 'leadership'}
 	<Leadership members={data.leadership} />
 {:else if data.contentType === 'about'}
 	<PageBlocks blocks={data.blocks} />
