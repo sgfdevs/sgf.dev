@@ -35,7 +35,7 @@ Umbraco owns editorial URLs, including the homepage. The layout reads the publis
 
 ### Member accounts
 
-The browser requests `/api/account` from SvelteKit after each navigation and when restoring a page from the back/forward cache. Public page loads do not read the member cookie. Active account forms request `/api/account?form` so signed-out visitors get an antiforgery token only when they need one.
+The browser requests `/api/account` from SvelteKit after each navigation and when restoring a page from the back/forward cache. Public page loads do not read account cookies. Active forms include their kind in the request, such as `/api/account?form=login`. Only the matching form consumes a one-time confirmation. The recovery confirmation needs no anonymous antiforgery token.
 
 Account controls require JavaScript. SvelteKit forwards form submissions to Umbraco, which manages identities and validates antiforgery tokens. Password reset forms read the member ID and token from the browser URL and submit them in the POST body. Account responses, submissions, reset links and one-time confirmations use `private, no-store`.
 

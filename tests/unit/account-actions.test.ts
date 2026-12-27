@@ -4,7 +4,7 @@ import { cookieJar } from './account-cookies.ts';
 import { registerCmsEnv } from './cms-env.ts';
 
 const env = registerCmsEnv('https://cms.test');
-const { readAccount, takeAccountMessage, codeOfConductLink } =
+const { readAccount, codeOfConductLink } =
 	await import('../../src/routes/[...path]/account/account.server.ts');
 const { submitAccount, logout } =
 	await import('../../src/routes/[...path]/account/actions.server.ts');
@@ -23,7 +23,11 @@ function post(path: string, fields: Record<string, string> = csrf) {
 		body: new URLSearchParams(fields)
 	});
 	const { cookies } = cookieJar();
-	return { request, cookies, url };
+	const responseHeaders: Record<string, string> = {};
+	function setHeaders(headers: Record<string, string>) {
+		Object.assign(responseHeaders, headers);
+	}
+	return { request, cookies, url, setHeaders, responseHeaders };
 }
 
 const startItem = { id: crypto.randomUUID(), path: 'club' };
@@ -67,7 +71,7 @@ test('anonymous reads only call Umbraco for form tokens', async (t) => {
 	const { cookies } = cookieJar();
 	const url = new URL('/api/account', origin);
 	const calls = mockCms(t, () => Response.json({ requestToken: 'anonymous' }));
-	const anonymous = { name: null, requestToken: null };
+	const anonymous = { name: null, requestToken: null, message: undefined };
 	assert.deepEqual(await readAccount({ cookies, url }), anonymous);
 	cookies.set('.AspNetCore.Antiforgery.AbcdE-_1234', 'csrf');
 	cookies.set(`${identity}C1`, 'orphan');
@@ -76,8 +80,11 @@ test('anonymous reads only call Umbraco for form tokens', async (t) => {
 	assert.deepEqual(await readAccount({ cookies, url }), anonymous);
 	assert.equal(calls.length, 0);
 
-	url.search = '?form';
-	assert.deepEqual(await readAccount({ cookies, url }), { name: null, requestToken: 'anonymous' });
+	url.search = '?form=register';
+	assert.deepEqual(await readAccount({ cookies, url }), {
+		...anonymous,
+		requestToken: 'anonymous'
+	});
 	assert.deepEqual(
 		calls.map((request) => request.url),
 		['https://cms.test/api/account/antiforgery']
@@ -91,11 +98,11 @@ test('account reads recheck approval, reuse the session token and omit extra mem
 	const member = { name: 'Example', requestToken: 'approved' };
 	let data: object = { ...member, email: 'example@example.test' };
 	const calls = mockCms(t, () => Response.json(data));
-	assert.deepEqual(await readAccount({ cookies, url }), member);
+	assert.deepEqual(await readAccount({ cookies, url }), { ...member, message: undefined });
 
 	url.search = '';
 	data = { name: null, requestToken: null };
-	assert.deepEqual(await readAccount({ cookies, url }), data);
+	assert.deepEqual(await readAccount({ cookies, url }), { ...data, message: undefined });
 	assert.deepEqual(
 		calls.map((request) => new URL(request.url).pathname),
 		['/api/account/session', '/api/account/session']
@@ -108,7 +115,11 @@ test('an expired session on a form gets a new anonymous token', async (t) => {
 	const url = new URL('/api/account?form', origin);
 	const responses = [{ name: null, requestToken: null }, { requestToken: 'anonymous' }];
 	const calls = mockCms(t, () => Response.json(responses.shift()));
-	assert.deepEqual(await readAccount({ cookies, url }), { name: null, requestToken: 'anonymous' });
+	assert.deepEqual(await readAccount({ cookies, url }), {
+		name: null,
+		requestToken: 'anonymous',
+		message: undefined
+	});
 	assert.deepEqual(
 		calls.map((request) => new URL(request.url).pathname),
 		['/api/account/session', '/api/account/antiforgery']
@@ -124,11 +135,57 @@ test('an unavailable session does not become an anonymous form', async (t) => {
 	assert.equal(calls.length, 1);
 });
 
+test('only the recovery confirmation skips an anonymous form token, once', async (t) => {
+	const { cookies } = cookieJar({ 'sgf-account-message': 'recovered' });
+	const url = new URL('/api/account', origin);
+	const calls = mockCms(t, () => Response.json({ requestToken: 'anonymous' }));
+	assert.equal((await readAccount({ cookies, url })).message, undefined);
+
+	url.search = '?form=forgottenPassword';
+	assert.deepEqual(await readAccount({ cookies, url }), {
+		name: null,
+		requestToken: null,
+		message: 'recovered'
+	});
+	assert.equal(calls.length, 0);
+
+	assert.deepEqual(await readAccount({ cookies, url }), {
+		name: null,
+		requestToken: 'anonymous',
+		message: undefined
+	});
+	assert.equal(calls.length, 1);
+});
+
+test('login consumes the reset message once and keeps the session token', async (t) => {
+	const { cookies } = cookieJar({ [identity]: 'member', 'sgf-account-message': 'reset' });
+	const url = new URL('/api/account?form=forgottenPassword', origin);
+	const session = { name: 'Example', requestToken: 'session' };
+	mockCms(t, () => Response.json(session));
+	assert.equal((await readAccount({ cookies, url })).message, undefined);
+
+	url.search = '?form=login';
+	assert.deepEqual(await readAccount({ cookies, url }), { ...session, message: 'reset' });
+	assert.equal((await readAccount({ cookies, url })).message, undefined);
+});
+
+test('account reads do not echo arbitrary message cookies or query values', async (t) => {
+	const { cookies } = cookieJar({ 'sgf-account-message': 'secret' });
+	const url = new URL('/api/account?form=login&memberId=one&token=secret', origin);
+	mockCms(t, () => Response.json({ requestToken: 'anonymous' }));
+	assert.deepEqual(await readAccount({ cookies, url }), {
+		name: null,
+		requestToken: 'anonymous',
+		message: undefined
+	});
+});
+
 test('rejects cross-origin, missing and duplicate verification tokens before any CMS request', async (t) => {
 	const fetch = t.mock.method(globalThis, 'fetch', async () => Response.error());
 	const crossOrigin = post('/enter/');
 	crossOrigin.request.headers.set('origin', 'https://other.test');
 	await assert.rejects(submitAccount(crossOrigin, 'login'), { status: 403 });
+	assert.equal(crossOrigin.responseHeaders['cache-control'], 'private, no-store');
 	const noOrigin = post('/enter/');
 	noOrigin.request.headers.delete('origin');
 	await assert.rejects(submitAccount(noOrigin, 'login'), { status: 403 });
@@ -198,6 +255,7 @@ test('reset validation never returns either password, the member ID or either to
 	const errors = { ConfirmPassword: ['Passwords do not match.'] };
 	const calls = mockCms(t, () => Response.json({ errors }, validation));
 	const result = await submitAccount(event, 'resetPassword');
+	assert.equal(event.responseHeaders['cache-control'], 'private, no-store');
 	assert.deepEqual(result.data, { kind: 'resetPassword', errors });
 	assert.deepEqual(await calls[0].json(), {
 		password: 'private',
@@ -207,7 +265,7 @@ test('reset validation never returns either password, the member ID or either to
 	});
 });
 
-test('recovery and reset use published redirects and show a static message once, only on the destination', async (t) => {
+test('recovery and reset set static confirmations and redirect to published pages', async (t) => {
 	const calls = mockCms(t, () => new Response(null, { status: 204 }));
 	const recovery = post('/recover/', { ...csrf, Email: 'member@example.test' });
 	await assert.rejects(submitAccount(recovery, 'forgottenPassword'), {
@@ -216,9 +274,7 @@ test('recovery and reset use published redirects and show a static message once,
 	});
 	assert.equal(calls[0].url, 'https://cms.test/api/account/forgot-password');
 	assert.deepEqual(await calls[0].json(), { email: 'member@example.test' });
-	assert.equal(takeAccountMessage(recovery, 'login'), undefined);
-	assert.equal(takeAccountMessage(recovery, 'forgottenPassword'), 'recovered');
-	assert.equal(takeAccountMessage(recovery, 'forgottenPassword'), undefined);
+	assert.equal(recovery.cookies.get('sgf-account-message'), 'recovered');
 
 	const reset = post('/choose/', {
 		...csrf,
@@ -239,8 +295,8 @@ test('recovery and reset use published redirects and show a static message once,
 		password: 'Example1!',
 		confirmPassword: 'Example1!'
 	});
-	assert.equal(takeAccountMessage(reset, 'login'), 'reset');
-	assert.equal(takeAccountMessage(reset, 'login'), undefined);
+	assert.equal(reset.cookies.get('sgf-account-message'), 'reset');
+	assert.equal(reset.responseHeaders['cache-control'], 'private, no-store');
 });
 
 test('login and registration do not redirect on a 204 with a missing or incomplete replacement', async (t) => {

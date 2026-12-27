@@ -23,8 +23,10 @@
 
 	async function loadAccount() {
 		const form: PageData['account'] = page.data['account'];
-		const needsToken = form && !form.disabled && !form.invalidLink && form.message !== 'recovered';
-		const endpoint = needsToken ? '/api/account?form' : '/api/account';
+		const endpoint =
+			form && !form.disabled && !form.invalidLink
+				? `/api/account?form=${form.kind}`
+				: '/api/account';
 		const controller = new AbortController();
 		pending = controller;
 

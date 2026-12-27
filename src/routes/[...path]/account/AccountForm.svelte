@@ -37,8 +37,12 @@
 
 	const context = getAccount();
 	const requestToken = $derived(context.current?.requestToken);
+	const message = $derived(context.current?.message);
 	const kind = $derived(account.kind);
 	const errors = $derived(attempt?.errors);
+	const summaryErrors = $derived(
+		account.invalidLink && errors ? Object.values(errors).flat() : errors?.['']
+	);
 	let messages: Partial<Record<Field, string>> = $derived(
 		Object.fromEntries(fields[kind].map((name) => [name, errors?.[name]?.[0]]))
 	);
@@ -133,9 +137,9 @@
 </script>
 
 {#snippet summary()}
-	{#if errors?.['']?.length}
+	{#if summaryErrors?.length}
 		<ul class="validation-summary-errors" role="alert">
-			{#each errors[''] as error}
+			{#each summaryErrors as error}
 				<li>{error}</li>
 			{/each}
 		</ul>
@@ -150,7 +154,7 @@
 
 <div class="site-container">
 	{#if kind === 'login'}
-		{#if account.message === 'reset'}
+		{#if message === 'reset'}
 			<p class="my-[1em]" role="status">Your password has been updated. Please log in.</p>
 		{:else}
 			<div class="mt-[1em]"></div>
@@ -169,7 +173,7 @@
 				</p>
 				{@render summary()}
 			</header>
-		{:else if account.message === 'recovered'}
+		{:else if message === 'recovered'}
 			<header role="status">
 				<h1>Check your email</h1>
 				<p>If an account exists for that email, we sent a reset link.</p>
@@ -189,13 +193,17 @@
 		{/if}
 
 		{#if account.invalidLink}
-			<p>This reset link is invalid or has expired.</p>
+			{#if errors}
+				{@render summary()}
+			{:else}
+				<p>This reset link is invalid or has expired.</p>
+			{/if}
 			{#if links.forgottenPassword}
 				<p><a href={links.forgottenPassword}>Request a new reset link</a></p>
 			{/if}
-		{:else if account.message !== 'recovered' && context.unavailable}
+		{:else if message !== 'recovered' && context.unavailable}
 			<p role="alert">Accounts are temporarily unavailable</p>
-		{:else if account.message !== 'recovered' && context.current}
+		{:else if message !== 'recovered' && context.current}
 			<form
 				method="post"
 				action={actionSearch(kind, page.url, links[kind])}

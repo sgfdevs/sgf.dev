@@ -11,7 +11,7 @@ import {
 } from './account.server.ts';
 import { fields, type AccountKind } from './validation.ts';
 
-type PostEvent = Pick<RequestEvent, 'cookies' | 'url' | 'request'>;
+type PostEvent = Pick<RequestEvent, 'cookies' | 'url' | 'request' | 'setHeaders'>;
 
 function value(form: FormData, name: string) {
 	const field = form.get(name);
@@ -19,6 +19,7 @@ function value(form: FormData, name: string) {
 }
 
 async function accountPost(event: PostEvent, kind: AccountKind | 'logout') {
+	event.setHeaders({ 'cache-control': 'private, no-store' });
 	const { request, url } = event;
 	if (request.headers.get('origin') !== url.origin) {
 		error(403);

@@ -15,12 +15,7 @@ import { groupDetails, groupListing } from '#lib/server/pages/groups.ts';
 import { leadershipMembers } from '#lib/server/pages/leadership.ts';
 import { loadMemberProfile } from '#lib/server/pages/profile.ts';
 import { sponsorCards } from '#lib/server/pages/sponsors.ts';
-import {
-	codeOfConductLink,
-	destination,
-	isAccountPage,
-	takeAccountMessage
-} from './account/account.server.ts';
+import { codeOfConductLink, destination, isAccountPage } from './account/account.server.ts';
 import { logout, submitAccount } from './account/actions.server.ts';
 import type { AccountKind } from './account/validation.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -35,8 +30,7 @@ export const actions = {
 	logout
 } satisfies Actions;
 
-export const load = (async (request) => {
-	const { url, parent } = request;
+export const load = (async ({ url, parent }) => {
 	const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
 	if (path.includes('//')) {
 		error(404);
@@ -104,7 +98,6 @@ export const load = (async (request) => {
 			page.contentType === 'register' ? page.properties?.codeOfConductPage?.route : undefined;
 		const published = isAccountPage(accountLinks, accountKind, path);
 		const target = destination(accountKind, accountLinks, homeUrl);
-		const message = takeAccountMessage(request, accountKind);
 		const invalidLink =
 			accountKind === 'resetPassword' &&
 			(!url.searchParams.get('memberId')?.trim() || !url.searchParams.get('token')?.trim());
@@ -113,8 +106,7 @@ export const load = (async (request) => {
 			kind: accountKind,
 			codeOfConduct: codeOfConductLink(route),
 			disabled: !published || !target,
-			invalidLink,
-			message
+			invalidLink
 		};
 	}
 

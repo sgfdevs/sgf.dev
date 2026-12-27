@@ -22,12 +22,13 @@ type AccountEvent = Pick<RequestEvent, 'cookies' | 'url'>;
 
 export async function readAccount(event: AccountEvent) {
 	const session = await memberSession(event);
-	if (session) {
-		return session;
+	const form = event.url.searchParams.get('form');
+	const message = takeAccountMessage(event, form);
+	let requestToken = session?.requestToken ?? null;
+	if (!session && form !== null && message !== 'recovered') {
+		requestToken = await formToken(event);
 	}
-
-	const requestToken = event.url.searchParams.has('form') ? await formToken(event) : null;
-	return { name: null, requestToken };
+	return { name: session?.name ?? null, requestToken, message };
 }
 
 async function memberSession(event: AccountEvent) {
@@ -108,13 +109,10 @@ export function setAccountMessage(
 	});
 }
 
-export function takeAccountMessage(
-	{ cookies, url }: Pick<RequestEvent, 'cookies' | 'url'>,
-	kind: AccountKind
-) {
+function takeAccountMessage({ cookies, url }: AccountEvent, form: string | null) {
 	const message = cookies.get(messageCookie);
-	const recovered = message === 'recovered' && kind === 'forgottenPassword';
-	const reset = message === 'reset' && kind === 'login';
+	const recovered = message === 'recovered' && form === 'forgottenPassword';
+	const reset = message === 'reset' && form === 'login';
 	if (recovered || reset) {
 		cookies.delete(messageCookie, { path: '/', secure: url.protocol === 'https:' });
 		return message;
