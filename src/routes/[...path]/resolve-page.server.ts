@@ -5,10 +5,6 @@ export type ResolvedPage = NonNullable<Awaited<ReturnType<typeof resolvePage>>>;
 
 export async function resolvePage(homeId: string, path: string) {
 	const result = await getPageByPath(homeId, path, {
-		fields:
-			'properties[titleTag,description,OgImage,blocks,image,officers,boardOfDirectors,history,aboutText,groupImage,leaders,location,establishedText,' +
-			'websiteUrl,twitterUrl,linkedInUrl,facebookUrl,instagramUrl,youTubeUrl,skillTags[properties[displayName]],' +
-			'headline,featuredImage,featuredEmbed,isFoundingSponsor,employmentType,compensation,jobDescription,applyURL,codeOfConductPage]',
 		expand: 'properties[skillTags]'
 	}).catch(handleContentError);
 
