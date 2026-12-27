@@ -73,7 +73,7 @@
 			</div>
 
 			<div class="flex w-full flex-wrap lg:w-[66%] lg:flex-col lg:pr-8">
-				<div class="bio editorial w-full" data-sveltekit-reload>
+				<div class="bio editorial w-full">
 					<h3>Biography</h3>
 					{@html group.about}
 				</div>

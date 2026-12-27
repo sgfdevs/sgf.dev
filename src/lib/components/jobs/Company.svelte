@@ -32,7 +32,7 @@
 			</a>
 		{/if}
 	</div>
-	<div class="image w-3/4 flex-auto lg:w-2/5" data-sveltekit-reload>
+	<div class="image w-3/4 flex-auto lg:w-2/5">
 		{#if company.embed}
 			{@html company.embed}
 		{:else if company.featuredImage}
@@ -84,7 +84,7 @@
 			</div>
 		</div>
 		<div class="flex w-full flex-wrap lg:w-[66%] lg:flex-col lg:pr-8">
-			<div class="w-full" data-sveltekit-reload>
+			<div class="w-full">
 				<h3>Biography</h3>
 				{@html company.biography}
 			</div>

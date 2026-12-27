@@ -5,6 +5,13 @@ import { mediaUrl } from './media.ts';
 export function contentOptions(cmsOrigin: string, richText = false) {
 	return {
 		allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
+		allowedAttributes: {
+			...sanitizeHtml.defaults.allowedAttributes,
+			a: [
+				...(sanitizeHtml.defaults.allowedAttributes['a'] ?? []),
+				{ name: 'data-sveltekit-reload', values: ['true'] }
+			]
+		},
 		transformTags: {
 			img(tagName, attribs) {
 				const src = mediaUrl(attribs['src'], cmsOrigin);
@@ -20,6 +27,7 @@ export function contentOptions(cmsOrigin: string, richText = false) {
 				} else if (richText && href !== undefined && !href.trim()) {
 					attribs['href'] = '#';
 				}
+				attribs['data-sveltekit-reload'] = 'true';
 				return { tagName, attribs };
 			}
 		},

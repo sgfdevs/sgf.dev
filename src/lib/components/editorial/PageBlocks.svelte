@@ -18,7 +18,7 @@
 {/snippet}
 
 {#if blocks.length}
-	<div class="editorial [&_a]:outline-none" data-sveltekit-reload>
+	<div class="editorial [&_a]:outline-none">
 		{#each blocks as block}
 			{#if block.contentType === 'hero'}
 				<section class="hero relative min-h-[353px] overflow-x-hidden rounded-[20px] text-white">
