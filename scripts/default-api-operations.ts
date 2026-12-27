@@ -13,5 +13,6 @@ export const defaultApiOperations = [
 	['get', '/api/directory/search', 'GetApiDirectorySearch'],
 	['get', '/api/directory/featured', 'GetApiDirectoryFeatured'],
 	['get', '/api/members/{username}', 'GetApiMembersByUsername'],
-	['post', '/api/newsletter/signup', 'PostApiNewsletterSignup']
+	['post', '/api/newsletter/signup', 'PostApiNewsletterSignup'],
+	['post', '/api/redirects/resolve', 'PostApiRedirectsResolve']
 ] as const;

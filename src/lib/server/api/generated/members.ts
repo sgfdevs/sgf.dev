@@ -31,6 +31,8 @@ import type {
 	ProblemDetails,
 	ProfileImageResultOutput,
 	ProfileUpdateRequest,
+	RedirectRequest,
+	RedirectResponse,
 	RegisterModel,
 	ResetPasswordModel,
 	SkillFilterOutput,
@@ -529,6 +531,32 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		return { data, status: res.status, headers: res.headers } as postApiNewsletterSignupResponse;
 	};
 
+	const getPostApiRedirectsResolveUrl = () => {
+		return `/api/redirects/resolve`;
+	};
+
+	const postApiRedirectsResolve = async (
+		redirectRequest: RedirectRequest,
+		options?: RequestInit
+	): Promise<postApiRedirectsResolveResponse> => {
+		const res = await fetchFn(getPostApiRedirectsResolveUrl(), {
+			...options,
+			...jsonRequestOptions('POST', redirectRequest, options?.headers)
+		});
+
+		const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+		const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+		const data: postApiRedirectsResolveResponse['data'] = body
+			? contentType.includes('json')
+				? JSON.parse(body)
+				: body
+			: body !== null && contentType && !contentType.includes('json')
+				? body
+				: {};
+		return { data, status: res.status, headers: res.headers } as postApiRedirectsResolveResponse;
+	};
+
 	return {
 		getApiAccountAntiforgery,
 		getGetApiAccountAntiforgeryUrl,
@@ -559,7 +587,9 @@ export const getDefaultAPI = (fetchFn: typeof globalThis.fetch = fetch) => {
 		getApiMembersByUsername,
 		getGetApiMembersByUsernameUrl,
 		postApiNewsletterSignup,
-		getPostApiNewsletterSignupUrl
+		getPostApiNewsletterSignupUrl,
+		postApiRedirectsResolve,
+		getPostApiRedirectsResolveUrl
 	};
 };
 
@@ -986,3 +1016,44 @@ export type postApiNewsletterSignupResponseError = postApiNewsletterSignupRespon
 export type postApiNewsletterSignupResponse =
 	| postApiNewsletterSignupResponseSuccess
 	| postApiNewsletterSignupResponseError;
+
+export type postApiRedirectsResolveResponse200ApplicationJson = {
+	data: RedirectResponse;
+	status: 200;
+};
+
+export type postApiRedirectsResolveResponse200TextJson = {
+	data: RedirectResponse;
+	status: 200;
+};
+
+export type postApiRedirectsResolveResponse200TextPlain = {
+	data: RedirectResponse;
+	status: 200;
+};
+
+export type postApiRedirectsResolveResponse204 = {
+	data: void;
+	status: 204;
+};
+
+export type postApiRedirectsResolveResponse503 = {
+	data: ProblemDetails;
+	status: 503;
+};
+
+export type postApiRedirectsResolveResponseSuccess = (
+	| postApiRedirectsResolveResponse200ApplicationJson
+	| postApiRedirectsResolveResponse200TextJson
+	| postApiRedirectsResolveResponse200TextPlain
+	| postApiRedirectsResolveResponse204
+) & {
+	headers: Headers;
+};
+export type postApiRedirectsResolveResponseError = postApiRedirectsResolveResponse503 & {
+	headers: Headers;
+};
+
+export type postApiRedirectsResolveResponse =
+	| postApiRedirectsResolveResponseSuccess
+	| postApiRedirectsResolveResponseError;
