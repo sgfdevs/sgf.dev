@@ -15,7 +15,9 @@
 		"scripts",
 		"tests/unit",
 		"vite.config.ts",
+		"vitest.config.ts",
 		"vitest.unit.config.ts",
+		".storybook/*.ts",
 		"orval.config.ts"
 	]
 }
