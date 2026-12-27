@@ -2,6 +2,7 @@
 !package.json
 !package-lock.json
 !.npmrc
+!server-defaults.env
 !tsconfig.json
 !vite.config.ts
 !src/

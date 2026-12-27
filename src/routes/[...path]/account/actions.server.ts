@@ -1,5 +1,5 @@
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
-import { accountClient } from '#lib/server/api/account.ts';
+import { accountClient, hasMemberCookie } from '#lib/server/api/account.ts';
 import type { ValidationProblemDetailsErrors } from '#lib/server/api/generated/members.ts';
 import { accountLinks } from '#lib/server/pages/account-links.ts';
 import {
@@ -11,17 +11,21 @@ import {
 } from './account.server.ts';
 import { fields, type AccountKind } from './validation.ts';
 
-type PostEvent = Pick<RequestEvent, 'cookies' | 'url' | 'request' | 'setHeaders'>;
+export type PostEvent = Pick<RequestEvent, 'cookies' | 'url' | 'request' | 'setHeaders'>;
 
 function value(form: FormData, name: string) {
 	const field = form.get(name);
 	return typeof field === 'string' ? field : '';
 }
 
-async function accountPost(event: PostEvent, kind: AccountKind | 'logout') {
+export async function accountPost(event: PostEvent, kind: AccountKind | 'profile' | 'logout') {
 	event.setHeaders({ 'cache-control': 'private, no-store' });
 	const { request, url } = event;
 	if (request.headers.get('origin') !== url.origin) {
+		error(403);
+	}
+
+	if (kind === 'profile' && !hasMemberCookie(event.cookies)) {
 		error(403);
 	}
 
@@ -112,7 +116,7 @@ function validationFailure(kind: AccountKind, problems: ValidationProblemDetails
 	return fail(400, { kind, errors });
 }
 
-function accountError(status: number): never {
+export function accountError(status: number): never {
 	if (status >= 400 && status < 600) {
 		error(status);
 	}

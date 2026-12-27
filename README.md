@@ -37,6 +37,8 @@ Umbraco owns editorial URLs, including the homepage. The layout reads the publis
 
 The browser requests `/api/account` from SvelteKit after each navigation and when restoring a page from the back/forward cache. Public page loads do not read account cookies. Active forms include their kind in the request, such as `/api/account?form=login`. Only the matching form consumes a one-time confirmation. The recovery confirmation needs no anonymous antiforgery token.
 
+Only the published profile editor requests `/api/account?profile`. SvelteKit checks the session before it reads the private profile. A signed-out visitor sees no editor. Validation errors leave edits and the uploaded image in the form. Profile images can be up to 10 MiB. The production server defaults to an 11 MiB request limit to allow for multipart overhead.
+
 Account controls require JavaScript. SvelteKit forwards form submissions to Umbraco, which manages identities and validates antiforgery tokens. Password reset forms read the member ID and token from the browser URL and submit them in the POST body. Account responses, submissions, reset links and one-time confirmations use `private, no-store`.
 
 ### Search indexing
@@ -58,6 +60,6 @@ Commit changes to `openapi/` and `src/lib/server/api/generated/` together. CI re
 - `npm run format` formats the project and sorts Tailwind classes.
 - `npm test` runs the unit tests.
 - `npm run build` builds the Node.js server.
-- `npm start` runs the production build.
+- `npm start` runs the production build with adapter-node.
 
 Use [shadcn-svelte](https://shadcn-svelte.com/) for UI components. Group page components by feature in `src/lib/components/`.

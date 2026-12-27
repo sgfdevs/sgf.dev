@@ -17,6 +17,7 @@ import { loadMemberProfile } from '#lib/server/pages/profile.ts';
 import { sponsorCards } from '#lib/server/pages/sponsors.ts';
 import { codeOfConductLink, destination, isAccountPage } from './account/account.server.ts';
 import { logout, submitAccount } from './account/actions.server.ts';
+import { saveProfile } from './account/profile.server.ts';
 import type { AccountKind } from './account/validation.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -27,6 +28,7 @@ export const actions = {
 	register: (event) => submitAccount(event, 'register'),
 	forgottenPassword: (event) => submitAccount(event, 'forgottenPassword'),
 	resetPassword: (event) => submitAccount(event, 'resetPassword'),
+	profile: saveProfile,
 	logout
 } satisfies Actions;
 
@@ -149,6 +151,7 @@ export const load = (async ({ url, parent }) => {
 	return {
 		contentType: page.contentType,
 		account,
+		profileEditor: page.contentType === 'profile' && isAccountPage(accountLinks, 'profile', path),
 		leadership,
 		directory: page.contentType === 'directory' ? await loadDirectory(homeId, url) : null,
 		name: job?.company ? `${page.name} at ${job.company}` : page.name,

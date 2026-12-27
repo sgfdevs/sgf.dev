@@ -23,10 +23,12 @@
 
 	async function loadAccount() {
 		const form: PageData['account'] = page.data['account'];
-		const endpoint =
-			form && !form.disabled && !form.invalidLink
-				? `/api/account?form=${form.kind}`
-				: '/api/account';
+		let endpoint = '/api/account';
+		if (page.data['profileEditor']) {
+			endpoint = '/api/account?profile';
+		} else if (form && !form.disabled && !form.invalidLink) {
+			endpoint = `/api/account?form=${form.kind}`;
+		}
 		const controller = new AbortController();
 		pending = controller;
 

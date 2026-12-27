@@ -13,6 +13,7 @@ ENV NODE_ENV=production PORT=8080
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/build ./build
+COPY server-defaults.env ./
 USER node
 EXPOSE 8080
-CMD ["node", "build"]
+CMD ["node", "--env-file=server-defaults.env", "build"]

@@ -6,5 +6,6 @@ test('submissions use only published parameters, never action names or reset sec
 	const url = new URL('https://site.test/choose/?memberId=one&token=secret&tag=a');
 	const published = '/choose/?tag=b&/logout&tag=c&token=ignored&memberId=ignored';
 	assert.equal(actionSearch('resetPassword', url, published), '?/resetPassword&tag=b&tag=c');
+	assert.equal(actionSearch('profile', url, published), '?/profile&tag=b&tag=c');
 	assert.equal(actionSearch('login', url, undefined), '?/login');
 });
