@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { getAccount } from '#lib/account.ts';
 	import Leadership from '#lib/components/editorial/Leadership.svelte';
 	import PageBlocks from '#lib/components/editorial/PageBlocks.svelte';
 	import CommunityBanner from '#lib/components/home/CommunityBanner.svelte';
@@ -14,9 +15,12 @@
 	import Jobs from '#lib/components/jobs/Jobs.svelte';
 	import MemberProfile from '#lib/components/members/MemberProfile.svelte';
 	import AccountForm from './account/AccountForm.svelte';
+	import ProfileForm from './account/ProfileForm.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+
+	const account = getAccount();
 
 	const title = $derived.by(() => {
 		if (data.titleTag?.trim()) {
@@ -66,6 +70,19 @@
 	{#key page.url.pathname + page.url.search}
 		<AccountForm account={data.account} links={data.accountLinks} {attempt} />
 	{/key}
+{:else if data.contentType === 'profile'}
+	{#if data.profileEditor && account.unavailable}
+		<p role="alert">Accounts are temporarily unavailable</p>
+	{:else if data.profileEditor && account.current?.profile && account.current.requestToken}
+		{#key account.current.profile}
+			<ProfileForm
+				profile={account.current.profile}
+				publishedHref={data.accountLinks.profile}
+				requestToken={account.current.requestToken}
+				errors={form?.kind === 'profile' ? form.errors : undefined}
+			/>
+		{/key}
+	{/if}
 {:else if data.directory}
 	<Directory directory={data.directory} />
 {:else if data.groups}
@@ -94,7 +111,7 @@
 	<Leadership members={data.leadership} />
 {:else if data.contentType === 'about'}
 	<PageBlocks blocks={data.blocks} />
-{:else if data.contentType !== 'profile'}
+{:else}
 	<div class="px-[30px] lg:px-[50px]">
 		<div class="mx-auto max-w-[920px]">
 			<header>

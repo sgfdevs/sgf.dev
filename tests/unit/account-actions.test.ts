@@ -8,6 +8,7 @@ const { readAccount, codeOfConductLink } =
 	await import('../../src/routes/[...path]/account/account.server.ts');
 const { submitAccount, logout } =
 	await import('../../src/routes/[...path]/account/actions.server.ts');
+const { saveProfile } = await import('../../src/routes/[...path]/account/profile.server.ts');
 env.deregister();
 
 const origin = 'https://site.test';
@@ -15,7 +16,7 @@ const identity = '.AspNetCore.Identity.Application';
 const csrf = { __RequestVerificationToken: 'submitted' };
 const validation = { status: 400, headers: { 'content-type': 'application/problem+json' } };
 
-function post(path: string, fields: Record<string, string> = csrf) {
+function post(path: string, fields: Record<string, string> | URLSearchParams = csrf) {
 	const url = new URL(path, origin);
 	const request = new Request(url, {
 		method: 'POST',
@@ -50,13 +51,13 @@ const pages = [
 	route: { path, startItem, queryString }
 }));
 
-function mockCms(t: TestContext, respond: () => Response, published = pages) {
+function mockCms(t: TestContext, respond: (pathname: string) => Response, published = pages) {
 	const accountCalls: Request[] = [];
 	t.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
 		const { pathname, searchParams } = new URL(url);
 		if (pathname.startsWith('/api/account/')) {
 			accountCalls.push(new Request(url, options));
-			return respond();
+			return respond(pathname);
 		}
 		const items = searchParams.has('fetch') ? published : [settings, home];
 		return Response.json(
@@ -372,6 +373,205 @@ test('site-wide logout clears the identity and redirects home only after CMS suc
 test('login preserves a CMS rate limit response', async (t) => {
 	mockCms(t, () => new Response(null, { status: 429 }));
 	await assert.rejects(submitAccount(post('/enter/'), 'login'), { status: 429 });
+});
+
+function profilePost(fields: Record<string, string> | URLSearchParams = csrf, path = '/me/') {
+	const event = post(path + '?/profile&from=join', fields);
+	event.cookies.set(identity, 'member');
+	return event;
+}
+
+test('profile saves reject anonymous, cross-origin and malformed requests and other paths', async (t) => {
+	const calls = mockCms(t, () => new Response(null, { status: 204 }));
+	await assert.rejects(saveProfile(post('/me/?/profile&from=join')), { status: 403 });
+	const crossOrigin = profilePost();
+	crossOrigin.request.headers.set('origin', 'https://other.test');
+	await assert.rejects(saveProfile(crossOrigin), { status: 403 });
+	await assert.rejects(saveProfile(profilePost({})), { status: 400 });
+	for (const name of ['skill', 'group', 'originalSkills', 'originalGroups']) {
+		const malformed = profilePost({ ...csrf, [name]: 'invalid' });
+		await assert.rejects(saveProfile(malformed), { status: 400 }, name);
+	}
+	await assert.rejects(saveProfile(profilePost(csrf, '/other/')), { status: 404 });
+	assert.equal(calls.length, 0);
+});
+
+test('a profile save reports an expired session without retrying or reading a new token', async (t) => {
+	const calls = mockCms(t, () => new Response(null, { status: 401 }));
+	await assert.rejects(saveProfile(profilePost()), { status: 401 });
+	assert.equal(calls.length, 1);
+	assert.equal(calls[0].method, 'POST');
+	assert.equal(calls[0].url, 'https://cms.test/api/account/profile');
+});
+
+test('profile saves send original selections separately and redirect without a message', async (t) => {
+	const calls = mockCms(t, () => new Response(null, { status: 204 }));
+	const skill = crypto.randomUUID();
+	const group = crypto.randomUUID();
+	const secondSkill = crypto.randomUUID();
+	const removedSkill = crypto.randomUUID();
+	const removedGroup = crypto.randomUUID();
+	const body = new URLSearchParams({
+		...csrf,
+		email: 'editor@example.test',
+		FirstName: 'Ada',
+		AboutText: '**About**',
+		AvailableForHire: 'true',
+		LinkedInUrl: 'https://example.test/',
+		YouTubeUrl: 'https://video.test/',
+		ImageToken: 'upload',
+		ProfileImagePath: 'ignored',
+		MemberId: 'ignored',
+		originalSkills: removedSkill,
+		originalGroups: removedGroup,
+		skill,
+		group
+	});
+	body.append('originalSkills', skill);
+	body.append('skill', secondSkill);
+	const event = profilePost(body);
+	await assert.rejects(saveProfile(event), {
+		status: 303,
+		location: '/me/?from=join'
+	});
+	assert.equal(event.cookies.get('sgf-account-message'), undefined);
+	assert.equal(calls.length, 1);
+	assert.equal(calls[0].url, 'https://cms.test/api/account/profile');
+	assert.equal(calls[0].headers.get('RequestVerificationToken'), 'submitted');
+	assert.deepEqual(await calls[0].json(), {
+		email: 'editor@example.test',
+		firstName: 'Ada',
+		lastName: null,
+		jobTitle: null,
+		imageToken: 'upload',
+		aboutText: '**About**',
+		originalSkills: [removedSkill, skill],
+		originalGroups: [removedGroup],
+		skills: [skill, secondSkill],
+		groups: [group],
+		city: null,
+		state: null,
+		availableForHire: true,
+		availableForContractWork: false,
+		twitterUrl: null,
+		twitchUrl: null,
+		facebookUrl: null,
+		instagramUrl: null,
+		linkedInUrl: 'https://example.test/',
+		meetupUrl: null,
+		websiteUrl: null,
+		youTubeUrl: 'https://video.test/'
+	});
+});
+
+test('profile saves distinguish clearing a picker from an initially empty selection', async (t) => {
+	const calls = mockCms(t, () => new Response(null, { status: 204 }));
+	const originalGroup = crypto.randomUUID();
+	const skill = crypto.randomUUID();
+	const event = profilePost({ ...csrf, originalGroups: originalGroup, skill });
+	await assert.rejects(saveProfile(event), { status: 303 });
+
+	const update = await calls[0].json();
+	assert.deepEqual(update.originalSkills, []);
+	assert.deepEqual(update.skills, [skill]);
+	assert.deepEqual(update.originalGroups, [originalGroup]);
+	assert.deepEqual(update.groups, []);
+});
+
+test('stale profile selections show a generic summary without the CMS message', async (t) => {
+	mockCms(t, () =>
+		Response.json(
+			{ errors: { '': ['private'] } },
+			{ status: 400, headers: { 'content-type': 'application/problem+json' } }
+		)
+	);
+	const result = await saveProfile(profilePost());
+	assert.equal(result.status, 400);
+	assert.deepEqual(result.data, {
+		kind: 'profile',
+		errors: { '': ['Unable to update your profile.'] }
+	});
+});
+
+test('profile validation returns only safe messages, without a token or a session read', async (t) => {
+	const event = profilePost({ ...csrf, ImageToken: 'upload', FirstName: 'Editor', email: '' });
+	const errors = {
+		email: ['private'],
+		originalSkills: ['private'],
+		OriginalGroups: ['private'],
+		memberId: ['ignored']
+	};
+	const calls = mockCms(t, () => Response.json({ errors }, validation));
+	const result = await saveProfile(event);
+	assert.equal(result.status, 400);
+	assert.deepEqual(result.data, {
+		kind: 'profile',
+		errors: {
+			Email: ['The Email field is required.'],
+			Skills: ['The submitted value is invalid.'],
+			Groups: ['The submitted value is invalid.']
+		}
+	});
+	assert.equal(calls.length, 1);
+});
+
+test('profile errors explain the rejected fields without echoing input or unrecognized details', async (t) => {
+	const event = profilePost({
+		...csrf,
+		email: 'editor@example.test',
+		JobTitle: 'x'.repeat(256),
+		AboutText: 'y'.repeat(256),
+		ImageToken: 'private-upload'
+	});
+	const errors = {
+		Email: ['A member with that email already exists.', 'editor@example.test'],
+		jobTitle: ['private'],
+		AboutText: ['private'],
+		ImageToken: ['Upload your profile image again.', 'private-upload'],
+		Skills: ['Select valid skills.'],
+		groups: ['Select valid groups.'],
+		'': ['The full name cannot exceed 255 characters.', 'private']
+	};
+	mockCms(t, () => Response.json({ errors }, validation));
+
+	const result = await saveProfile(event);
+	assert.deepEqual(result.data, {
+		kind: 'profile',
+		errors: {
+			Email: ['A member with that email already exists.'],
+			JobTitle: ['Use 255 characters or fewer.'],
+			AboutText: ['The submitted value is invalid.'],
+			ImageToken: ['Upload your profile image again.'],
+			Skills: ['Select valid skills.'],
+			Groups: ['Select valid groups.'],
+			'': ['The full name cannot exceed 255 characters.']
+		}
+	});
+});
+
+test('profile email validation accepts only exact messages for the right field', async (t) => {
+	const emailError = 'The Email field is not a valid e-mail address.';
+	const errors = { email: [emailError], City: [emailError], State: [emailError + ' private'] };
+	mockCms(t, () => Response.json({ errors }, validation));
+
+	const result = await saveProfile(profilePost({ ...csrf, email: 'invalid' }));
+	assert.deepEqual(result.data.errors, {
+		Email: [emailError],
+		City: ['The submitted value is invalid.'],
+		State: ['The submitted value is invalid.']
+	});
+});
+
+test('rejected profile verification does not mint a session token', async (t) => {
+	const calls = mockCms(t, () =>
+		Response.json(
+			{ errors: { token: ['rejected'] } },
+			{ status: 400, headers: { 'content-type': 'application/problem+json' } }
+		)
+	);
+	const event = profilePost();
+	await assert.rejects(saveProfile(event), { status: 400 });
+	assert.equal(calls.length, 1);
 });
 
 test('the conduct link uses the picked page or stays absent', () => {

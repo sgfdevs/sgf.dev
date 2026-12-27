@@ -4,7 +4,6 @@ import { getSiteSettings, handleContentError } from '#lib/server/api/content.ts'
 import type { IApiContentRouteModel } from '#lib/server/api/generated/delivery.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import type { accountLinks } from '#lib/server/pages/account-links.ts';
-import type { AccountKind } from './validation.ts';
 
 export async function siteSettings() {
 	const result = await getSiteSettings().catch(handleContentError);
@@ -81,15 +80,16 @@ export function codeOfConductLink(route: IApiContentRouteModel | undefined) {
 
 type AccountLinks = Awaited<ReturnType<typeof accountLinks>>;
 
-export function isAccountPage(links: AccountLinks, kind: AccountKind, path: string) {
+export function isAccountPage(links: AccountLinks, kind: keyof AccountLinks, path: string) {
 	return links[kind]?.split('?')[0] === path;
 }
 
-export function destination(kind: AccountKind, links: AccountLinks, homeUrl: string) {
+export function destination(kind: keyof AccountLinks, links: AccountLinks, homeUrl: string) {
 	switch (kind) {
 		case 'login':
 			return homeUrl;
 		case 'register':
+		case 'profile':
 			return links.profile;
 		case 'forgottenPassword':
 			return links.forgottenPassword;
