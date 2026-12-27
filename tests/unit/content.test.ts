@@ -3,21 +3,11 @@ import type {
 	GroupContentResponseModel
 } from '#lib/server/api/generated/delivery.ts';
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
+import { registerCmsEnv } from './cms-env.ts';
 
-const env = registerHooks({
-	resolve(specifier, context, next) {
-		if (specifier === '$app/env/private') {
-			return {
-				shortCircuit: true,
-				url: 'data:text/javascript,export const CMS_URL="http://cms.test"'
-			};
-		}
-		return next(specifier, context);
-	}
-});
+const env = registerCmsEnv('http://cms.test');
 const { getCollection, getContent, getPageByPath, getSiteSettings } =
 	await import('../../src/lib/server/api/content.ts');
 const { devNight } = await import('../../src/lib/server/pages/dev-night.ts');

@@ -1,5 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { cmsOrigin } from '../src/env.ts';
+import { defaultApiOperations } from './default-api-operations.ts';
 
 const origin = cmsOrigin(process.env['CMS_URL']);
 
@@ -17,14 +18,11 @@ if (!delivery.components?.schemas?.IApiContentResponseModel?.oneOf?.length) {
 	throw new Error('Expected the Umbraco Delivery API specification with typed content schemas');
 }
 
-for (const path of [
-	'/api/directory/filters/skills',
-	'/api/directory/search',
-	'/api/directory/featured',
-	'/api/members/{username}'
-]) {
-	if (!defaults.paths?.[path]?.get?.operationId) {
-		throw new Error(`Expected GET ${path} in the Umbraco default API specification`);
+for (const [method, path, operationId] of defaultApiOperations) {
+	if (defaults.paths?.[path]?.[method]?.operationId !== operationId) {
+		throw new Error(
+			`Expected ${operationId} for ${method.toUpperCase()} ${path} in the Umbraco default API specification`
+		);
 	}
 }
 

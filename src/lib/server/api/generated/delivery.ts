@@ -534,7 +534,7 @@ export type CompanyContentModel = IApiContentBaseModel & {
 
 export type RegisterContentModelContentType = 'register';
 export interface RegisterContentPropertiesModel {
-	[key: string]: unknown;
+	codeOfConductPage?: IApiContentModel | null;
 }
 
 export type RegisterContentModel = IApiContentBaseModel & {
