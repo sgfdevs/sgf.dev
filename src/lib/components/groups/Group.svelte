@@ -12,7 +12,11 @@
 			<p class="my-[1em] text-sky-blue uppercase">Group</p>
 			<h1 class="mx-auto my-8 pr-4 text-[4rem] leading-none">{name}</h1>
 			{#if group.website}
-				<a class="button bg-sky-blue text-white" href={group.website} data-sveltekit-reload>
+				<a
+					class="inline-flex h-[40px] items-center rounded-button bg-sky-blue px-[24px] text-[14px] font-semibold text-white"
+					href={group.website}
+					data-sveltekit-reload
+				>
 					Visit Site
 				</a>
 			{/if}
@@ -22,7 +26,7 @@
 		>
 			<iframe
 				title={name}
-				class="h-[440px] w-full rounded-[2rem] align-baseline"
+				class="h-[440px] w-full rounded-4xl align-baseline"
 				src="https://www.youtube.com/embed/3a5mR5xoUbc"
 				allow="
 					accelerometer;
@@ -42,26 +46,48 @@
 		<label for="tab-1">About</label>
 		<div class="panel flex-col lg:flex-row">
 			<div class="flex w-full flex-wrap lg:order-2 lg:w-[33%] lg:flex-col">
-				<div class="h-40 w-full rounded-[2rem] bg-[#e6e6e6] p-8 md:max-lg:order-2">
+				<div class="h-40 w-full rounded-4xl bg-divider p-8 md:max-lg:order-2">
 					{#if group.location?.trim()}
-						<div class="my-2"><i aria-hidden="true">&#xf3c5;</i> {group.location}</div>
+						<div class="my-2">
+							<i
+								aria-hidden="true"
+								class="mr-2 inline-block align-middle font-icon text-[1.8rem]/[1.4] font-black text-navy not-italic"
+							>
+								&#xf3c5;
+							</i>
+							{group.location}
+						</div>
 					{/if}
 					{#if group.established?.trim()}
-						<div class="my-2"><i aria-hidden="true">&#xf073;</i> {group.established}</div>
+						<div class="my-2">
+							<i
+								aria-hidden="true"
+								class="mr-2 inline-block align-middle font-icon text-[1.8rem]/[1.4] font-black text-navy not-italic"
+							>
+								&#xf073;
+							</i>
+							{group.established}
+						</div>
 					{/if}
 				</div>
 				{#if group.image}
 					<div class="mx-auto my-4 w-1/2 lg:w-full">
-						<img class="inline rounded-[2rem] align-baseline" src={group.image} alt={name} />
+						<img class="inline rounded-4xl align-baseline" src={group.image} alt={name} />
 					</div>
 				{/if}
 				<div class="w-full">
-					<h3>Social</h3>
+					<h3 class="my-[1em] text-[1.17em]">Social</h3>
 					<ul class="flex w-full flex-wrap justify-between">
 						{#each group.socials as social}
 							<li class="my-2 w-2/5">
 								<a href={social.href} data-sveltekit-reload>
-									<i class={{ brand: social.brand }} aria-hidden="true">
+									<i
+										class={[
+											'mr-2 inline-block align-middle text-[1.8rem]/[1.4] not-italic text-sky-blue',
+											social.brand ? 'font-brand font-normal' : 'font-icon font-black'
+										]}
+										aria-hidden="true"
+									>
 										{social.icon}
 									</i>
 									{social.label}
@@ -74,14 +100,17 @@
 
 			<div class="flex w-full flex-wrap lg:w-[66%] lg:flex-col lg:pr-8">
 				<div class="bio editorial w-full">
-					<h3>Biography</h3>
+					<h3 class="my-[1em] text-[1.17em]">Biography</h3>
 					{@html group.about}
 				</div>
 				{#if group.skills.length}
 					<div class="w-full">
-						<h3>Skills</h3>
+						<h3 class="my-[1em] text-[1.17em]">Skills</h3>
 						{#each group.skills as skill}
-							<a href={skill.href} class="button border border-[#e6e6e6] text-black">
+							<a
+								href={skill.href}
+								class="inline-flex h-[40px] items-center rounded-button border border-divider px-[24px] text-[14px] font-semibold text-black"
+							>
 								{skill.name}
 							</a>{' '}
 						{/each}
@@ -94,8 +123,8 @@
 			<input name="tabs" type="radio" id="tab-2" />
 			<label for="tab-2">Upcoming Events <span>{group.presentations.length}</span></label>
 			<div class="panel flex-col">
-				<h3>Events</h3>
-				<div class="cards">
+				<h3 class="my-[1em] text-[1.17em]">Events</h3>
+				<div class="grid grid-cols-[repeat(auto-fill,minmax(315px,1fr))] gap-x-[27px] gap-y-[25px]">
 					{#each group.presentations as talk}
 						{#if talk.primary}
 							{@render card(talk.primary, talk.title, [...talk.names, talk.event], 'Details')}
@@ -109,8 +138,8 @@
 			<input name="tabs" type="radio" id="tab-3" />
 			<label for="tab-3">Leaders <span>{group.leaders.length}</span></label>
 			<div class="panel flex-col">
-				<h3>Leaders</h3>
-				<div class="cards">
+				<h3 class="my-[1em] text-[1.17em]">Leaders</h3>
+				<div class="grid grid-cols-[repeat(auto-fill,minmax(315px,1fr))] gap-x-[27px] gap-y-[25px]">
 					{#each group.leaders as leader}
 						{@render card(leader, leader.name, [leader.location], 'Profile')}
 					{/each}
@@ -126,8 +155,8 @@
 	lines: (string | null | undefined)[],
 	action: string
 )}
-	<div class="max-w-full rounded-[27px] border border-[#f5f7f7]">
-		<figure class="relative h-[228px] overflow-hidden rounded-t-[27px]">
+	<div class="max-w-full rounded-card border border-[#f5f7f7]">
+		<figure class="relative h-[228px] overflow-hidden rounded-t-card">
 			<img
 				class="inline size-full object-cover align-baseline"
 				src={person.image ?? '/images/pipey.jpg'}
@@ -143,7 +172,7 @@
 				{/each}
 			</figcaption>
 		</figure>
-		<div class="rounded-b-[27px] bg-white px-4 pt-[14px] pb-[13px]">
+		<div class="rounded-b-card bg-white px-4 pt-[14px] pb-[13px]">
 			<dl class="text-center text-navy">
 				<dt class="leading-normal font-semibold">{title}</dt>
 				{#each lines as line}
@@ -152,7 +181,10 @@
 			</dl>
 			<footer class="mt-5 flex">
 				<!-- svelte-ignore a11y_invalid_attribute (Razor links to the top of this page.) -->
-				<a class="button small border border-sky-blue text-navy" href="#">
+				<a
+					class="inline-flex h-[30px] items-center rounded-button border border-sky-blue px-[14px] text-[14px] font-semibold text-navy"
+					href="#"
+				>
 					{action}
 				</a>
 			</footer>
@@ -161,15 +193,6 @@
 {/snippet}
 
 <style>
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
-		gap: 25px 27px;
-	}
-	h3 {
-		margin-block: 1em;
-		font-size: 1.17em;
-	}
 	.bio :global(a),
 	li a {
 		color: var(--color-navy);
@@ -180,32 +203,5 @@
 		&:hover {
 			color: var(--color-sky-blue);
 		}
-	}
-	i {
-		display: inline-block;
-		font: 900 1.8rem/1.4 var(--font-icon);
-		margin-right: 0.5rem;
-		vertical-align: middle;
-		color: var(--color-navy);
-	}
-	li i {
-		color: var(--color-sky-blue);
-	}
-	.brand {
-		font-family: 'Font Awesome 5 Brands';
-		font-weight: normal;
-	}
-	.button {
-		display: inline-flex;
-		align-items: center;
-		border-radius: 25.5px;
-		font-size: 14px;
-		font-weight: 600;
-		height: 40px;
-		padding-inline: 24px;
-	}
-	.small {
-		height: 30px;
-		padding-inline: 14px;
 	}
 </style>

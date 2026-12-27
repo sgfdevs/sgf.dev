@@ -119,14 +119,18 @@
 
 {#snippet choices(field: string, name: string, options: ProfileOptionOutput[], selected: string[])}
 	<div class="field">
-		<div class="checkbox_list" role="group" aria-labelledby={field}>
+		<div class="checkbox_list mb-[35px]" role="group" aria-labelledby={field}>
 			<div class="label" id={field}>{field}</div>
-			<ul>
+			<ul class="mt-[10px] grid grid-cols-[repeat(3,1fr)] gap-[18px]">
 				{#each options as option (option.key)}
 					<li>
-						<label>
+						<label class="cursor-pointer items-center selection:bg-transparent">
 							<input
 								type="checkbox"
+								class={[
+									'mr-[10px] size-[27px] shrink-0 cursor-pointer appearance-none self-start',
+									"bg-[url('/images/checkbox_unchecked.svg')] checked:bg-[url('/images/checkbox_checked.svg')]"
+								]}
 								{name}
 								value={option.key}
 								checked={selected.includes(option.key)}
@@ -149,15 +153,20 @@
 		<div class="label" aria-hidden="true">{label}</div>
 		<div class="sgf_toggle input">
 			<input class="sr-only" type="checkbox" {name} id={name} value="true" {checked} />
-			<label for={name}>{label}</label>
+			<label
+				for={name}
+				class="relative mt-[5px] h-[32px] w-[64px] cursor-pointer rounded-[32px] bg-[#f0f0f0] -indent-[9999px]"
+			>
+				{label}
+			</label>
 		</div>
 		{@render validation(name)}
 	</div>
 {/snippet}
 
-<div class="account-form w-full px-[15px]">
-	<header>
-		<h1>Edit your profile</h1>
+<div class="account-form mx-auto w-full max-w-[675px] px-[15px]">
+	<header class="mb-[1.5em]">
+		<h1 class="mt-[0.67em] text-[2em]">Edit your profile</h1>
 	</header>
 
 	{#if profile.image}
@@ -175,7 +184,9 @@
 	>
 		<input type="hidden" name="__RequestVerificationToken" value={requestToken} />
 		{#if errors['']?.length}
-			<div class="validation-summary-errors" role="alert">{errors[''].join(' ')}</div>
+			<div class="validation-summary-errors font-bold text-[#f00]" role="alert">
+				{errors[''].join(' ')}
+			</div>
 		{/if}
 
 		{@render textField('Email', 'Email', profile.email)}
@@ -220,7 +231,7 @@
 		{@render textField('WebsiteUrl', 'Website URL', profile.websiteUrl)}
 		{@render textField('YouTubeUrl', 'YouTube URL', profile.youTubeUrl)}
 
-		<footer>
+		<footer class="flex">
 			<button class="button tall wide" type="submit" disabled={!!pending}>Save</button>
 		</footer>
 	</form>
@@ -228,53 +239,13 @@
 </div>
 
 <style>
-	.checkbox_list {
-		margin-bottom: 35px;
-
-		ul {
-			margin-top: 10px;
-			display: grid;
-			grid-template-columns: repeat(3, 1fr);
-			gap: 18px;
-		}
-
-		label {
-			display: flex;
-			align-items: center;
-			font-weight: 400;
-			cursor: pointer;
-		}
-
-		label::selection {
-			background: transparent;
-		}
-
-		input {
-			cursor: pointer;
-			appearance: none;
-			width: 27px;
-			height: 27px;
-			background: url('/images/checkbox_unchecked.svg');
-			margin-right: 10px;
-			flex-shrink: 0;
-			align-self: flex-start;
-		}
-
-		input:checked {
-			background: url('/images/checkbox_checked.svg');
-		}
+	.checkbox_list label {
+		display: flex;
+		font-weight: 400;
 	}
 
 	.sgf_toggle {
 		label {
-			margin-top: 5px;
-			position: relative;
-			text-indent: -9999px;
-			width: 64px;
-			height: 32px;
-			background: #f0f0f0;
-			border-radius: 32px;
-			cursor: pointer;
 			transition: background-color 0.3s;
 		}
 

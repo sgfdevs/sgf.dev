@@ -15,7 +15,7 @@
 	);
 </script>
 
-<div class="rounded-[27px] bg-navy px-[46px] py-[30px]">
+<div class="rounded-card bg-navy px-[46px] py-[30px]">
 	<header class="mb-[14px] flex justify-between text-white">
 		<section>
 			<img class="inline align-baseline" src="/images/headlines/directory.svg" alt="Directory" />
@@ -28,24 +28,20 @@
 			{#if directory.registerUrl}
 				<a
 					href={directory.registerUrl}
-					class="inline-flex h-10 items-center rounded-[25.5px] border border-sky-blue px-6 text-[14px] font-semibold focus-visible:outline-none"
+					class="inline-flex h-10 items-center rounded-button border border-sky-blue px-6 text-[14px] font-semibold focus-visible:outline-none"
 				>
 					Join Us
 				</a>
 			{/if}
 		</section>
 	</header>
-	<nav
-		class="rounded-[27px] bg-[#f4f4f4]"
-		aria-label="Directory skills"
-		data-sveltekit-reset="false"
-	>
+	<nav class="rounded-card bg-[#f4f4f4]" aria-label="Directory skills" data-sveltekit-reset="false">
 		<ul class="flex text-[14px] font-semibold tracking-[0.5px] text-navy uppercase">
-			<li class="flex items-center border-r border-[#e6e6e6] py-5 pr-[22px] pl-8">
+			<li class="flex items-center border-r border-divider py-5 pr-[22px] pl-8">
 				<span class="font-icon leading-none font-light" aria-hidden="true">&#xf0b0;</span>
 			</li>
 			<li
-				class="flex cursor-pointer items-center border-r border-[#e6e6e6] bg-[#e6e6e6] px-[25px] py-5"
+				class="flex cursor-pointer items-center border-r border-divider bg-divider px-[25px] py-5"
 			>
 				Skills
 				{#if skills.length}
@@ -58,14 +54,14 @@
 				<span class="ml-[14px] translate-y-0.5 font-icon" aria-hidden="true">&#xf078;</span>
 			</li>
 		</ul>
-		<ul class="flex flex-wrap border-t border-[#e6e6e6] px-6 pt-6 pb-[14px]">
+		<ul class="flex flex-wrap border-t border-divider px-6 pt-6 pb-[14px]">
 			{#each filters as filter}
 				<li class="mr-2.5 mb-2.5 flex">
 					<a
 						href={filter.href}
 						aria-label={filter.active ? `Remove ${filter.name}` : undefined}
 						class={[
-							'flex h-[30px] items-center rounded-[25.5px] border border-[#d8d8d8] px-5 text-[14px] font-semibold transition-all duration-250 hover:border-sky-blue',
+							'flex h-[30px] items-center rounded-button border border-[#d8d8d8] px-5 text-[14px] font-semibold transition-all duration-250 hover:border-sky-blue',
 							filter.active ? 'bg-sky-blue text-white' : 'text-black hover:text-sky-blue'
 						]}
 					>

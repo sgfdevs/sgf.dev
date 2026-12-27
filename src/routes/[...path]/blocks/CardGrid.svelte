@@ -11,7 +11,7 @@
 	{#each cards as card}
 		<article
 			class={[
-				'flex min-h-[284px] flex-col rounded-[27px] border border-[#f5f7f7] px-[23px] py-7',
+				'flex min-h-[284px] flex-col rounded-card border border-[#f5f7f7] px-[23px] py-7',
 				card.featured ? 'bg-[#f5f7f7] text-[27px] text-navy' : 'bg-sky-blue text-[14px] text-white'
 			]}
 		>

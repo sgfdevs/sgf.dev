@@ -91,7 +91,10 @@
 			type="text"
 			name="email"
 			placeholder="laurie.bream@raviga.com"
-			class="mb-[25px] w-full border-b-2 border-[#cbcbcb] py-2.5 font-normal text-black placeholder:text-black/25 focus:border-black focus:outline-none"
+			class={[
+				'mb-[25px] w-full border-b-2 border-[#cbcbcb] py-2.5 font-control leading-[normal] font-normal text-black',
+				'placeholder:text-black/25 focus:border-black focus:outline-none'
+			]}
 		/>
 		<div class="absolute -left-[9999px] size-px overflow-hidden" aria-hidden="true">
 			<label for="newsletter-name">Leave this field empty</label>
@@ -102,13 +105,14 @@
 				name="name"
 				tabindex="-1"
 				autocomplete="off"
+				class="font-control leading-[normal]"
 			/>
 		</div>
 	</div>
 
 	<button
 		type="submit"
-		class="inline-flex h-10 items-center rounded-full bg-sky-blue px-6 text-sm font-semibold text-white focus-visible:outline-offset-3"
+		class="inline-flex h-10 items-center rounded-full bg-sky-blue px-6 font-control text-sm leading-[normal] font-semibold text-white focus-visible:outline-offset-3"
 	>
 		Sign Up
 	</button>
@@ -165,7 +169,11 @@
 	<form method="dialog" class="mt-[13px] px-4 py-[13px] text-right">
 		<button
 			onkeydown={keepFocusOnOk}
-			class="m-[5px] rounded-[5px] bg-[#7cd1f9] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#78cbf2] focus:shadow-[0_0_0_1px_white,0_0_0_3px_rgba(43,114,165,0.29)] focus:outline-none active:bg-[#70bce0]"
+			class={[
+				'm-[5px] rounded-[5px] bg-[#7cd1f9] px-6 py-2.5 font-control text-sm leading-[normal] font-semibold text-white',
+				'hover:bg-[#78cbf2] active:bg-[#70bce0]',
+				'focus:shadow-[0_0_0_1px_white,0_0_0_3px_rgba(43,114,165,0.29)] focus:outline-none'
+			]}
 		>
 			OK
 		</button>
@@ -173,12 +181,6 @@
 </dialog>
 
 <style>
-	input,
-	button {
-		font-family: sans-serif;
-		line-height: normal;
-	}
-
 	dialog[open] {
 		animation: show-result 0.3s;
 	}

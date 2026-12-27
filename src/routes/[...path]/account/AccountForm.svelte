@@ -138,7 +138,7 @@
 
 {#snippet summary()}
 	{#if summaryErrors?.length}
-		<ul class="validation-summary-errors" role="alert">
+		<ul class="validation-summary-errors font-bold text-[#f00]" role="alert">
 			{#each summaryErrors as error}
 				<li>{error}</li>
 			{/each}
@@ -160,10 +160,10 @@
 			<div class="mt-[1em]"></div>
 		{/if}
 	{/if}
-	<div class="account-form">
+	<div class="account-form mx-auto max-w-[675px]">
 		{#if kind === 'register'}
-			<header>
-				<h1>Get started with your account</h1>
+			<header class="mb-[1.5em]">
+				<h1 class="mt-[0.67em] text-[2em]">Get started with your account</h1>
 				<p>
 					Meet your peers. Engage with experts. Iron sharpening iron, you get it. Do it all with a
 					membership to Springfield Devs.
@@ -174,20 +174,20 @@
 				{@render summary()}
 			</header>
 		{:else if message === 'recovered'}
-			<header role="status">
-				<h1>Check your email</h1>
+			<header class="mb-[1.5em]" role="status">
+				<h1 class="mt-[0.67em] text-[2em]">Check your email</h1>
 				<p>If an account exists for that email, we sent a reset link.</p>
 				{@render backToLogin()}
 			</header>
 		{:else if kind === 'forgottenPassword'}
-			<header>
-				<h1>Forgot your password?</h1>
+			<header class="mb-[1.5em]">
+				<h1 class="mt-[0.67em] text-[2em]">Forgot your password?</h1>
 				<p>Enter the email address tied to your account and we will send you a reset link.</p>
 				{@render summary()}
 			</header>
 		{:else if kind === 'resetPassword'}
-			<header>
-				<h1>Reset your password</h1>
+			<header class="mb-[1.5em]">
+				<h1 class="mt-[0.67em] text-[2em]">Reset your password</h1>
 				<p>Choose a new password for your Springfield Devs account.</p>
 			</header>
 		{/if}
@@ -253,7 +253,7 @@
 						</span>
 					</div>
 				{/each}
-				<footer>
+				<footer class="flex">
 					<button type="submit" disabled={!requestToken || account.disabled || !!pending}>
 						{submitLabels[kind]}
 					</button>
@@ -272,7 +272,7 @@
 					{/if}
 				</footer>
 				{#if kind === 'login' && links.forgottenPassword}
-					<footer class="mt-[25px]">
+					<footer class="mt-[25px] flex">
 						<p><a href={links.forgottenPassword}>Forgot your password?</a></p>
 					</footer>
 				{/if}

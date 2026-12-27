@@ -5,7 +5,7 @@
 </script>
 
 <header
-	class="rounded-[27px] bg-navy px-[30px] pt-[25px] pb-[247px] text-center text-white uppercase md:pt-[105px] lg:px-[50px]"
+	class="rounded-card bg-navy px-[30px] pt-[25px] pb-[247px] text-center text-white uppercase md:pt-[105px] lg:px-[50px]"
 >
 	<h1
 		class="mx-auto max-w-[1284px] bg-navy bg-[url('/images/headlines/leadership_bg_3.svg')] bg-size-[100%_auto] bg-center bg-no-repeat text-[45px] leading-[137px] tracking-[4.5px] md:bg-[url('/images/headlines/leadership_bg.svg')] md:text-[60px] md:tracking-normal"
@@ -17,11 +17,15 @@
 <div
 	class="mx-auto -mt-[187px] w-full max-w-[1500px] px-[30px] lg:px-[50px] [&_a:focus-visible]:outline-none"
 >
-	<ul class="grid-cols-[repeat(auto-fit,minmax(305px,1fr))]">
+	<ul class="mb-[105px] grid grid-cols-[repeat(auto-fit,minmax(305px,1fr))] gap-[33px]">
 		{#each members.officers as officer}
 			<li>
 				<figure>
-					<img class="min-h-[305px]" src={officer.image} alt={officer.name} />
+					<img
+						class="inline min-h-[305px] w-full rounded-card object-cover align-baseline grayscale"
+						src={officer.image}
+						alt={officer.name}
+					/>
 				</figure>
 				<h2 class="text-4xl leading-10 text-[#153558]">
 					<a href={officer.href}>{officer.name}</a>
@@ -56,7 +60,7 @@
 		<p class="my-[1em]">
 			<a
 				href="https://forms.gle/XaC7zjUP1ue2TVAV6"
-				class="inline-flex h-10 items-center rounded-[25.5px] bg-sky-blue px-6 text-sm leading-[inherit] font-semibold text-white"
+				class="inline-flex h-10 items-center rounded-button bg-sky-blue px-6 text-sm leading-[inherit] font-semibold text-white"
 				target="_blank"
 				rel="noopener"
 			>
@@ -67,12 +71,16 @@
 </div>
 
 {#snippet directors(list: LeadershipData['board'] | LeadershipData['history'])}
-	<ul class="grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+	<ul class="mb-[105px] grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-[33px]">
 		{#each list as member}
 			<li>
 				<a class="text-sky-blue" href={member.href}>
 					<figure>
-						<img class="min-h-[200px]" src={member.image} alt={member.name} />
+						<img
+							class="inline min-h-[200px] w-full rounded-card object-cover align-baseline grayscale"
+							src={member.image}
+							alt={member.name}
+						/>
 					</figure>
 					<h4 class="leading-10 text-[#153558]">{member.name}</h4>
 					{#if 'title' in member}
@@ -85,12 +93,6 @@
 {/snippet}
 
 <style>
-	ul {
-		display: grid;
-		gap: 33px;
-		margin-bottom: 105px;
-	}
-
 	.bio :global(h2) {
 		margin: 0;
 		font-size: 36px;
@@ -111,14 +113,5 @@
 		font-size: 18px;
 		line-height: 40px;
 		color: #153558;
-	}
-
-	figure img {
-		display: inline;
-		vertical-align: baseline;
-		width: 100%;
-		border-radius: 27px;
-		object-fit: cover;
-		filter: grayscale(100%);
 	}
 </style>
