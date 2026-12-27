@@ -1710,6 +1710,8 @@
             "type": "string"
           },
           "password": {
+            "maxLength": 256,
+            "minLength": 0,
             "pattern": "^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$",
             "type": "string"
           },
@@ -1735,6 +1737,8 @@
             "type": "string"
           },
           "password": {
+            "maxLength": 256,
+            "minLength": 0,
             "pattern": "^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$",
             "type": "string"
           },
