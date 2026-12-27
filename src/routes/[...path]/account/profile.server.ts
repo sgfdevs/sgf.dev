@@ -1,4 +1,3 @@
-import { CMS_URL } from '$app/env/private';
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { ZodError } from 'zod';
 import { accountClient } from '#lib/server/api/account.ts';
@@ -40,7 +39,7 @@ export async function loadProfile(event: RequestEvent): Promise<AccountProfileOu
 		firstName: profile.firstName,
 		lastName: profile.lastName,
 		jobTitle: profile.jobTitle,
-		image: mediaUrl(profile.image, CMS_URL),
+		image: mediaUrl(profile.image),
 		aboutText: profile.aboutText,
 		skillOptions: profile.skillOptions.map(({ key, label }) => ({ key, label })),
 		skills: profile.skills,

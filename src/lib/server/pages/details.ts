@@ -1,4 +1,3 @@
-import { CMS_URL } from '$app/env/private';
 import { getCollection } from '#lib/server/api/content.ts';
 import type {
 	CompanyContentModelOutput,
@@ -28,8 +27,8 @@ export async function loadCompany(page: CompanyContentModelOutput) {
 		: undefined;
 	return {
 		headline: company?.headline,
-		logo: imageSource(company?.image?.[0], CMS_URL),
-		...companyFeature(company, CMS_URL),
+		logo: imageSource(company?.image?.[0]),
+		...companyFeature(company),
 		website: link(company?.websiteUrl),
 		twitter: link(company?.twitterUrl),
 		linkedIn: link(company?.linkedInUrl),
@@ -37,7 +36,7 @@ export async function loadCompany(page: CompanyContentModelOutput) {
 		instagram: link(company?.instagramUrl),
 		foundingSponsor: company?.isFoundingSponsor,
 		location: company?.location,
-		biography: renderMarkdown(company?.aboutText, CMS_URL),
+		biography: renderMarkdown(company?.aboutText),
 		skills: skills(company?.skillTags, directories?.length === 1 ? directories[0].route : undefined)
 	};
 }
@@ -66,7 +65,7 @@ export async function loadJob(page: JobContentModelOutput) {
 		location: job?.location,
 		employmentType: job?.employmentType,
 		compensation: job?.compensation,
-		description: sanitizeContent(job?.jobDescription?.markup ?? '', CMS_URL),
+		description: sanitizeContent(job?.jobDescription?.markup ?? ''),
 		applyUrl: link(job?.applyURL),
 		skills: skills(job?.skillTags)
 	};

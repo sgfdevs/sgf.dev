@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import type {
 	ApiBlockItemModelOutput,
 	EventContentModelOutput,
 	PublicMemberOutput
 } from '#lib/server/api/generated/delivery.schemas.ts';
 import { presenters, upcomingEvents } from '#lib/server/pages/events.ts';
+
+vi.mock('$app/env/private', () => ({ CMS_URL: 'https://cms.example.org' }));
 
 function event(id: string, date: string | null): EventContentModelOutput {
 	return {
@@ -72,10 +74,7 @@ test('keeps presenter order and formatted tags while ignoring empty member picke
 		settings: null
 	};
 
-	const people = presenters(
-		{ items: [emptyPicker, guest, memberPicker] },
-		'https://cms.example.org'
-	);
+	const people = presenters({ items: [emptyPicker, guest, memberPicker] });
 
 	assert.deepEqual(people, [
 		{ name: 'Guest', image: undefined, tags: [] },

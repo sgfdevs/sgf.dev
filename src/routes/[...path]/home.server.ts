@@ -1,4 +1,3 @@
-import { CMS_URL } from '$app/env/private';
 import { getCollection } from '#lib/server/api/content.ts';
 import { devNight } from '#lib/server/pages/dev-night.ts';
 import { featuredMembers } from '#lib/server/pages/directory.ts';
@@ -17,6 +16,6 @@ export async function loadHome(homeId: string, hostGroupId?: string) {
 	return {
 		devNight: event,
 		featured,
-		sponsors: sponsorCards(homeItems, CMS_URL)
+		sponsors: sponsorCards(homeItems)
 	};
 }

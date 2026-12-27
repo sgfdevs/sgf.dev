@@ -1,4 +1,3 @@
-import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import { imageSource } from '#lib/server/media.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
@@ -60,7 +59,7 @@ export function selectPageLoader(
 					name,
 					titleTag: properties?.titleTag,
 					description: properties?.description,
-					socialImage: imageSource(properties?.OgImage?.[0], CMS_URL)?.src
+					socialImage: imageSource(properties?.OgImage?.[0])?.src
 				};
 				if (contentType === 'directory') {
 					return { contentType, ...metadata, directory: await loadDirectory(homeId, url) };
@@ -68,7 +67,7 @@ export function selectPageLoader(
 				return {
 					contentType,
 					...metadata,
-					blocks: renderPageBlocks(properties?.blocks, CMS_URL)
+					blocks: renderPageBlocks(properties?.blocks)
 				};
 			};
 		default:

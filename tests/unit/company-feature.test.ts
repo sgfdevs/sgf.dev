@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import type { ImageMediaWithCropsModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { sanitizeContent } from '#lib/server/content-html.ts';
 import { companyFeature } from '#lib/server/pages/company-feature.ts';
 
-const cmsOrigin = 'https://cms.example.org';
+vi.mock('$app/env/private', () => ({ CMS_URL: 'https://cms.example.org' }));
+
 const image: ImageMediaWithCropsModelOutput = {
 	id: 'feature',
 	name: 'Feature',
@@ -21,7 +22,7 @@ test('keeps YouTube player attributes and safe permissions only in company featu
 		allow="autoplay; camera; microphone *; encrypted-media; picture-in-picture" allowfullscreen
 		srcdoc="unsafe" style="display:none" onload="unsafe()">unsafe</iframe><script>unsafe()</script>`;
 
-	const feature = companyFeature({ featuredEmbed, featuredImage: [image] }, cmsOrigin);
+	const feature = companyFeature({ featuredEmbed, featuredImage: [image] });
 	assert.equal(feature.featuredImage, undefined);
 	assert.equal(
 		feature.embed,
@@ -29,7 +30,7 @@ test('keeps YouTube player attributes and safe permissions only in company featu
 			'title="Company video" frameborder="0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" ' +
 			'allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
 	);
-	assert.doesNotMatch(sanitizeContent(featuredEmbed, cmsOrigin), /iframe/);
+	assert.doesNotMatch(sanitizeContent(featuredEmbed), /iframe/);
 });
 
 test('keeps privacy-enhanced YouTube and Vimeo players inside responsive embed wrappers', () => {
@@ -38,7 +39,7 @@ test('keeps privacy-enhanced YouTube and Vimeo players inside responsive embed w
 		'https://player.vimeo.com/video/123456?h=abc&amp;autoplay=0#t=30s'
 	]) {
 		const featuredEmbed = `<div style="position:relative"><iframe src="${src}"></iframe></div><script src="https://player.vimeo.com/api/player.js"></script>`;
-		const feature = companyFeature({ featuredEmbed }, cmsOrigin);
+		const feature = companyFeature({ featuredEmbed });
 		assert.equal(feature.embed, `<div><iframe src="${src}"></iframe></div>`);
 	}
 });
@@ -65,16 +66,20 @@ test('uses the featured image for an empty embed or a rejected player in an empt
 		'<iframe srcdoc="unsafe"></iframe>',
 		...rejected.map((src) => `<div><iframe src="${src}">unsafe</iframe></div>`)
 	]) {
-		const feature = companyFeature({ featuredEmbed, featuredImage: [image] }, cmsOrigin);
+		const feature = companyFeature({ featuredEmbed, featuredImage: [image] });
 		assert.equal(feature.embed, '', String(featuredEmbed));
-		assert.equal(feature.featuredImage?.src, cmsOrigin + image.url, String(featuredEmbed));
+		assert.equal(
+			feature.featuredImage?.src,
+			'https://cms.example.org/media/feature.jpg',
+			String(featuredEmbed)
+		);
 	}
 });
 
 test('retains safe company markup and resolves media without a player', () => {
 	const featuredEmbed =
 		'<h2>Team</h2><a href="/team/"><img src="/media/team.jpg" onerror="unsafe()"></a>';
-	const feature = companyFeature({ featuredEmbed, featuredImage: [image] }, cmsOrigin);
+	const feature = companyFeature({ featuredEmbed, featuredImage: [image] });
 	assert.equal(feature.featuredImage, undefined);
-	assert.equal(feature.embed, sanitizeContent(featuredEmbed, cmsOrigin));
+	assert.equal(feature.embed, sanitizeContent(featuredEmbed));
 });

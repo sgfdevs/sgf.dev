@@ -36,11 +36,8 @@ function isVideoPlayer(src?: string) {
 	}
 }
 
-export function companyFeature(
-	company: CompanyContentModelOutput['properties'],
-	cmsOrigin: string
-) {
-	const content = contentOptions(cmsOrigin);
+export function companyFeature(company: CompanyContentModelOutput['properties']) {
+	const content = contentOptions();
 	let hasContent = false;
 	const html = sanitizeHtml(company?.featuredEmbed ?? '', {
 		...content,
@@ -99,6 +96,6 @@ export function companyFeature(
 	const embed = hasContent ? html : '';
 	return {
 		embed,
-		featuredImage: embed ? undefined : imageSource(company?.featuredImage?.[0], cmsOrigin)
+		featuredImage: embed ? undefined : imageSource(company?.featuredImage?.[0])
 	};
 }
