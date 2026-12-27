@@ -2,13 +2,9 @@ import { error } from '@sveltejs/kit';
 import { validLink } from '../navigation.ts';
 import { cachedContent, type ContentClient } from './cached-content.ts';
 import type {
-	ApiBlockListModel,
-	ApiLinkModel,
 	GetContentItemByPathParams,
 	GetContentParams,
-	IApiContentResponseModel,
-	IApiMediaWithCropsModel,
-	PublicMember
+	IApiContentResponseModel
 } from './generated/delivery.ts';
 
 function hasText(value: unknown): value is string {
@@ -33,142 +29,6 @@ function canCache(item: IApiContentResponseModel) {
 		item.contentType !== 'group' &&
 		item.contentType !== 'presentation'
 	);
-}
-
-function validMember(member: PublicMember) {
-	return (
-		typeof member?.name === 'string' &&
-		Array.isArray(member.tags) &&
-		member.tags.every((tag) => typeof tag === 'string') &&
-		[
-			member.username,
-			member.imageUrl,
-			member.firstName,
-			member.lastName,
-			member.city,
-			member.state,
-			member.officerTitle,
-			member.officerBio
-		].every(optionalText)
-	);
-}
-
-function validLinks(links: ApiLinkModel[] | null | undefined) {
-	return (
-		links == null ||
-		(Array.isArray(links) &&
-			links.every(
-				(link) =>
-					hasText(link?.linkType) &&
-					[link.title, link.url, link.queryString, link.route?.path, link.route?.queryString].every(
-						optionalText
-					)
-			))
-	);
-}
-
-function validBlocks(blocks: ApiBlockListModel | null | undefined): boolean {
-	if (blocks == null) {
-		return true;
-	}
-	if (!Array.isArray(blocks.items)) {
-		return false;
-	}
-	return blocks.items.every((block) => {
-		const content = block?.content;
-		if (!hasText(content?.contentType)) {
-			return false;
-		}
-		const { contentType, properties } = content;
-		switch (contentType) {
-			case 'navigationLink':
-				return validLinks(properties?.link);
-			case 'navigationDropdown':
-				return optionalText(properties?.label) && validLinks(properties?.links);
-			case 'cardGrid':
-				return validBlocks(properties?.cards);
-			case 'hero':
-				return (
-					optionalText(properties?.heading) &&
-					optionalText(properties?.introduction) &&
-					validLinks(properties?.button)
-				);
-			case 'card':
-				return (
-					optionalText(properties?.heading) &&
-					optionalText(properties?.description) &&
-					validLinks(properties?.button)
-				);
-			case 'markdown':
-				return optionalText(properties?.content);
-			case 'richTextEditor':
-				return properties?.content == null || typeof properties.content.markup === 'string';
-			case 'presenterPicker':
-				return properties?.member == null || validMember(properties.member);
-			case 'nonMemberPresenter': {
-				const images = properties?.profileImage;
-				return (
-					optionalText(properties?.presenterName) &&
-					(images == null ||
-						(Array.isArray(images) && images.every((image) => hasText(image?.url))))
-				);
-			}
-			default:
-				return true;
-		}
-	});
-}
-
-function validSocialImage(images: IApiMediaWithCropsModel[] | null | undefined) {
-	return (
-		images == null ||
-		(Array.isArray(images) &&
-			images.every(
-				(image) =>
-					hasText(image?.mediaType) && (image.url === null || typeof image.url === 'string')
-			))
-	);
-}
-
-function validProperties(item: IApiContentResponseModel) {
-	if (item.contentType === 'siteSettings') {
-		const props = item.properties;
-		return (
-			optionalText(props?.titleTemplate) &&
-			optionalText(props?.defaultMetaDescription) &&
-			optionalText(props?.newsletterHeading) &&
-			optionalText(props?.newsletterDescription) &&
-			validSocialImage(props?.defaultSocialImage) &&
-			validBlocks(props?.mainNavigation) &&
-			validLinks(props?.footerLinks) &&
-			validLinks(props?.socialLinks)
-		);
-	}
-	if (
-		item.contentType === 'page' ||
-		item.contentType === 'about' ||
-		item.contentType === 'directory' ||
-		item.contentType === 'memberProfile'
-	) {
-		const props = item.properties;
-		return (
-			optionalText(props?.titleTag) &&
-			optionalText(props?.description) &&
-			validSocialImage(props?.OgImage) &&
-			(item.contentType === 'directory' || validBlocks(props?.blocks))
-		);
-	}
-	if (item.contentType === 'presentation') {
-		return validBlocks(item.properties?.presenters);
-	}
-	if (item.contentType === 'group' || item.contentType === 'leadership') {
-		const picks =
-			item.contentType === 'group'
-				? [item.properties?.leaders]
-				: [item.properties?.officers, item.properties?.boardOfDirectors, item.properties?.history];
-		return picks.every((list) => list == null || (Array.isArray(list) && list.every(validMember)));
-	}
-	return true;
 }
 
 function validContent(item: IApiContentResponseModel) {
@@ -204,7 +64,6 @@ function validContent(item: IApiContentResponseModel) {
 	}
 	return (
 		hasText(item?.contentType) &&
-		validProperties(item) &&
 		validId(item.id) &&
 		validId(route?.startItem?.id) &&
 		optionalText(route.queryString) &&

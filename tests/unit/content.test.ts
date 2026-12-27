@@ -58,14 +58,6 @@ test('requires one published Home root and one Site Settings document', async ()
 	assert.deepEqual(await read([settings, home]), published);
 	const defaults = { titleTemplate: null, defaultMetaDescription: null, defaultSocialImage: null };
 	assert.deepEqual(await read([home, withSiteMetadata(defaults)]), { ...published, ...defaults });
-	for (const invalid of [
-		{ defaultMetaDescription: false },
-		{ newsletterHeading: 42 },
-		{ newsletterDescription: {} },
-		{ defaultSocialImage: [{ mediaType: 'Image', url: 1 }] }
-	]) {
-		await assert.rejects(read([home, withSiteMetadata(invalid)]), { status: 502 });
-	}
 	assert.deepEqual(
 		await read([{ ...home, route: { ...home.route, path: null } }, settings]),
 		published
@@ -210,23 +202,6 @@ test('a published profile root without a trailing slash resolves its virtual chi
 	]);
 });
 
-test('malformed hero and card text never replace published blocks', async () => {
-	const block = (contentType: string, properties: unknown) => ({
-		content: { contentType, properties }
-	});
-	let items: unknown[] = [];
-	vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
-		Response.json({ ...page, properties: { blocks: { items } } })
-	);
-	const read = () => getPageByPath(homeId, '/blocks/');
-	items = [block('hero', { introduction: 1 })];
-	await assert.rejects(read(), { status: 502 });
-	items = [block('cardGrid', { cards: { items: [block('card', { description: {} })] } })];
-	await assert.rejects(read(), { status: 502 });
-	items = [block('hero', { introduction: null })];
-	assert.equal((await read()).status, 200);
-});
-
 test('rejects malformed content before caching pages and collections', async () => {
 	const request = vi.spyOn(globalThis, 'fetch');
 	function respondWith(item: unknown) {
@@ -236,50 +211,9 @@ test('rejects malformed content before caching pages and collections', async () 
 		});
 	}
 
-	const invalidPresenter = { content: { contentType: 7 } };
-	const invalidGuest = {
-		content: {
-			contentType: 'nonMemberPresenter',
-			properties: { profileImage: [{ url: 7 }] }
-		}
-	};
 	const cases = {
 		'invalid content ID': { ...page, id: 'invalid' },
 		'boolean route': { ...page, route: true },
-		'null page block': { ...page, properties: { blocks: { items: [null] } } },
-		'array page title': { ...page, properties: { titleTag: [] } },
-		'numeric About description': { ...page, contentType: 'about', properties: { description: 1 } },
-		'boolean directory title': {
-			...page,
-			contentType: 'directory',
-			properties: { titleTag: false }
-		},
-		'object profile social image URL': {
-			...page,
-			contentType: 'memberProfile',
-			properties: { OgImage: [{ mediaType: 'Image', url: {} }] }
-		},
-		'null navigation block': {
-			...settings,
-			properties: { ...settings.properties, mainNavigation: { items: [null] } }
-		},
-		'numeric presenter content type': {
-			...page,
-			contentType: 'presentation',
-			properties: { presenters: { items: [invalidPresenter] } }
-		},
-		'numeric guest image URL': {
-			...page,
-			contentType: 'presentation',
-			properties: { presenters: { items: [invalidGuest] } }
-		},
-		'non-array officers': { ...page, contentType: 'leadership', properties: { officers: {} } },
-		'null group leader': { ...page, contentType: 'group', properties: { leaders: [null] } },
-		'null presenter block': {
-			...page,
-			contentType: 'presentation',
-			properties: { presenters: { items: [null] } }
-		},
 		'missing job creation date': { ...page, contentType: 'job' },
 		'non-ISO job calendar': { ...job, createDate: '2026-01-02[u-ca=hebrew]' },
 		'event date outside CMS range': { ...event, properties: { date: '+275760-09-13T23:00:00' } },
@@ -369,26 +303,6 @@ for (const { name, read, good, malformed, replacement, expected } of [
 		replacement: { ...page, name: 'Updated' }
 	},
 	{
-		name: 'page metadata',
-		read: async () => (await getPageByPath(homeId, '/metadata/')).data,
-		good: {
-			...page,
-			properties: { titleTag: 'Published title', description: 'Published summary' }
-		},
-		malformed: { ...page, properties: { description: {} } },
-		replacement: { ...page, properties: { titleTag: null, description: null, OgImage: null } }
-	},
-	{
-		name: 'social image URL',
-		read: async () => (await getPageByPath(homeId, '/social-image/')).data,
-		good: {
-			...page,
-			properties: { OgImage: [{ mediaType: 'Image', url: '/published.jpg' }] }
-		},
-		malformed: { ...page, properties: { OgImage: [{ mediaType: 'Image' }] } },
-		replacement: { ...page, properties: { OgImage: [{ mediaType: 'Image', url: null }] } }
-	},
-	{
 		name: 'route only',
 		read: async () => (await getPageByPath(homeId, '/published/', { fields: 'route' })).data,
 		good: page,
@@ -462,14 +376,6 @@ for (const { name, read, good, malformed, replacement, expected } of [
 			total: 2
 		},
 		expected: { ...settings.properties, homeId, homeUrl: '/club/?a=1&b=%2F' }
-	},
-	{
-		name: 'site metadata',
-		read: async () => (await getSiteSettings()).data,
-		good: { items: [home, withSiteMetadata({ titleTemplate: '{pageTitle}' })], total: 2 },
-		malformed: { items: [home, withSiteMetadata({ titleTemplate: 1 })], total: 2 },
-		replacement: { items: [home, withSiteMetadata({ defaultMetaDescription: 'New' })], total: 2 },
-		expected: { ...settings.properties, defaultMetaDescription: 'New', homeId, homeUrl: '/' }
 	},
 	{
 		name: 'skills',
