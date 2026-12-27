@@ -16,6 +16,10 @@
 	closedby="any"
 	aria-labelledby="challenge-title"
 	aria-describedby="challenge-help"
+	class={[
+		'm-auto w-[478px] max-w-none rounded-[5px] bg-white text-center backdrop:bg-black/40',
+		'text-[16px] leading-[normal] font-normal tracking-[normal] text-black/64'
+	]}
 >
 	<svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true" class="mx-auto mt-8 mb-5">
 		<circle
@@ -35,29 +39,32 @@
 			stroke-linecap="round"
 		/>
 	</svg>
-	<h2 id="challenge-title">The answer is SGF</h2>
-	<div id="challenge-help">
+	<h2
+		id="challenge-title"
+		class="mb-[13px] px-[16px] pt-[13px] text-[27px] font-semibold text-black/65"
+	>
+		The answer is SGF
+	</h2>
+	<div id="challenge-help" class="mx-[20px] text-left wrap-break-word">
 		This is an attempt to crack down on spam submissions. Hopefully it works and you are not a robot
 		sniffing out the answer to this riddle. Welp. See ya later.
 	</div>
 	<div class="mt-[13px] px-[21px] py-[18px] text-right">
-		<button type="button" onclick={() => dialog.close()}>OK</button>
+		<button
+			type="button"
+			class={[
+				'rounded-[5px] bg-[#7cd1f9] px-[24px] py-[10px] text-white',
+				'focus:ring-2 focus:ring-[#2b72a5]/29 focus:ring-offset-1 focus:outline-none'
+			]}
+			onclick={() => dialog.close()}
+		>
+			OK
+		</button>
 	</div>
 </dialog>
 
 <style>
 	dialog {
-		width: 478px;
-		max-width: none;
-		margin: auto;
-		border-radius: 5px;
-		background: white;
-		text-align: center;
-		font-size: 16px;
-		line-height: normal;
-		letter-spacing: normal;
-		font-weight: 400;
-		color: rgb(0 0 0 / 64%);
 		animation: show 0.3s;
 	}
 
@@ -67,30 +74,8 @@
 		}
 	}
 
-	dialog::backdrop {
-		background: rgb(0 0 0 / 40%);
-	}
-
-	h2 {
-		padding: 13px 16px 0;
-		margin-bottom: 13px;
-		font-size: 27px;
-		font-weight: 600;
-		color: rgb(0 0 0 / 65%);
-	}
-
-	#challenge-help {
-		text-align: left;
-		margin-inline: 20px;
-		overflow-wrap: break-word;
-	}
-
 	dialog button {
-		background: #7cd1f9;
-		border-radius: 5px;
-		color: white;
 		font: 600 14px sans-serif;
-		padding: 10px 24px;
 	}
 
 	dialog button:hover {
@@ -99,13 +84,6 @@
 
 	dialog button:active {
 		background: #70bce0;
-	}
-
-	dialog button:focus {
-		outline: none;
-		box-shadow:
-			0 0 0 1px white,
-			0 0 0 3px rgb(43 114 165 / 29%);
 	}
 
 	path {

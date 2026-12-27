@@ -5,7 +5,7 @@
 </script>
 
 <section
-	class="relative z-10 overflow-hidden rounded-[27px] bg-navy pb-36 text-center text-white [&_a:focus-visible]:outline-none"
+	class="relative z-10 overflow-hidden rounded-card bg-navy pb-36 text-center text-white [&_a:focus-visible]:outline-none"
 >
 	<time class="block text-[20px] font-bold" datetime={event.datetime}>
 		<span class="inline-block w-[270px] border-x-2 border-sky-blue py-[14px]">{event.date}</span>
@@ -15,17 +15,39 @@
 	>
 		<img class="inline align-baseline" src="/images/headlines/dev_night.svg" alt="Dev Night" />
 	</div>
-	<ul data-count={event.talks.length} class="gap-[50px] px-[43px]">
+	<ul
+		data-count={event.talks.length}
+		class={[
+			'grid grid-cols-[repeat(3,1fr)] gap-[50px] px-[43px]',
+			'data-[count=1]:grid-cols-[1fr] data-[count=2]:grid-cols-[repeat(2,1fr)]',
+			'[@media(max-width:768px)]:block'
+		]}
+	>
 		{#each event.talks as talk}
-			<li class="relative flex flex-col items-center border-2 border-sky-blue bg-navy p-[33px]">
-				<div class="members absolute -top-10 flex">
+			<li
+				class={[
+					'relative flex flex-col items-center border-2 border-sky-blue bg-navy p-[33px]',
+					'only:mx-auto only:max-w-[575px] [@media(max-width:768px)]:not-first:mt-[24px]'
+				]}
+			>
+				<div
+					class={[
+						'absolute -top-10 flex',
+						'*:block *:size-[80px] *:overflow-hidden *:rounded-[50%] *:border-2 *:border-sky-blue *:bg-navy',
+						'*:not-first:-ml-[10px] *:not-first:-rotate-y-1'
+					]}
+				>
 					{#each talk.people as { name, image: src = '/images/pipey.jpg', href }}
 						{#if href}
 							<a class="shrink-0 text-sky-blue" {href}>
-								<img {src} alt={name} />
+								<img
+									class="inline size-full rounded-[50%] object-cover align-baseline grayscale"
+									{src}
+									alt={name}
+								/>
 							</a>
 						{:else}
-							<img {src} alt={name} />
+							<img class="object-cover align-baseline grayscale" {src} alt={name} />
 						{/if}
 					{/each}
 				</div>
@@ -37,18 +59,20 @@
 						rel="noopener"
 						title="Meetup Link"
 					>
-						<h3>{talk.title}</h3>
+						<h3 class="my-[1em] text-[24px]/[28px]">{talk.title}</h3>
 					</a>
 				{:else}
-					<h3>{talk.title}</h3>
+					<h3 class="my-[1em] text-[24px]/[28px]">{talk.title}</h3>
 				{/if}
 				<dl>
-					<dt>Presented By</dt>
+					<dt class="inline-block tracking-[0.7px] uppercase">Presented By</dt>
 					{#each talk.people as person}
 						{' '}
-						<dd>
+						<dd
+							class="inline-block tracking-[0.7px] uppercase not-first-of-type:before:content-['_|_']"
+						>
 							{#if person.href}
-								<a href={person.href}>{person.name}</a>
+								<a class="text-sky-blue" href={person.href}>{person.name}</a>
 							{:else}
 								{person.name}
 							{/if}
@@ -57,8 +81,10 @@
 				</dl>
 				{#if talk.group}
 					<dl>
-						<dt>From</dt>
-						<dd><a href={talk.group.href}>{talk.group.name}</a></dd>
+						<dt class="inline-block tracking-[0.7px] uppercase">From</dt>
+						<dd class="inline-block tracking-[0.7px] uppercase">
+							<a class="text-sky-blue" href={talk.group.href}>{talk.group.name}</a>
+						</dd>
 					</dl>
 				{/if}
 			</li>
@@ -81,19 +107,7 @@
 			var(--line) right 0 bottom 4px / 2px repeat-x;
 	}
 	ul {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
 		background: var(--line) center / 2px repeat-x;
-	}
-	[data-count='1'] {
-		grid-template-columns: 1fr;
-	}
-	[data-count='1'] li {
-		max-width: 575px;
-		margin-inline: auto;
-	}
-	[data-count='2'] {
-		grid-template-columns: repeat(2, 1fr);
 	}
 	li::after {
 		position: absolute;
@@ -129,11 +143,7 @@
 	}
 	@media (width <= 768px) {
 		ul {
-			display: block;
 			background-position: 0 50px;
-		}
-		li + li {
-			margin-top: 24px;
 		}
 		li::after {
 			content: '';
@@ -145,44 +155,5 @@
 		li + li::after {
 			height: 24px;
 		}
-	}
-	.members > * {
-		display: block;
-		width: 80px;
-		height: 80px;
-		border: 2px solid var(--color-sky-blue);
-		border-radius: 50%;
-		background: var(--color-navy);
-		overflow: hidden;
-	}
-	.members > :not(:first-child) {
-		margin-left: -10px;
-		transform: rotateY(-1deg);
-	}
-	li img {
-		display: inline;
-		vertical-align: baseline;
-		width: 100%;
-		height: 100%;
-		border-radius: 50%;
-		object-fit: cover;
-		filter: grayscale(100%);
-	}
-	h3 {
-		margin-block: 1em;
-		font-size: 24px;
-		line-height: 28px;
-	}
-	dt,
-	dd {
-		display: inline-block;
-		text-transform: uppercase;
-		letter-spacing: 0.7px;
-	}
-	dd + dd::before {
-		content: ' | ';
-	}
-	dl a {
-		color: var(--color-sky-blue);
 	}
 </style>

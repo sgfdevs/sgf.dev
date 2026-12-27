@@ -6,11 +6,11 @@
 
 <div
 	class={[
-		'rounded-[27px] border border-[#f5f7f7] [&_a:focus-visible]:outline-none',
+		'rounded-card border border-[#f5f7f7] [&_a:focus-visible]:outline-none',
 		featured ? 'max-w-[316px] shrink-0 snap-end' : 'max-w-full'
 	]}
 >
-	<figure class="relative h-[228px] overflow-hidden rounded-t-[27px]">
+	<figure class="relative h-[228px] overflow-hidden rounded-t-card">
 		{#snippet portrait()}
 			<img
 				class="inline size-full object-cover align-baseline"
@@ -32,8 +32,8 @@
 			{/each}
 		</figcaption>
 	</figure>
-	<div class="rounded-b-[27px] bg-white px-4 pt-[14px] pb-[13px] text-navy">
-		<dl class="text-center leading-[1.5]">
+	<div class="rounded-b-card bg-white px-4 pt-[14px] pb-[13px] text-navy">
+		<dl class="text-center leading-normal">
 			<dt class="font-semibold">
 				{#if featured && member.href}
 					<a href={member.href}>{member.name}</a>
@@ -47,7 +47,7 @@
 			<footer class="mt-5 flex">
 				<a
 					href={member.href}
-					class="inline-flex h-[30px] items-center rounded-[25.5px] border border-sky-blue px-[14px] text-[14px] font-semibold"
+					class="inline-flex h-[30px] items-center rounded-button border border-sky-blue px-[14px] text-[14px] font-semibold"
 				>
 					Profile
 				</a>

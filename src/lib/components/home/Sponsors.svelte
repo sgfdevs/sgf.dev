@@ -13,20 +13,22 @@
 <section
 	class="overflow-hidden bg-navy px-[50px] py-[43px] text-white [&_a:focus-visible]:outline-none"
 >
-	<header class="mb-[46px] flex justify-between">
+	<header class="mb-[46px] flex justify-between [@media(max-width:1024px)]:flex-wrap">
 		<div class="z-500 mr-[30px]">
 			<img class="mr-2 inline align-baseline" src="/images/headlines/sponsor.svg" alt="Sponsors" />
-			<span>We are proudly supported by these companies & brands</span>
+			<span class="[@media(max-width:1024px)]:mb-[1em] [@media(max-width:1024px)]:block">
+				We are proudly supported by these companies & brands
+			</span>
 		</div>
 		<div class="circuit relative -top-[30px] h-[58px] w-full flex-1"></div>
 	</header>
 
 	<div class="grid grid-cols-[repeat(auto-fill,minmax(315px,1fr))] gap-x-[27px] gap-y-[25px]">
 		<div
-			class="flex max-w-full flex-col rounded-[27px] bg-[#f5f7f7] px-[23px] py-7 text-[14px] text-navy"
+			class="flex max-w-full flex-col rounded-card bg-[#f5f7f7] px-[23px] py-7 text-[14px] text-navy"
 		>
 			<dl>
-				<dt class="mb-[15px] leading-[1.5] font-semibold text-black">Sponsorship Opportunities</dt>
+				<dt class="mb-[15px] leading-normal font-semibold text-black">Sponsorship Opportunities</dt>
 				<dd class="text-2xl leading-8 font-bold tracking-[-0.32px]">
 					Connect with the developer community in Springfield
 				</dd>
@@ -35,7 +37,7 @@
 				<footer class="mt-auto">
 					<a
 						href={sponsorshipUrl}
-						class="inline-flex h-10 items-center rounded-[25.5px] border border-black px-6 font-semibold text-black"
+						class="inline-flex h-10 items-center rounded-button border border-black px-6 font-semibold text-black"
 					>
 						Become a Sponsor
 					</a>
@@ -45,7 +47,7 @@
 
 		{#each sponsors as sponsor}
 			<div class="max-w-full">
-				<figure class="relative h-[228px] overflow-hidden rounded-t-[27px]">
+				<figure class="relative h-[228px] overflow-hidden rounded-t-card">
 					<a href={sponsor.href} class="text-sky-blue">
 						<img
 							class="inline size-full object-cover align-baseline"
@@ -61,7 +63,7 @@
 						</figcaption>
 					{/if}
 				</figure>
-				<dl class="rounded-b-[27px] bg-white px-4 pt-[14px] pb-[13px] leading-[1.5] text-navy">
+				<dl class="rounded-b-card bg-white px-4 pt-[14px] pb-[13px] leading-normal text-navy">
 					<dt class="font-semibold"><a href={sponsor.href}>{sponsor.name}</a></dt>
 					{#if sponsor.website}
 						<dd class="text-[15px] font-light text-[#6f9dca]">
@@ -77,17 +79,6 @@
 </section>
 
 <style>
-	@media (width <= 1024px) {
-		header {
-			flex-wrap: wrap;
-		}
-
-		header span {
-			display: block;
-			margin-bottom: 1em;
-		}
-	}
-
 	figcaption {
 		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 7px 50%);
 	}

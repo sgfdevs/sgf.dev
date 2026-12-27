@@ -23,7 +23,7 @@
 			<h2>{profile.jobTitle}</h2>
 			{#if profile.website}
 				<a
-					class="button bg-sky-blue text-white"
+					class="inline-flex h-[40px] items-center rounded-button bg-sky-blue px-[24px] text-[14px] font-semibold text-white"
 					href={profile.website.href}
 					target="_blank"
 					rel="noopener"
@@ -33,7 +33,12 @@
 			{/if}
 			{#if profile.availableForWork}
 				<!-- svelte-ignore a11y_invalid_attribute (Razor links to the top of this page.) -->
-				<a class="button border border-sky-blue text-navy" href="#">Hire Me</a>
+				<a
+					class="inline-flex h-[40px] items-center rounded-button border border-sky-blue px-[24px] text-[14px] font-semibold text-navy"
+					href="#"
+				>
+					Hire Me
+				</a>
 			{/if}
 		</div>
 		<div
@@ -41,7 +46,7 @@
 		>
 			<figure class="relative max-w-[800px]">
 				<img
-					class="inline size-full rounded-[2rem] align-baseline"
+					class="inline size-full rounded-4xl align-baseline"
 					src={profile.image}
 					alt={profile.name}
 				/>
@@ -65,11 +70,25 @@
 			<div
 				class="flex w-full flex-wrap md:flex-nowrap lg:order-2 lg:w-[33%] lg:flex-col lg:flex-wrap"
 			>
-				<div class="h-40 w-full rounded-[2rem] bg-[#e6e6e6] p-8 md:order-2 lg:order-none">
-					<div class="my-2"><i aria-hidden="true">&#xf3c5;</i> {profile.location}</div>
+				<div class="h-40 w-full rounded-4xl bg-divider p-8 md:order-2 lg:order-none">
+					<div class="my-2">
+						<i
+							class="mr-2 inline-block align-middle font-icon text-[1.8rem]/[1.4] font-black text-navy not-italic"
+							aria-hidden="true"
+						>
+							&#xf3c5;
+						</i>
+						{profile.location}
+					</div>
 					{#if profile.memberSince}
 						<div class="my-2">
-							<i aria-hidden="true">&#xf073;</i> Member since {profile.memberSince}
+							<i
+								class="mr-2 inline-block align-middle font-icon text-[1.8rem]/[1.4] font-black text-navy not-italic"
+								aria-hidden="true"
+							>
+								&#xf073;
+							</i>
+							Member since {profile.memberSince}
 						</div>
 					{/if}
 				</div>
@@ -79,14 +98,26 @@
 						{#if profile.website}
 							<li class="my-2">
 								<a href={profile.website.href} target="_blank" rel="noopener">
-									<i aria-hidden="true">&#xf0ac;</i> {profile.website.label}
+									<i
+										class="mr-2 inline-block align-middle font-icon text-[1.8rem]/[1.4] font-black text-sky-blue not-italic"
+										aria-hidden="true"
+									>
+										&#xf0ac;
+									</i>
+									{profile.website.label}
 								</a>
 							</li>
 						{/if}
 						{#each profile.socials as social}
 							<li class="my-2">
 								<a href={social.href} target="_blank" rel="noopener">
-									<i class="brand" aria-hidden="true">{social.icon}</i> {social.label}
+									<i
+										class="mr-2 inline-block align-middle font-brand text-[1.8rem]/[1.4] font-normal text-sky-blue not-italic"
+										aria-hidden="true"
+									>
+										{social.icon}
+									</i>
+									{social.label}
 								</a>
 							</li>
 						{/each}
@@ -102,7 +133,10 @@
 					<div class="w-full">
 						<h3>Skills</h3>
 						{#each profile.skills as skill}
-							<a class="button border border-[#e6e6e6] text-black" href={skill.href}>
+							<a
+								class="button inline-flex h-[40px] items-center rounded-button border border-divider px-[24px] text-[14px] font-semibold text-black"
+								href={skill.href}
+							>
 								{skill.label}
 							</a>{' '}
 						{/each}
@@ -121,15 +155,6 @@
 </article>
 
 <style>
-	.button {
-		display: inline-flex;
-		align-items: center;
-		border-radius: 25.5px;
-		font-size: 14px;
-		font-weight: 600;
-		height: 40px;
-		padding-inline: 24px;
-	}
 	section :global(a:not(.button)) {
 		color: var(--color-navy);
 		font-weight: 500;
@@ -139,19 +164,5 @@
 		&:hover {
 			color: var(--color-sky-blue);
 		}
-	}
-	i {
-		display: inline-block;
-		font: 900 1.8rem/1.4 var(--font-icon);
-		margin-right: 0.5rem;
-		vertical-align: middle;
-		color: var(--color-navy);
-	}
-	li i {
-		color: var(--color-sky-blue);
-	}
-	.brand {
-		font-family: 'Font Awesome 5 Brands';
-		font-weight: normal;
 	}
 </style>

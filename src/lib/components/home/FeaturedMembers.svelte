@@ -46,15 +46,19 @@
 </script>
 
 <section
-	class="relative pt-[43px] pb-[122px] before:absolute before:-top-[30px] before:z-1 before:h-[30px] before:w-full before:rounded-t-[27px] before:bg-white [&_a:focus-visible]:outline-none"
+	class={[
+		'relative pt-[43px] pb-[122px]',
+		'before:absolute before:-top-[30px] before:z-1 before:h-[30px] before:w-full before:rounded-t-card before:bg-white',
+		'[&_a:focus-visible]:outline-none'
+	]}
 >
-	<header class="mb-[46px] flex justify-between px-[50px]">
+	<header class="mb-[46px] flex justify-between px-[50px] [@media(max-width:1024px)]:flex-wrap">
 		<section>
 			<img class="inline align-baseline" src="/images/headlines/directory.svg" alt="Directory" />
-			<span>Find the Best Agencies and Professionals</span>
+			<span class="[@media(max-width:1024px)]:block">Find the Best Agencies and Professionals</span>
 		</section>
 		<section class="flex items-end">
-			<span class="mr-[14px] font-light">
+			<span class="mr-[14px] font-light [@media(max-width:1024px)]:block">
 				<strong class="font-bold">{featured.total}</strong> Members
 			</span>
 		</section>
@@ -64,7 +68,12 @@
 			<!-- svelte-ignore a11y_invalid_attribute (Keep native link focus and Space scrolling at both carousel edges.) -->
 			<a
 				href="#"
-				class={['scroll', { disabled: disabled === direction }]}
+				class={[
+					'absolute inset-y-0 z-10 flex items-center px-[20px] text-navy backdrop-blur-[2px] transition-opacity duration-250 ease-[ease]',
+					'from-[#ffffffe6] via-[#ffffffb3] via-70% to-[#ffffff66]',
+					direction === -1 ? 'left-0 bg-linear-90/srgb' : 'inset-e-0 bg-linear-270/srgb',
+					disabled === direction && 'pointer-events-none opacity-0'
+				]}
 				aria-label={direction === -1 ? 'Scroll left' : 'Scroll right'}
 				onclick={(event) => move(event, direction)}
 			>
@@ -78,10 +87,10 @@
 			bind:this={scroller}
 		>
 			<div
-				class="ml-[50px] flex max-w-[316px] shrink-0 snap-end flex-col rounded-[27px] border border-[#f5f7f7] bg-[#f5f7f7] px-[23px] py-7 text-[14px] text-navy"
+				class="ml-[50px] flex max-w-[316px] shrink-0 snap-end flex-col rounded-card border border-[#f5f7f7] bg-[#f5f7f7] px-[23px] py-7 text-[14px] text-navy"
 			>
 				<dl>
-					<dt class="mb-[15px] leading-[1.5] font-semibold text-black">Professional Directory</dt>
+					<dt class="mb-[15px] leading-normal font-semibold text-black">Professional Directory</dt>
 					<dd class="text-2xl leading-8 font-bold tracking-[-0.32px]">
 						Find the <strong class="font-bold text-sky-blue">best agencies</strong> and
 						<strong class="font-bold text-sky-blue">talented professionals</strong> in Southwest
@@ -93,7 +102,7 @@
 					<footer class="mt-auto">
 						<a
 							href={featured.directoryUrl}
-							class="inline-flex h-10 items-center rounded-[25.5px] border border-sky-blue px-6 font-semibold"
+							class="inline-flex h-10 items-center rounded-button border border-sky-blue px-6 font-semibold"
 						>
 							Explore
 						</a>
@@ -106,38 +115,3 @@
 		</div>
 	</div>
 </section>
-
-<style>
-	@media (width <= 1024px) {
-		header {
-			flex-wrap: wrap;
-		}
-
-		header span {
-			display: block;
-		}
-	}
-
-	.scroll {
-		position: absolute;
-		inset: 0 auto 0 0;
-		z-index: 10;
-		display: flex;
-		align-items: center;
-		padding-inline: 20px;
-		background: linear-gradient(90deg, #ffffffe6 0%, #ffffffb3 70%, #ffffff66 100%);
-		backdrop-filter: blur(2px);
-		color: var(--color-navy);
-		transition: opacity 0.25s;
-	}
-
-	.scroll + .scroll {
-		inset-inline: auto 0;
-		background: linear-gradient(270deg, #ffffffe6 0%, #ffffffb3 70%, #ffffff66 100%);
-	}
-
-	.disabled {
-		opacity: 0;
-		pointer-events: none;
-	}
-</style>

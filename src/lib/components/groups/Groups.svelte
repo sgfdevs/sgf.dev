@@ -5,7 +5,7 @@
 </script>
 
 <div
-	class="min-h-[440px] rounded-[27px] bg-navy bg-[url('/images/circuitry/header.svg')] bg-[position:112%] bg-no-repeat pt-[90px]"
+	class="min-h-[440px] rounded-card bg-navy bg-[url('/images/circuitry/header.svg')] bg-[position:112%] bg-no-repeat pt-[90px]"
 >
 	<h1 class="mx-auto max-w-[1200px] font-normal max-lg:px-[30px]">
 		<img src="/images/headlines/groups.svg" class="inline align-baseline" alt="Groups" />
@@ -19,16 +19,18 @@
 		<section>
 			{#if group.image}
 				<div>
-					<img class="inline rounded-[27px] align-baseline" src={group.image} alt={group.name} />
+					<img class="inline rounded-card align-baseline" src={group.image} alt={group.name} />
 				</div>
 			{/if}
 			<div class="max-md:px-[30px]">
 				<h2 class="mt-[0.83em] text-[36px] leading-10 text-[#153558]">{group.name}</h2>
 				<h3 class="my-4">What we're about</h3>
-				<div class="editorial">{@html group.about}</div>
+				<div class="editorial [&_p]:text-black [&_p_a]:text-black [&_p_a]:underline">
+					{@html group.about}
+				</div>
 				<a
 					href={group.href}
-					class="inline-flex h-10 items-center rounded-[25.5px] bg-sky-blue px-6 text-[14px] font-semibold text-white"
+					class="inline-flex h-10 items-center rounded-button bg-sky-blue px-6 text-[14px] font-semibold text-white"
 				>
 					Group Details
 				</a>
@@ -40,7 +42,7 @@
 								<!-- svelte-ignore a11y_invalid_attribute (Razor links to the top of this page.) -->
 								<a class="text-sky-blue" href="#">
 									<img
-										class="inline size-24 rounded-[27px] object-cover align-baseline grayscale"
+										class="inline size-24 rounded-card object-cover align-baseline grayscale"
 										src={leader.image ?? '/images/pipey.jpg'}
 										alt={leader.name}
 									/>
@@ -76,14 +78,6 @@
 		color: var(--color-sky-blue);
 	}
 
-	section :global(p) {
-		color: black;
-		margin-block: 1em;
-	}
-	section :global(p a) {
-		color: black;
-		text-decoration: underline;
-	}
 	.editorial :global(h2) {
 		font-size: 36px;
 		line-height: 40px;

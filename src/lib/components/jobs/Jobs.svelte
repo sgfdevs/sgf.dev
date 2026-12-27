@@ -10,7 +10,7 @@
 	} = $props();
 </script>
 
-<div class="rounded-[27px] bg-navy px-[46px] py-[30px]">
+<div class="rounded-card bg-navy px-[46px] py-[30px]">
 	<header class="mb-[14px] flex justify-between text-white">
 		<section>
 			<img class="inline align-baseline" src="/images/headlines/jobs.svg" alt="Jobs" />
@@ -23,20 +23,20 @@
 			{#if sponsorshipUrl}
 				<a
 					href={sponsorshipUrl}
-					class="inline-flex h-10 items-center rounded-[25.5px] border border-sky-blue px-6 text-[14px] font-semibold focus-visible:outline-none"
+					class="inline-flex h-10 items-center rounded-button border border-sky-blue px-6 text-[14px] font-semibold focus-visible:outline-none"
 				>
 					Post a Job
 				</a>
 			{/if}
 		</section>
 	</header>
-	<nav class="rounded-[27px] bg-[#f4f4f4]">
+	<nav class="rounded-card bg-[#f4f4f4]">
 		<ul class="flex text-[14px] font-semibold tracking-[0.5px] text-navy uppercase">
-			<li class="flex items-center border-r border-[#e6e6e6] py-5 pr-[22px] pl-8">
+			<li class="flex items-center border-r border-divider py-5 pr-[22px] pl-8">
 				<span class="font-icon leading-none font-light" aria-hidden="true">&#xf0b0;</span>
 			</li>
 			<li
-				class="flex cursor-pointer items-center border-r border-[#e6e6e6] bg-[#e6e6e6] px-[25px] py-5"
+				class="flex cursor-pointer items-center border-r border-divider bg-divider px-[25px] py-5"
 			>
 				Skills
 				<span class="ml-[14px] translate-y-0.5 font-icon" aria-hidden="true">&#xf078;</span>
@@ -48,7 +48,7 @@
 <div class="my-[75px] px-[30px] lg:px-[50px]">
 	<table class="w-full text-left text-[#212529]">
 		<thead>
-			<tr>
+			<tr class="*:border-t *:border-b-2 *:border-y-[#dee2e6] *:p-3 *:align-bottom">
 				<th scope="col">Position</th>
 				<th scope="col">Company</th>
 				<th scope="col">Location</th>
@@ -59,7 +59,9 @@
 		</thead>
 		<tbody>
 			{#each jobs as job}
-				<tr class="relative cursor-pointer hover:bg-black/[0.075]">
+				<tr
+					class="relative cursor-pointer *:border-t *:border-t-[#dee2e6] *:p-3 *:align-top hover:bg-black/[0.075]"
+				>
 					<th scope="row">
 						<a href={job.href} class="after:absolute after:inset-0">{job.name}</a>
 					</th>
@@ -73,17 +75,3 @@
 		</tbody>
 	</table>
 </div>
-
-<style>
-	th,
-	td {
-		padding: 0.75rem;
-		vertical-align: top;
-		border-top: 1px solid #dee2e6;
-	}
-
-	thead th {
-		vertical-align: bottom;
-		border-bottom: 2px solid #dee2e6;
-	}
-</style>

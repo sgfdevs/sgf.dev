@@ -32,7 +32,13 @@
 			</a>
 		{/if}
 	</div>
-	<div class="image w-3/4 flex-auto lg:w-2/5">
+	<div
+		class={[
+			'image w-3/4 flex-auto',
+			'after:absolute after:top-[125px] after:right-0 after:-z-10 after:h-[200px] after:w-[300px] after:bg-navy',
+			'min-[767px]:after:h-[340px] min-[767px]:after:w-[440px] min-[1024px]:after:w-[30%] lg:w-2/5'
+		]}
+	>
 		{#if company.embed}
 			{@html company.embed}
 		{:else if company.featuredImage}
@@ -48,7 +54,7 @@
 		<div
 			class="flex w-full flex-wrap md:flex-nowrap lg:order-2 lg:w-[33%] lg:flex-col lg:flex-wrap"
 		>
-			<div class="h-40 w-full rounded-[2rem] bg-[#e6e6e6] p-8 md:order-2 lg:order-none">
+			<div class="h-40 w-full rounded-4xl bg-divider p-8 md:order-2 lg:order-none">
 				{#if company.foundingSponsor}
 					<div
 						class="absolute right-[5vmax] my-2 bg-sky-blue pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,7px_50%)] lg:right-[6vmax]"
@@ -58,7 +64,11 @@
 				{/if}
 				{#if company.location}
 					<div class="my-2">
-						<i aria-hidden="true" class="font-icon font-black text-navy" data-icon="&#xf3c5;"></i>
+						<i
+							aria-hidden="true"
+							class="mr-2 inline-block align-middle font-icon text-[1.8rem]/[1.4] font-black text-navy not-italic before:content-[attr(data-icon)]"
+							data-icon="&#xf3c5;"
+						></i>
 						{company.location}
 					</div>
 				{/if}
@@ -73,7 +83,10 @@
 									<i
 										aria-hidden="true"
 										data-icon={social.icon}
-										class={['text-sky-blue', social.globe ? 'font-icon font-black' : 'brand']}
+										class={[
+											'mr-2 inline-block align-middle text-[1.8rem]/[1.4] not-italic text-sky-blue before:content-[attr(data-icon)]',
+											social.globe ? 'font-icon font-black' : 'font-brand font-normal'
+										]}
 									></i>
 									{social.label}
 								</a>
@@ -95,7 +108,7 @@
 						{#each company.skills as skill}
 							<a
 								href={skill.href}
-								class="skill inline-flex h-10 items-center rounded-full border border-[#e6e6e6] px-6 text-[14px] font-semibold text-black"
+								class="skill inline-flex h-10 items-center rounded-full border border-divider px-6 text-[14px] font-semibold text-black"
 							>
 								{skill.name}
 							</a>{' '}
@@ -117,24 +130,6 @@
 </section>
 
 <style>
-	.image::after {
-		content: '';
-		position: absolute;
-		z-index: -1;
-		top: 125px;
-		right: 0;
-		width: 300px;
-		height: 200px;
-		background: var(--color-navy);
-
-		@media (min-width: 767px) {
-			width: 440px;
-			height: 340px;
-		}
-		@media (min-width: 1024px) {
-			width: 30%;
-		}
-	}
 	.image :global(img) {
 		display: inline;
 		vertical-align: baseline;
@@ -162,20 +157,5 @@
 		&:hover {
 			color: var(--color-sky-blue);
 		}
-	}
-	i {
-		display: inline-block;
-		font-size: 1.8rem;
-		font-style: normal;
-		line-height: 1.4;
-		margin-right: 0.5rem;
-		vertical-align: middle;
-	}
-	i::before {
-		content: attr(data-icon);
-	}
-	.brand {
-		font-family: 'Font Awesome 5 Brands';
-		font-weight: 400;
 	}
 </style>

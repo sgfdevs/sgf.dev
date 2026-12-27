@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import type { ClassValue } from 'svelte/elements';
 	import type { Link } from '#lib/server/navigation.ts';
 
-	let { link }: { link: Link } = $props();
+	let { link, class: classes = 'block' }: { link: Link; class?: ClassValue } = $props();
 </script>
 
 <a
@@ -11,7 +12,7 @@
 	target={link.newTab ? '_blank' : undefined}
 	rel={link.newTab ? 'noopener' : undefined}
 	aria-current={page.url.pathname === link.href ? 'page' : undefined}
-	class="block wrap-anywhere"
+	class={['wrap-anywhere', classes]}
 >
 	{link.label}
 </a>
