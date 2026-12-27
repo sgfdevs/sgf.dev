@@ -26,10 +26,11 @@ export function fieldError(kind: AccountKind, name: Field, value: string, passwo
 		return `The ${label} field is required.`;
 	}
 
+	if (name === 'Password' && value.length > 256) {
+		return 'The field Password must be a string with a maximum length of 256.';
+	}
+
 	if (kind === 'login') {
-		if (name === 'Password' && value.length > 256) {
-			return 'The field Password must be a string with a maximum length of 256.';
-		}
 		return;
 	}
 
