@@ -1,4 +1,3 @@
-import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import { getContent, handleContentError } from '#lib/server/api/content.ts';
 import type { LeadershipContentPropertiesModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
@@ -23,5 +22,5 @@ export async function loadLeadership(
 		profileRoot = profiles.data.items[0]?.route;
 	}
 
-	return leadershipMembers(properties, profileRoot, CMS_URL);
+	return leadershipMembers(properties, profileRoot);
 }

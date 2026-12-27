@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import type {
 	ApiLinkModelOutput,
 	IApiElementModelOutput
@@ -7,46 +7,42 @@ import type {
 import { sanitizeContent } from '#lib/server/content-html.ts';
 import { renderPageBlocks } from '#lib/server/page-blocks.ts';
 
-const cmsOrigin = 'http://127.0.0.1:15084';
+vi.mock('$app/env/private', () => ({ CMS_URL: 'http://127.0.0.1:15084' }));
 
 test('keeps safe company embed markup without frames, scripts or event handlers', () => {
 	const html = sanitizeContent(
-		'<iframe src="https://example.org"></iframe><script>bad()</script><img src="/media/feature.jpg" onerror="bad()">',
-		cmsOrigin
+		'<iframe src="https://example.org"></iframe><script>bad()</script><img src="/media/feature.jpg" onerror="bad()">'
 	);
 	assert.match(html, /src="http:\/\/127\.0\.0\.1:15084\/media\/feature.jpg"/);
 	assert.doesNotMatch(html, /iframe|script|onerror|bad\(/);
 });
 
 test('renders Markdown and rich text in editorial order without running embedded HTML', () => {
-	const blocks = renderPageBlocks(
-		{
-			items: [
-				{
-					content: {
-						id: 'first',
-						contentType: 'markdown',
-						properties: { content: '**Welcome** [About](/about/)\n\n<script>alert(1)</script>' }
-					},
-					settings: null
+	const blocks = renderPageBlocks({
+		items: [
+			{
+				content: {
+					id: 'first',
+					contentType: 'markdown',
+					properties: { content: '**Welcome** [About](/about/)\n\n<script>alert(1)</script>' }
 				},
-				{
-					content: {
-						id: 'second',
-						contentType: 'richTextEditor',
-						properties: {
-							content: {
-								markup: '<p onclick="alert(2)">Read <a href="javascript:alert(3)">more</a>.</p>',
-								blocks: []
-							}
+				settings: null
+			},
+			{
+				content: {
+					id: 'second',
+					contentType: 'richTextEditor',
+					properties: {
+						content: {
+							markup: '<p onclick="alert(2)">Read <a href="javascript:alert(3)">more</a>.</p>',
+							blocks: []
 						}
-					},
-					settings: null
-				}
-			]
-		},
-		cmsOrigin
-	);
+					}
+				},
+				settings: null
+			}
+		]
+	});
 
 	assert.deepEqual(
 		blocks.map((block) => block.html?.trim()),
@@ -65,17 +61,14 @@ test('resolves relative media against the CMS and preserves signed CDN URLs', ()
 		'<img src="data:text/html,unsafe" onerror="alert(1)">'
 	].join('\n\n');
 
-	const [block] = renderPageBlocks(
-		{
-			items: [
-				{
-					content: { id: 'images', contentType: 'markdown', properties: { content } },
-					settings: null
-				}
-			]
-		},
-		cmsOrigin
-	);
+	const [block] = renderPageBlocks({
+		items: [
+			{
+				content: { id: 'images', contentType: 'markdown', properties: { content } },
+				settings: null
+			}
+		]
+	});
 
 	assert.equal(block?.contentType, 'markdown');
 	const html = block.html;
@@ -103,7 +96,7 @@ test('unwraps unresolved rich text links without losing their contents', () => {
 		contentType: 'richTextEditor',
 		properties: { content: { markup, blocks: [] } }
 	});
-	const [block] = renderPageBlocks({ items: [text] }, cmsOrigin);
+	const [block] = renderPageBlocks({ items: [text] });
 	assert.equal(
 		block?.html,
 		'<strong>One</strong> Two <a href="#three" data-sveltekit-reload="true">Three</a>'
@@ -124,7 +117,7 @@ test('omits unsafe or unresolved buttons even when they have a title', () => {
 			contentType: 'hero',
 			properties: { button: [{ ...link, title: 'Open' }] }
 		});
-		const [block] = renderPageBlocks({ items: [hero] }, cmsOrigin);
+		const [block] = renderPageBlocks({ items: [hero] });
 		assert.equal(block?.contentType, 'hero');
 		assert.equal(block.button, undefined);
 	}
@@ -174,7 +167,7 @@ test('preserves hero and card order, resolves published buttons and skips empty 
 		item({ id: 'missing', contentType: 'richTextEditor', properties: { content: null } }),
 		item({ id: 'grid', contentType: 'cardGrid', properties: { cards } })
 	];
-	const blocks = renderPageBlocks({ items }, cmsOrigin);
+	const blocks = renderPageBlocks({ items });
 
 	assert.deepEqual(
 		blocks.map((block) => block.contentType),

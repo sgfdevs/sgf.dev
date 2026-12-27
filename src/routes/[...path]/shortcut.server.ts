@@ -1,4 +1,3 @@
-import { CMS_URL } from '$app/env/private';
 import { error, redirect } from '@sveltejs/kit';
 import { members } from '#lib/server/api/client.ts';
 import { handleContentError } from '#lib/server/api/content.ts';
@@ -79,7 +78,7 @@ export async function resolveShortcut(
 	if (location !== location.trim() || !validLink(location)) {
 		error(502, 'Invalid CMS response');
 	}
-	const href = mediaUrl(location, CMS_URL) ?? location;
+	const href = mediaUrl(location) ?? location;
 	const local = href.startsWith('/');
 	const target = URL.parse(href, local ? url.origin : undefined);
 	if (

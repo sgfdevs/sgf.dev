@@ -1,4 +1,3 @@
-import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import { members } from '#lib/server/api/client.ts';
 import { getCollection, getPageByPath, handleContentError } from '#lib/server/api/content.ts';
@@ -91,14 +90,14 @@ export async function loadMemberProfile(homeId: string, path: string) {
 		profile: {
 			name: member.name,
 			jobTitle: member.jobTitle,
-			image: mediaUrl(member.image, CMS_URL) ?? '/images/pipey.jpg',
+			image: mediaUrl(member.image) ?? '/images/pipey.jpg',
 			tags: member.tags,
 			location: member.location,
 			memberSince: member.memberSince,
 			availableForWork: member.availableForWork,
 			website,
 			socials,
-			biography: sanitizeContent(member.aboutText ?? '', CMS_URL),
+			biography: sanitizeContent(member.aboutText ?? ''),
 			skills: member.skills.map(({ label, segment }) => ({
 				label,
 				href: skillHref(segment, directory)

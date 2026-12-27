@@ -1,4 +1,4 @@
-import { CMS_URL, SEARCH_INDEXING_ENABLED } from '$app/env/private';
+import { SEARCH_INDEXING_ENABLED } from '$app/env/private';
 import { siteSettings } from '#lib/server/api/content.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { navigation, validLink } from '#lib/server/navigation.ts';
@@ -26,9 +26,9 @@ export const load = (async (event) => {
 		siteName: settings.siteName,
 		newsletterHeading: settings.newsletterHeading,
 		newsletterDescription: settings.newsletterDescription,
-		navigation: navigation(settings, CMS_URL),
+		navigation: navigation(settings),
 		titleTemplate: settings.titleTemplate,
 		defaultDescription: settings.defaultMetaDescription,
-		defaultSocialImage: imageSource(settings.defaultSocialImage?.[0], CMS_URL)?.src
+		defaultSocialImage: imageSource(settings.defaultSocialImage?.[0])?.src
 	};
 }) satisfies LayoutServerLoad;

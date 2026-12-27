@@ -2,7 +2,7 @@ import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 import { mediaUrl } from './media.ts';
 
-export function contentOptions(cmsOrigin: string, richText = false) {
+export function contentOptions(richText = false) {
 	return {
 		allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
 		allowedAttributes: {
@@ -14,7 +14,7 @@ export function contentOptions(cmsOrigin: string, richText = false) {
 		},
 		transformTags: {
 			img(tagName, attribs) {
-				const src = mediaUrl(attribs['src'], cmsOrigin);
+				const src = mediaUrl(attribs['src']);
 				return {
 					tagName,
 					attribs: { ...attribs, src: src ?? '', alt: attribs['alt'] ?? '', loading: 'lazy' }
@@ -23,7 +23,7 @@ export function contentOptions(cmsOrigin: string, richText = false) {
 			a(tagName, attribs) {
 				const href = attribs['href'];
 				if (href?.startsWith('/media/') || href?.startsWith('media/')) {
-					attribs['href'] = mediaUrl(href, cmsOrigin) ?? '';
+					attribs['href'] = mediaUrl(href) ?? '';
 				} else if (richText && href !== undefined && !href.trim()) {
 					attribs['href'] = '#';
 				}
@@ -40,10 +40,10 @@ export function contentOptions(cmsOrigin: string, richText = false) {
 	} satisfies sanitizeHtml.IOptions;
 }
 
-export function sanitizeContent(html: string, cmsOrigin: string, richText = false) {
-	return sanitizeHtml(html, contentOptions(cmsOrigin, richText));
+export function sanitizeContent(html: string, richText = false) {
+	return sanitizeHtml(html, contentOptions(richText));
 }
 
-export function renderMarkdown(source: string | null | undefined, cmsOrigin: string) {
-	return sanitizeContent(marked.parse(source ?? '', { async: false }), cmsOrigin);
+export function renderMarkdown(source: string | null | undefined) {
+	return sanitizeContent(marked.parse(source ?? '', { async: false }));
 }

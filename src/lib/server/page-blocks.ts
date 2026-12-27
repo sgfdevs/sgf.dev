@@ -5,11 +5,11 @@ import type {
 import { renderMarkdown, sanitizeContent } from './content-html.ts';
 import { resolveLink } from './navigation.ts';
 
-function button(link: ApiLinkModelOutput | undefined, cmsOrigin: string) {
+function button(link: ApiLinkModelOutput | undefined) {
 	if (!link?.title?.trim()) {
 		return;
 	}
-	const resolved = resolveLink(link, cmsOrigin);
+	const resolved = resolveLink(link);
 	if (!resolved || (!resolved.external && /^[#?]/.test(resolved.href))) {
 		return;
 	}
@@ -18,27 +18,24 @@ function button(link: ApiLinkModelOutput | undefined, cmsOrigin: string) {
 
 export type PageBlocksData = ReturnType<typeof renderPageBlocks>;
 
-export function renderPageBlocks(
-	blocks: ApiBlockListModelOutput | null | undefined,
-	cmsOrigin: string
-) {
+export function renderPageBlocks(blocks: ApiBlockListModelOutput | null | undefined) {
 	return (blocks?.items ?? [])
 		.map(({ content: { contentType, properties } }) => {
 			switch (contentType) {
 				case 'markdown': {
-					return { contentType, html: renderMarkdown(properties?.content, cmsOrigin) };
+					return { contentType, html: renderMarkdown(properties?.content) };
 				}
 				case 'richTextEditor':
 					if (!properties?.content) {
 						return;
 					}
-					return { contentType, html: sanitizeContent(properties.content.markup, cmsOrigin, true) };
+					return { contentType, html: sanitizeContent(properties.content.markup, true) };
 				case 'hero':
 					return {
 						contentType,
 						heading: properties?.heading,
 						introduction: properties?.introduction,
-						button: button(properties?.button?.[0], cmsOrigin)
+						button: button(properties?.button?.[0])
 					};
 				case 'cardGrid': {
 					if (!properties?.cards?.items.length) {
@@ -54,7 +51,7 @@ export function renderPageBlocks(
 							heading: card?.heading,
 							description: card?.description,
 							featured: card?.featured,
-							button: button(card?.button?.[0], cmsOrigin)
+							button: button(card?.button?.[0])
 						});
 					}
 					return { contentType, cards };

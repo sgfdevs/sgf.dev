@@ -1,6 +1,7 @@
+import { CMS_URL } from '$app/env/private';
 import type { IApiMediaWithCropsModelOutput } from './api/generated/delivery.schemas.ts';
 
-export function mediaUrl(value: string | null | undefined, cmsOrigin: string) {
+export function mediaUrl(value: string | null | undefined) {
 	if (!value || value.startsWith('//')) {
 		return;
 	}
@@ -17,18 +18,18 @@ export function mediaUrl(value: string | null | undefined, cmsOrigin: string) {
 		return value;
 	}
 
-	const url = URL.parse(value, cmsOrigin);
-	if (url?.origin === cmsOrigin && url.pathname.startsWith('/media/')) {
+	const url = URL.parse(value, CMS_URL);
+	if (url?.origin === CMS_URL && url.pathname.startsWith('/media/')) {
 		return url.href;
 	}
 }
 
-export function imageSource(media: IApiMediaWithCropsModelOutput | undefined, cmsOrigin: string) {
+export function imageSource(media: IApiMediaWithCropsModelOutput | undefined) {
 	if (media?.mediaType !== 'Image' && media?.mediaType !== 'umbracoMediaVectorGraphics') {
 		return;
 	}
 
-	const src = mediaUrl(media.url, cmsOrigin);
+	const src = mediaUrl(media.url);
 	if (!src) {
 		return;
 	}

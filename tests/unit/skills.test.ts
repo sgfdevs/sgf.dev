@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import { skills } from '#lib/server/pages/skills.ts';
 import type { TagContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
+
+vi.mock('$app/env/private', () => ({ CMS_URL: 'https://cms.example.org' }));
 
 function directory(path: string) {
 	return { path, startItem: { id: 'root', path: 'home' } };

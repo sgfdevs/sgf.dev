@@ -1,4 +1,3 @@
-import { CMS_URL } from '$app/env/private';
 import type { IApiContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { devNightPresentationQuery, getCollection } from '#lib/server/api/content.ts';
 import { validLink } from '#lib/server/navigation.ts';
@@ -32,7 +31,7 @@ export async function devNight(items: IApiContentModelOutput[], hostGroupId?: st
 				group && group.id !== hostGroupId && href && validLink(href)
 					? { name: group.name, href }
 					: null,
-			people: presenters(props?.presenters, CMS_URL).map(({ name, image, username }) => ({
+			people: presenters(props?.presenters).map(({ name, image, username }) => ({
 				name,
 				image,
 				href: profileHref(profile, username, 'lowercase')

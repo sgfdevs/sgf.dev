@@ -11,13 +11,12 @@ export type LeadershipData = ReturnType<typeof leadershipMembers>;
 
 export function leadershipMembers(
 	properties: LeadershipContentPropertiesModelOutput | null | undefined,
-	profileRoot: IApiContentRouteModelOutput | undefined,
-	cmsOrigin: string
+	profileRoot: IApiContentRouteModelOutput | undefined
 ) {
 	function portrait(member: PublicMemberOutput) {
 		return {
 			name: member.name,
-			image: mediaUrl(member.imageUrl, cmsOrigin) ?? '/images/pipey.jpg'
+			image: mediaUrl(member.imageUrl) ?? '/images/pipey.jpg'
 		};
 	}
 
@@ -32,7 +31,7 @@ export function leadershipMembers(
 		officers: (properties?.officers ?? []).map((member) => ({
 			...profile(member),
 			title: member.officerTitle,
-			bio: sanitizeContent(member.officerBio ?? '', cmsOrigin)
+			bio: sanitizeContent(member.officerBio ?? '')
 		})),
 		board: (properties?.boardOfDirectors ?? []).map(profile),
 		history: (properties?.history ?? []).map((member) => ({

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import { profileHref, profileRoute, profileWebsite } from '#lib/server/pages/profile-links.ts';
 import { skillHref } from '#lib/server/pages/skills.ts';
+
+vi.mock('$app/env/private', () => ({ CMS_URL: 'https://cms.example.org' }));
 
 test('profile routes preserve the published parent and ASCII username case', () => {
 	assert.deepEqual(profileRoute('/community/people/MiXeD42/'), {

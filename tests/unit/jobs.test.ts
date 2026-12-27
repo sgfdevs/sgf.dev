@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import type { IApiContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
 import { jobListing } from '#lib/server/pages/jobs.ts';
+
+vi.mock('$app/env/private', () => ({ CMS_URL: 'https://cms.example.org' }));
 
 function item(
 	contentType: 'companies' | 'company' | 'job',

@@ -6,7 +6,7 @@ import { companiesInOrder } from './companies.ts';
 
 export type SponsorsData = ReturnType<typeof sponsorCards>;
 
-export function sponsorCards(items: IApiContentModelOutput[], cmsOrigin: string) {
+export function sponsorCards(items: IApiContentModelOutput[]) {
 	const sponsors = [];
 	for (const item of companiesInOrder(items)) {
 		if (!item.properties?.isSponsor) {
@@ -22,7 +22,7 @@ export function sponsorCards(items: IApiContentModelOutput[], cmsOrigin: string)
 		sponsors.push({
 			name,
 			href,
-			image: imageSource(properties.image?.[0], cmsOrigin)?.src,
+			image: imageSource(properties.image?.[0])?.src,
 			founding: properties.isFoundingSponsor,
 			website:
 				website && validLink(website)

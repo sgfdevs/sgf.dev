@@ -7,12 +7,12 @@ import { mediaUrl } from './media.ts';
 export type Link = { label: string; href: string; newTab: boolean; external: boolean };
 export type MenuItem = Link | { id: string; label: string; children: Link[] };
 
-function destination(link: ApiLinkModelOutput, cmsOrigin: string) {
+function destination(link: ApiLinkModelOutput) {
 	switch (link.linkType) {
 		case 'Content':
 			return link.route?.path;
 		case 'Media':
-			return mediaUrl(link.url, cmsOrigin);
+			return mediaUrl(link.url);
 		case 'External':
 			return link.url;
 	}
@@ -36,8 +36,8 @@ export function validLink(href: string) {
 	return url?.protocol === 'mailto:' || url?.protocol === 'tel:';
 }
 
-export function resolveLink(link: ApiLinkModelOutput, cmsOrigin: string) {
-	const path = destination(link, cmsOrigin);
+export function resolveLink(link: ApiLinkModelOutput) {
+	const path = destination(link);
 	if (!path) {
 		return;
 	}
@@ -52,11 +52,11 @@ export function resolveLink(link: ApiLinkModelOutput, cmsOrigin: string) {
 	};
 }
 
-export function navigation(settings: SiteSettingsContentPropertiesModelOutput, cmsOrigin: string) {
+export function navigation(settings: SiteSettingsContentPropertiesModelOutput) {
 	function links(items?: ApiLinkModelOutput[] | null) {
 		const result: Link[] = [];
 		for (const item of items ?? []) {
-			const link = resolveLink(item, cmsOrigin);
+			const link = resolveLink(item);
 			if (link) {
 				result.push({ ...link, label: item.title?.trim() ? item.title : link.href });
 			}

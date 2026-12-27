@@ -1,4 +1,3 @@
-import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import { getCollection, groupPresentationBatchQuery } from '#lib/server/api/content.ts';
 import type {
@@ -32,11 +31,11 @@ export async function groupListing(id: string, hostGroupId?: string) {
 		groups.push({
 			name: group.name,
 			href: path + (group.route.queryString ?? ''),
-			image: imageSource(props?.groupImage?.[0], CMS_URL)?.src,
-			about: renderMarkdown(props?.aboutText, CMS_URL),
+			image: imageSource(props?.groupImage?.[0])?.src,
+			about: renderMarkdown(props?.aboutText),
 			leaders: props?.leaders?.map(({ name, imageUrl, firstName, lastName }) => ({
 				name,
-				image: mediaUrl(imageUrl, CMS_URL),
+				image: mediaUrl(imageUrl),
 				label: `${firstName ?? ''} ${lastName?.trim() ? lastName[0] + '.' : ''}`
 			}))
 		});
@@ -62,7 +61,7 @@ function groupTalk(
 	item: PresentationContentResponseModelOutput,
 	eventName: string | null | undefined
 ) {
-	const people = presenters(item.properties?.presenters, CMS_URL);
+	const people = presenters(item.properties?.presenters);
 	const [first] = people;
 	return {
 		title: item.name,
@@ -112,8 +111,8 @@ export async function groupDetails(group: GroupContentResponseModelOutput) {
 	].filter(({ href }) => href && validLink(href));
 
 	return {
-		about: renderMarkdown(props?.aboutText, CMS_URL),
-		image: imageSource(props?.groupImage?.[0], CMS_URL)?.src,
+		about: renderMarkdown(props?.aboutText),
+		image: imageSource(props?.groupImage?.[0])?.src,
 		location: props?.location,
 		established: props?.establishedText,
 		website,
@@ -122,7 +121,7 @@ export async function groupDetails(group: GroupContentResponseModelOutput) {
 		presentations,
 		leaders: (props?.leaders ?? []).map(({ name, city, state, imageUrl, tags }) => ({
 			name,
-			image: mediaUrl(imageUrl, CMS_URL),
+			image: mediaUrl(imageUrl),
 			location: `${city ?? ''}, ${state ?? ''}`,
 			tags
 		}))

@@ -19,16 +19,16 @@ export function upcomingEvents(items: IApiContentModelOutput[], now = Temporal.N
 	return events.sort((a, b) => Temporal.PlainDateTime.compare(a.date, b.date));
 }
 
-export function presenters(blocks: ApiBlockListModelOutput | null | undefined, cmsOrigin: string) {
+export function presenters(blocks: ApiBlockListModelOutput | null | undefined) {
 	const people = [];
 	for (const { content } of blocks?.items ?? []) {
 		if (content.contentType === 'presenterPicker' && content.properties?.member) {
 			const { name, imageUrl, tags, username } = content.properties.member;
-			people.push({ name, image: mediaUrl(imageUrl, cmsOrigin), tags, username });
+			people.push({ name, image: mediaUrl(imageUrl), tags, username });
 		} else if (content.contentType === 'nonMemberPresenter') {
 			people.push({
 				name: content.properties?.presenterName ?? 'Presenter',
-				image: imageSource(content.properties?.profileImage?.[0], cmsOrigin)?.src,
+				image: imageSource(content.properties?.profileImage?.[0])?.src,
 				tags: []
 			});
 		}

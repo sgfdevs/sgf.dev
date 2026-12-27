@@ -1,4 +1,3 @@
-import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import { cachedContent } from '#lib/server/api/cached-content.ts';
 import { members } from '#lib/server/api/client.ts';
@@ -34,7 +33,7 @@ function memberCard(member: DirectoryResultOutput, profile: IApiContentModelOutp
 	return {
 		name,
 		location,
-		image: mediaUrl(image, CMS_URL) ?? '/images/pipey.jpg',
+		image: mediaUrl(image) ?? '/images/pipey.jpg',
 		href: profileHref(profile?.route, username),
 		tags
 	};
