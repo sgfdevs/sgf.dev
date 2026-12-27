@@ -6,11 +6,18 @@ test('login uses the Umbraco label and accepts existing credentials outside regi
 	assert.equal(fieldError('login', 'Username', ''), 'The User name field is required.');
 	assert.equal(fieldError('login', 'Username', 'example.member'), undefined);
 	assert.equal(fieldError('login', 'Password', 'short'), undefined);
-	assert.equal(fieldError('login', 'Password', 'a'.repeat(256)), undefined);
-	assert.equal(
-		fieldError('login', 'Password', 'a'.repeat(257)),
-		'The field Password must be a string with a maximum length of 256.'
-	);
+});
+
+test('login, registration and reset accept 256 characters and reject 257', () => {
+	const atLimit = 'Abcdef1!'.repeat(32);
+	for (const kind of ['login', 'register', 'resetPassword'] as const) {
+		assert.equal(fieldError(kind, 'Password', atLimit), undefined, kind);
+		assert.equal(
+			fieldError(kind, 'Password', atLimit + 'a'),
+			'The field Password must be a string with a maximum length of 256.',
+			kind
+		);
+	}
 });
 
 test('registration accepts only alphanumeric usernames and the two exact challenge answers', () => {
