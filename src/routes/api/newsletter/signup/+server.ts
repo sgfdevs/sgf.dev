@@ -1,4 +1,9 @@
-import { confirmation, signupError, validNewsletterEmail } from '#lib/newsletter.ts';
+import {
+	confirmation,
+	signupAcceptedHeader,
+	signupError,
+	validNewsletterEmail
+} from '#lib/newsletter.ts';
 import { members } from '#lib/server/api/client.ts';
 import type { RequestEvent } from './$types';
 
@@ -6,7 +11,7 @@ function reply(status: number) {
 	const accepted = status === 200;
 	return new Response(accepted ? confirmation : signupError, {
 		status,
-		headers: { 'Cache-Control': 'no-store', 'X-Newsletter-Accepted': String(accepted) }
+		headers: { 'Cache-Control': 'no-store', [signupAcceptedHeader]: String(accepted) }
 	});
 }
 

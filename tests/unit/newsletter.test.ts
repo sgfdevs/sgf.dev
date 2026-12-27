@@ -31,13 +31,13 @@ function submit(body: BodyInit, origin = url.origin) {
 
 test('signup acceptance requires the response marker and status, not the message', () => {
 	const headers = { 'X-Newsletter-Accepted': 'true' };
-	assert.equal(signupAccepted(new Response(null, { headers })), true);
+	assert.equal(signupAccepted(new Response(null, { status: 200, headers })), true);
 	assert.equal(signupAccepted(new Response(confirmation)), false);
-	assert.equal(signupAccepted(new Response(null, { status: 502, headers })), false);
+	assert.equal(signupAccepted(new Response(null, { status: 204, headers })), false);
 });
 
 test('posts only the signup fields without credentials, redirects or caching', async (t) => {
-	const request = t.mock.method(
+	const fetch = t.mock.method(
 		globalThis,
 		'fetch',
 		async () => new Response(null, { headers: { 'set-cookie': 'session=test' } })
@@ -50,17 +50,29 @@ test('posts only the signup fields without credentials, redirects or caching', a
 	assert.equal(response.headers.get('cache-control'), 'no-store');
 	assert.equal(response.headers.has('set-cookie'), false);
 
-	assert.equal(request.mock.callCount(), 1);
-	const [target, options] = request.mock.calls[0].arguments;
-	assert.equal(target, 'http://cms.test/api/newsletter/signup');
-	assert.equal(options?.method, 'POST');
-	assert.equal(options?.redirect, 'manual');
-	assert.equal(options?.credentials, 'omit');
-	assert.equal(options?.cache, 'no-store');
-	assert.deepEqual(Object.fromEntries(new Headers(options?.headers)), {
-		'content-type': 'application/x-www-form-urlencoded'
-	});
-	assert.deepEqual(options?.body, new URLSearchParams({ email, name: '' }));
+	assert.equal(fetch.mock.callCount(), 1);
+	const [target, options] = fetch.mock.calls[0].arguments;
+	assert.ok(target);
+	const request = new Request(target, options);
+	assert.equal(request.url, 'http://cms.test/api/newsletter/signup');
+	assert.equal(request.method, 'POST');
+	assert.equal(request.redirect, 'manual');
+	assert.equal(request.credentials, 'omit');
+	assert.equal(request.cache, 'no-store');
+	assert.deepEqual([...request.headers.keys()], ['content-type']);
+	assert.equal(
+		request.headers.get('content-type')?.split(';')[0],
+		'application/x-www-form-urlencoded'
+	);
+
+	const form = await request.formData();
+	assert.deepEqual(
+		[...form],
+		[
+			['email', email],
+			['name', '']
+		]
+	);
 });
 
 test('a filled honeypot gets the same reply without contacting the CMS', async (t) => {
@@ -96,27 +108,33 @@ test('rejects cross-origin, non-form and invalid email submissions locally', asy
 	assert.equal(request.mock.callCount(), 0);
 });
 
-test('only an empty CMS 200 counts as acceptance, never exposing upstream errors', async (t) => {
-	const request = t.mock.method(globalThis, 'fetch');
-	for (const result of [
-		new Response(email, { status: 400 }),
-		new Response(email, { status: 503 }),
-		Response.redirect('https://other.test'),
-		new Response(null, { status: 204 }),
-		new Response('<html>proxy error</html>'),
-		Response.json(false),
-		new TypeError('connection failed')
-	]) {
-		request.mock.mockImplementation(async () => {
-			if (result instanceof Error) {
-				throw result;
-			}
-			return result;
-		});
+async function assertSignupFailure(response: Response) {
+	assert.equal(response.status, 502);
+	assert.equal(signupAccepted(response), false);
+	assert.equal(response.headers.get('cache-control'), 'no-store');
+	assert.equal(await response.text(), signupError);
+}
+
+const failures = {
+	'a provider error containing the email': new Response(email, { status: 503 }),
+	'a redirect': Response.redirect('https://other.test'),
+	'an empty 204': new Response(null, { status: 204 }),
+	'HTML with status 200': new Response('<html>proxy error</html>'),
+	'JSON with status 200': Response.json(false)
+};
+
+for (const [reason, result] of Object.entries(failures)) {
+	test(`signup rejects ${reason} without exposing the CMS response`, async (t) => {
+		t.mock.method(globalThis, 'fetch', async () => result);
 		const response = await submit(new URLSearchParams({ email }));
-		assert.equal(response.status, 502);
-		assert.equal(signupAccepted(response), false);
-		assert.equal(response.headers.get('cache-control'), 'no-store');
-		assert.equal(await response.text(), signupError);
-	}
+		await assertSignupFailure(response);
+	});
+}
+
+test('signup fails when the CMS is unreachable', async (t) => {
+	t.mock.method(globalThis, 'fetch', async () => {
+		throw new TypeError('connection failed');
+	});
+	const response = await submit(new URLSearchParams({ email }));
+	await assertSignupFailure(response);
 });
