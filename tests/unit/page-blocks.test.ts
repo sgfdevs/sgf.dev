@@ -4,7 +4,8 @@ import type {
 	ApiLinkModelOutput,
 	IApiElementModelOutput
 } from '#lib/server/api/generated/delivery.schemas.ts';
-import { renderPageBlocks, sanitizeContent } from '#lib/server/page-blocks.ts';
+import { sanitizeContent } from '#lib/server/content-html.ts';
+import { renderPageBlocks } from '#lib/server/page-blocks.ts';
 
 const cmsOrigin = 'http://127.0.0.1:15084';
 

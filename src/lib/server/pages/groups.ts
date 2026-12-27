@@ -5,9 +5,9 @@ import type {
 	GroupContentResponseModelOutput,
 	PresentationContentResponseModelOutput
 } from '#lib/server/api/generated/delivery.schemas.ts';
+import { renderMarkdown } from '#lib/server/content-html.ts';
 import { imageSource, mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
-import { renderMarkdown } from '#lib/server/page-blocks.ts';
 import { skills } from './skills.ts';
 import { presenters, upcomingEvents } from './events.ts';
 

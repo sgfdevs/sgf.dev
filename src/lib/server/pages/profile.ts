@@ -2,9 +2,9 @@ import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import { members } from '#lib/server/api/client.ts';
 import { getCollection, getPageByPath, handleContentError } from '#lib/server/api/content.ts';
+import { sanitizeContent } from '#lib/server/content-html.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
-import { sanitizeContent } from '#lib/server/page-blocks.ts';
 import { profileRoute, profileWebsite } from './profile-links.ts';
 import { skillHref } from './skills.ts';
 

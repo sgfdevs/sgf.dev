@@ -3,8 +3,8 @@ import type {
 	LeadershipContentPropertiesModelOutput,
 	PublicMemberOutput
 } from '#lib/server/api/generated/delivery.schemas.ts';
+import { sanitizeContent } from '#lib/server/content-html.ts';
 import { mediaUrl } from '#lib/server/media.ts';
-import { sanitizeContent } from '#lib/server/page-blocks.ts';
 import { profileHref } from './profile-links.ts';
 
 export type LeadershipData = ReturnType<typeof leadershipMembers>;

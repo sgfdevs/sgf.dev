@@ -1,7 +1,7 @@
 import sanitizeHtml from 'sanitize-html';
 import type { CompanyContentModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
+import { contentOptions } from '#lib/server/content-html.ts';
 import { imageSource } from '#lib/server/media.ts';
-import { contentOptions } from '#lib/server/page-blocks.ts';
 
 const videoPermissions = new Set([
 	'accelerometer',
