@@ -4,9 +4,9 @@ import type {
 	CompanyContentModelOutput,
 	JobContentModelOutput
 } from '#lib/server/api/generated/delivery.schemas.ts';
+import { renderMarkdown, sanitizeContent } from '#lib/server/content-html.ts';
 import { imageSource } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
-import { renderMarkdown, sanitizeContent } from '#lib/server/page-blocks.ts';
 import { companyFeature } from './company-feature.ts';
 import { jobListing } from './jobs.ts';
 import { skills } from './skills.ts';

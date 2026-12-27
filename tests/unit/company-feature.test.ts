@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { ImageMediaWithCropsModelOutput } from '#lib/server/api/generated/delivery.schemas.ts';
-import { sanitizeContent } from '#lib/server/page-blocks.ts';
+import { sanitizeContent } from '#lib/server/content-html.ts';
 import { companyFeature } from '#lib/server/pages/company-feature.ts';
 
 const cmsOrigin = 'https://cms.example.org';
