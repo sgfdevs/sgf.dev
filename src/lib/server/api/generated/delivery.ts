@@ -768,6 +768,8 @@ export interface PresentationContentPropertiesModel {
 	videoUrl?: string | null;
 	/** @nullable */
 	skillTags?: IApiContentModel[] | null;
+	/** Direct parent event ID for eventPresentations queries. */
+	parentEventId?: string;
 }
 
 export type PresentationContentModel = IApiContentBaseModel & {
