@@ -262,7 +262,7 @@
 							By clicking the "get started" button, you are creating a Springfield Devs account, and
 							you agree to Springfield Devs
 							{#if account.codeOfConduct}
-								<a href={account.codeOfConduct}>Code of Conduct</a>.
+								<a href={account.codeOfConduct} target="_blank" rel="noopener">Code of Conduct</a>.
 							{:else}
 								Code of Conduct.
 							{/if}
