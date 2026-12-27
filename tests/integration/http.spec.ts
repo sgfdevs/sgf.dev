@@ -25,16 +25,45 @@ test('distinguishes missing content from an unavailable CMS', async ({ request }
 
 	const unavailable = await request.get('/unavailable/', { maxRedirects: 0 });
 	expect(unavailable.status()).toBe(503);
+	expect(unavailable.headers()['referrer-policy']).toBe('strict-origin');
 });
 
-test('keeps anonymous account responses and password reset links private', async ({
-	request,
-	baseURL
-}) => {
+test('unrelated query parameters leave public page caching unchanged', async ({ request }) => {
+	const handbook = await request.get('/handbook/');
+	const page = await request.get('/handbook/?token=edition&memberId=author');
+	expect(handbook.status()).toBe(200);
+	expect(page.status()).toBe(200);
+	expect(page.headers()['cache-control']).toBe(handbook.headers()['cache-control']);
+	expect(page.headers()['cache-control'] ?? '').not.toContain('no-store');
+});
+
+test('keeps anonymous account responses and session errors private', async ({ request }) => {
 	const account = await request.get('/api/account', { maxRedirects: 0 });
 	expect(account.status()).toBe(200);
 	expect(account.headers()['cache-control']).toBe('private, no-store');
 
+	const unavailable = await request.get('/api/account', {
+		headers: { cookie: '.AspNetCore.Identity.Application=fictional' },
+		maxRedirects: 0
+	});
+	expect(unavailable.status()).toBe(503);
+	expect(unavailable.headers()['cache-control']).toBe('private, no-store');
+});
+
+test('protects the reset page and its redirect without a reset query', async ({ request }) => {
+	const redirect = await request.get('/choose', { maxRedirects: 0 });
+	expect(redirect.status()).toBe(308);
+	expect(redirect.headers()['location']).toBe('/choose/');
+	expect(redirect.headers()['cache-control']).toBe('private, no-store');
+	expect(redirect.headers()['referrer-policy']).toBe('strict-origin');
+
+	const page = await request.get('/choose/', { maxRedirects: 0 });
+	expect(page.status()).toBe(200);
+	expect(page.headers()['cache-control']).toBe('private, no-store');
+	expect(page.headers()['referrer-policy']).toBe('strict-origin');
+});
+
+test('keeps password reset links private', async ({ request, baseURL }) => {
 	const reset = await request.get('/choose/?memberId=demo&token=fictional', { maxRedirects: 0 });
 	expect(reset.status()).toBe(200);
 	expect(reset.headers()['cache-control']).toBe('private, no-store');

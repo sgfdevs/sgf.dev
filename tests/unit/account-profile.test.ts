@@ -23,7 +23,11 @@ const anonymous = { name: null, requestToken: null };
 async function getAccount(query: string, values: Record<string, string> = member) {
 	const { cookies } = cookieJar(values);
 	const url = new URL('/api/account' + query, origin);
-	const response = await GET({ cookies, url } as Parameters<typeof GET>[0]);
+	const response = await GET({
+		cookies,
+		url,
+		setHeaders(_headers: Record<string, string>) {}
+	} as Parameters<typeof GET>[0]);
 	return response.json();
 }
 

@@ -6,6 +6,8 @@ import { siteSettings } from './[...path]/account/account.server.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load = (async (event) => {
+	event.setHeaders({ 'referrer-policy': 'strict-origin' });
+
 	const { url } = event;
 	const settings = await siteSettings();
 	const links = await accountLinks(settings.homeId);

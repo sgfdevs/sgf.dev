@@ -3,6 +3,8 @@ import { loadProfile } from '../../[...path]/account/profile.server.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async (event) => {
+	event.setHeaders({ 'cache-control': 'private, no-store' });
+
 	const account = await readAccount(event);
 	if (account.name === null || !event.url.searchParams.has('profile')) {
 		return Response.json(account);
