@@ -36,29 +36,29 @@ export function validLink(href: string) {
 	return url?.protocol === 'mailto:' || url?.protocol === 'tel:';
 }
 
-export function linkHref(link: ApiLinkModelOutput, cmsOrigin: string) {
+export function resolveLink(link: ApiLinkModelOutput, cmsOrigin: string) {
 	const path = destination(link, cmsOrigin);
 	if (!path) {
 		return;
 	}
 	const href = path + (link.queryString || link.route?.queryString || '');
-	if (validLink(href)) {
-		return href;
+	if (!validLink(href)) {
+		return;
 	}
+	return {
+		href,
+		newTab: link.target === '_blank',
+		external: link.linkType === 'External'
+	};
 }
 
 export function navigation(settings: SiteSettingsContentPropertiesModelOutput, cmsOrigin: string) {
 	function links(items?: ApiLinkModelOutput[] | null) {
 		const result: Link[] = [];
 		for (const item of items ?? []) {
-			const href = linkHref(item, cmsOrigin);
-			if (href) {
-				result.push({
-					href,
-					label: item.title?.trim() ? item.title : href,
-					newTab: item.target === '_blank',
-					external: item.linkType === 'External'
-				});
+			const link = resolveLink(item, cmsOrigin);
+			if (link) {
+				result.push({ ...link, label: item.title?.trim() ? item.title : link.href });
 			}
 		}
 		return result;
