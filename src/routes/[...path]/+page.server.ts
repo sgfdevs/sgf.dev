@@ -32,7 +32,7 @@ export const actions = {
 	logout
 } satisfies Actions;
 
-export const load = (async ({ url, parent }) => {
+export const load = (async ({ url, parent, request, setHeaders }) => {
 	const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
 	if (path.includes('//')) {
 		error(404);
@@ -88,6 +88,10 @@ export const load = (async ({ url, parent }) => {
 			break;
 		default:
 			error(404);
+	}
+
+	if (page.contentType === 'resetPassword' && request.method !== 'POST') {
+		setHeaders({ 'cache-control': 'private, no-store' });
 	}
 
 	if (url.pathname !== path) {

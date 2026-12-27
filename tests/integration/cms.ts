@@ -91,6 +91,13 @@ export async function cmsReply(request: IncomingMessage) {
 		return;
 	}
 
+	if (
+		request.url === '/api/account/session' &&
+		request.headers.cookie === '.AspNetCore.Identity.Application=fictional'
+	) {
+		return new Response(null, { status: 503 });
+	}
+
 	if (request.url === '/api/account/antiforgery') {
 		return Response.json({ requestToken });
 	}
