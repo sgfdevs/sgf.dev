@@ -1,19 +1,9 @@
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 import { confirmation, signupAccepted, signupError } from '#lib/newsletter.ts';
+import { registerCmsEnv } from './cms-env.ts';
 
-const env = registerHooks({
-	resolve(specifier, context, next) {
-		if (specifier === '$app/env/private') {
-			return {
-				shortCircuit: true,
-				url: 'data:text/javascript,export const CMS_URL="http://cms.test"'
-			};
-		}
-		return next(specifier, context);
-	}
-});
+const env = registerCmsEnv('http://cms.test');
 const { POST } = await import('../../src/routes/api/newsletter/signup/+server.ts');
 env.deregister();
 
