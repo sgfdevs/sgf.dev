@@ -1,7 +1,10 @@
 import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
-import { getCollection, presentationQuery } from '#lib/server/api/content.ts';
-import type { GroupContentResponseModel } from '#lib/server/api/generated/delivery.ts';
+import { getCollection, groupPresentationBatchQuery } from '#lib/server/api/content.ts';
+import type {
+	GroupContentResponseModel,
+	PresentationContentResponseModel
+} from '#lib/server/api/generated/delivery.ts';
 import { imageSource, mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { renderMarkdown } from '#lib/server/page-blocks.ts';
@@ -44,7 +47,7 @@ export async function groupListing(id: string, hostGroupId?: string) {
 const eventBatchSize = 40;
 
 async function presentationsByEvent(eventIds: string[]) {
-	const items = await getCollection({ ...presentationQuery(eventIds), cache: 'no-store' });
+	const items = await getCollection(groupPresentationBatchQuery(eventIds));
 	const presentations = items.filter((item) => item.contentType === 'presentation');
 	return Map.groupBy(presentations, ({ properties }) => {
 		const parentId = properties?.parentEventId;
@@ -55,6 +58,17 @@ async function presentationsByEvent(eventIds: string[]) {
 	});
 }
 
+function groupTalk(item: PresentationContentResponseModel, eventName: string | null | undefined) {
+	const people = presenters(item.properties?.presenters, CMS_URL);
+	const [first] = people;
+	return {
+		title: item.name,
+		event: eventName,
+		primary: first && { name: first.name, image: first.image, tags: first.tags },
+		names: people.map((person) => person.name)
+	};
+}
+
 async function groupPresentations(events: ReturnType<typeof upcomingEvents>, groupId: string) {
 	const talks = [];
 	for (let start = 0; start < events.length; start += eventBatchSize) {
@@ -63,17 +77,9 @@ async function groupPresentations(events: ReturnType<typeof upcomingEvents>, gro
 
 		for (const event of batch) {
 			for (const item of byEvent.get(event.id) ?? []) {
-				if (item.properties?.group?.[0]?.id !== groupId) {
-					continue;
+				if (item.properties?.group?.[0]?.id === groupId) {
+					talks.push(groupTalk(item, event.name));
 				}
-				const people = presenters(item.properties.presenters, CMS_URL);
-				const primary = people[0];
-				talks.push({
-					title: item.name,
-					event: event.name,
-					primary: primary && { name: primary.name, image: primary.image, tags: primary.tags },
-					names: people.map((person) => person.name)
-				});
 			}
 		}
 	}

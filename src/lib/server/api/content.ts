@@ -235,17 +235,24 @@ export const getPageByPath = cachedContent(
 
 const eventPresentationsPrefix = 'eventPresentations:';
 
-export function presentationQuery(eventIds: string | string[]) {
+type ContentQuery = GetContentParams & { cache?: 'no-store' };
+
+export function devNightPresentationQuery(eventId: string): ContentQuery {
 	return {
-		fetch: Array.isArray(eventIds)
-			? `${eventPresentationsPrefix}${eventIds.join(',')}`
-			: `children:${eventIds}`,
+		fetch: `children:${eventId}`,
 		filter: ['contentType:presentation'],
 		fields: 'properties[group,presenters,meetupURL]'
 	};
 }
 
-type ContentQuery = GetContentParams & { cache?: 'no-store' };
+export function groupPresentationBatchQuery(eventIds: string[]): ContentQuery {
+	return {
+		fetch: `${eventPresentationsPrefix}${eventIds.join(',')}`,
+		filter: ['contentType:presentation'],
+		fields: 'properties[group,presenters]',
+		cache: 'no-store'
+	};
+}
 
 async function readContent({ delivery }: ContentClient, { cache, ...params }: ContentQuery) {
 	const result = await delivery.getContent(params);
