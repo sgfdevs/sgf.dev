@@ -140,6 +140,16 @@
 		vertical-align: baseline;
 		border-radius: 2rem;
 	}
+	.image :global(iframe) {
+		display: inline;
+		vertical-align: baseline;
+		max-width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+	}
+	.image :global(iframe:not([width])) {
+		width: 100%;
+	}
 	.image :global(h2) {
 		font-size: 4rem;
 		line-height: 1;

@@ -4,6 +4,7 @@ import type { CompanyContentModel, JobContentModel } from '#lib/server/api/gener
 import { imageSource } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { renderMarkdown, sanitizeContent } from '#lib/server/page-blocks.ts';
+import { companyFeature } from './company-feature.ts';
 import { jobListing } from './jobs.ts';
 import { skills } from './skills.ts';
 
@@ -25,10 +26,7 @@ export async function loadCompany(page: CompanyContentModel) {
 	return {
 		headline: company?.headline,
 		logo: imageSource(company?.image?.[0], CMS_URL),
-		embed: sanitizeContent(company?.featuredEmbed ?? '', CMS_URL),
-		featuredImage: company?.featuredEmbed
-			? undefined
-			: imageSource(company?.featuredImage?.[0], CMS_URL),
+		...companyFeature(company, CMS_URL),
 		website: link(company?.websiteUrl),
 		twitter: link(company?.twitterUrl),
 		linkedIn: link(company?.linkedInUrl),
