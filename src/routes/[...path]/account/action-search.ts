@@ -1,8 +1,9 @@
+import type { ReadonlyURL } from '$app/state';
 import type { AccountKind } from './validation.ts';
 
 export function actionSearch(
 	kind: AccountKind | 'profile',
-	url: URL,
+	url: ReadonlyURL,
 	publishedHref: string | undefined,
 	mode: 'native' | 'enhanced'
 ): string {

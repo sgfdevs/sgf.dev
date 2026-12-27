@@ -5,7 +5,7 @@
 	import type { ActionData, PageData } from '../$types';
 	import { actionSearch } from './action-search.ts';
 	import ChallengeHelp from './ChallengeHelp.svelte';
-	import { fieldError, fields, labels, type Field } from './validation.ts';
+	import { fieldError, fields, labels, type AccountKind, type Field } from './validation.ts';
 	import './forms.css';
 
 	let {
@@ -15,7 +15,7 @@
 	}: {
 		account: NonNullable<PageData['account']>;
 		links: PageData['accountLinks'];
-		attempt: ActionData;
+		attempt: Extract<ActionData, { kind: AccountKind }> | null;
 	} = $props();
 
 	const submitLabels = {
@@ -34,7 +34,6 @@
 		Password: 'Enter your email...'
 	};
 
-	const url = $derived(new URL(page.url.href));
 	const kind = $derived(account.kind);
 	const errors = $derived(attempt?.errors);
 	let messages: Partial<Record<Field, string>> = $derived(
@@ -105,7 +104,7 @@
 			return;
 		}
 
-		action.search = actionSearch(kind, url, links[kind], 'enhanced');
+		action.search = actionSearch(kind, page.url, links[kind], 'enhanced');
 		pending = controller;
 		return async ({ result, update }) => {
 			if (controller.signal.aborted) {
@@ -191,7 +190,7 @@
 			{#key [kind, errors]}
 				<form
 					method="post"
-					action={actionSearch(kind, url, links[kind], 'native')}
+					action={actionSearch(kind, page.url, links[kind], 'native')}
 					novalidate
 					{@attach enhance(submit)}
 					{@attach () => abortPending}
@@ -201,8 +200,8 @@
 						{@render summary()}
 					{/if}
 					{#if kind === 'resetPassword'}
-						<input type="hidden" name="MemberId" value={url.searchParams.get('memberId')} />
-						<input type="hidden" name="Token" value={url.searchParams.get('token')} />
+						<input type="hidden" name="MemberId" value={page.url.searchParams.get('memberId')} />
+						<input type="hidden" name="Token" value={page.url.searchParams.get('token')} />
 					{/if}
 					{#each fields[kind] as name}
 						{const id = $derived(kind === 'login' ? name.toLowerCase() : name)}
