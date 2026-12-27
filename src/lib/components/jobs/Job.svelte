@@ -9,7 +9,7 @@
 {/if}
 <h2>{job.name}</h2>
 <div>{job.location ?? ''} | {job.employmentType ?? ''} | {job.compensation ?? ''}</div>
-<div class="[&_ul]:list-disc [&_ul_li]:ml-[1em]">
+<div class="[&_ul]:list-disc [&_ul_li]:ml-[1em]" data-sveltekit-reload>
 	{@html job.description}
 </div>
 <div>

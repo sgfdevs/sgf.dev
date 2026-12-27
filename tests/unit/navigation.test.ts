@@ -55,9 +55,11 @@ test('uses published routes and skips broken links and empty dropdowns', () => {
 		'https://cms.example.org'
 	);
 
-	assert.deepEqual(main, [{ label: 'Groups', href: '/chapters/?topic=web#events', newTab: false }]);
+	assert.deepEqual(main, [
+		{ label: 'Groups', href: '/chapters/?topic=web#events', newTab: false, external: false }
+	]);
 	assert.deepEqual(footer, [
-		{ label: ' Reset ', href: '?', newTab: false },
-		{ label: 'News', href: 'https://example.org', newTab: true }
+		{ label: ' Reset ', href: '?', newTab: false, external: true },
+		{ label: 'News', href: 'https://example.org', newTab: true, external: true }
 	]);
 });

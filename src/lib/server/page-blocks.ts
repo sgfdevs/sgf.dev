@@ -13,7 +13,12 @@ function button(link: ApiLinkModelOutput | undefined, cmsOrigin: string) {
 	if (!href || (link.linkType !== 'External' && /^[#?]/.test(href))) {
 		return;
 	}
-	return { href, label: link.title, newTab: link.target === '_blank' };
+	return {
+		href,
+		label: link.title,
+		newTab: link.target === '_blank',
+		external: link.linkType === 'External'
+	};
 }
 
 export type PageBlocksData = ReturnType<typeof renderPageBlocks>;

@@ -97,6 +97,28 @@ const otherMember = {
 const requestToken = crypto.randomUUID();
 
 export async function cmsReply(request: IncomingMessage) {
+	if (request.method === 'POST' && request.url === '/api/redirects/resolve') {
+		const { cookie, authorization } = request.headers;
+		if (cookie !== undefined || authorization !== undefined) {
+			return;
+		}
+
+		const body = await json(request);
+		if (isDeepStrictEqual(body, { path: '/caf%C3%A9', query: '?ref=a%2Fb&ref=c%20d' })) {
+			return Response.json({ location: 'https://example.test/meet?day=1#map', permanent: false });
+		}
+		if (isDeepStrictEqual(body, { path: '/caf%C3%A9', query: '' })) {
+			return Response.json({ location: '/handbook/', permanent: true });
+		}
+		if (isDeepStrictEqual(body, { path: '/absent/', query: '' })) {
+			return new Response(null, { status: 204 });
+		}
+		if (isDeepStrictEqual(body, { path: '/absent/', query: '?ref=offline' })) {
+			return new Response(null, { status: 503 });
+		}
+		return;
+	}
+
 	if (request.method === 'POST' && request.url === '/api/account/forgot-password') {
 		const body = await json(request).catch(() => null);
 		if (
@@ -158,7 +180,7 @@ export async function cmsReply(request: IncomingMessage) {
 
 	if (pathname.startsWith(itemPrefix) && request.headers['start-item'] === home.id) {
 		const path = pathname.slice(itemPrefix.length);
-		if (path === encodeURIComponent('/absent/')) {
+		if (path === encodeURIComponent('/absent/') || path === encodeURIComponent('/caf%C3%A9/')) {
 			return new Response(null, { status: 404 });
 		}
 		if (path === encodeURIComponent('/unavailable/')) {

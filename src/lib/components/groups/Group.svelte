@@ -12,7 +12,9 @@
 			<p class="my-[1em] text-sky-blue uppercase">Group</p>
 			<h1 class="mx-auto my-8 pr-4 text-[4rem] leading-none">{name}</h1>
 			{#if group.website}
-				<a class="button bg-sky-blue text-white" href={group.website}>Visit Site</a>
+				<a class="button bg-sky-blue text-white" href={group.website} data-sveltekit-reload>
+					Visit Site
+				</a>
 			{/if}
 		</div>
 		<div
@@ -58,7 +60,7 @@
 					<ul class="flex w-full flex-wrap justify-between">
 						{#each group.socials as social}
 							<li class="my-2 w-2/5">
-								<a href={social.href}>
+								<a href={social.href} data-sveltekit-reload>
 									<i class={{ brand: social.brand }} aria-hidden="true">
 										{social.icon}
 									</i>
@@ -71,7 +73,7 @@
 			</div>
 
 			<div class="flex w-full flex-wrap lg:w-[66%] lg:flex-col lg:pr-8">
-				<div class="bio editorial w-full">
+				<div class="bio editorial w-full" data-sveltekit-reload>
 					<h3>Biography</h3>
 					{@html group.about}
 				</div>

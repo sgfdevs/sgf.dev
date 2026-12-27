@@ -24,9 +24,43 @@ test('rejects unsupported content before redirecting', async ({ request }) => {
 	expect(response.status()).toBe(404);
 });
 
+test('forwards the raw shortcut path and query without credentials', async ({ request }) => {
+	const temporary = await request.get('/caf%C3%A9?ref=a%2Fb&ref=c%20d', {
+		headers: { cookie: 'visitor=fictional', authorization: 'Bearer fictional' },
+		maxRedirects: 0
+	});
+	expect(temporary.status()).toBe(307);
+	expect(temporary.headers()['location']).toBe('https://example.test/meet?day=1#map');
+	expect(temporary.headers()['cache-control']).toBe('private, no-store');
+
+	const permanent = await request.head('/caf%C3%A9', { maxRedirects: 0 });
+	expect(permanent.status()).toBe(301);
+	expect(permanent.headers()['location']).toBe('/handbook/');
+	expect(permanent.headers()['cache-control']).toBe('private, no-store');
+});
+
+test('skips shortcut lookup for private queries', async ({ request }) => {
+	const keys = [
+		'token',
+		'requestToken',
+		'imageToken',
+		'oauth_token',
+		'verificationToken',
+		'X-Amz-Signature',
+		'X-Amz-Credential'
+	];
+	for (const key of keys) {
+		const response = await request.get(`/caf%C3%A9?ref=a&${key}=fictional`, { maxRedirects: 0 });
+		expect(response.status(), key).toBe(404);
+	}
+});
+
 test('distinguishes missing content from an unavailable CMS', async ({ request }) => {
 	const missing = await request.get('/absent/', { maxRedirects: 0 });
 	expect(missing.status()).toBe(404);
+
+	const lookupFailure = await request.get('/absent/?ref=offline', { maxRedirects: 0 });
+	expect(lookupFailure.status()).toBe(503);
 
 	const unavailable = await request.get('/unavailable/', { maxRedirects: 0 });
 	expect(unavailable.status()).toBe(503);

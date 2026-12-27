@@ -7,6 +7,7 @@
 
 <a
 	href={link.href}
+	data-sveltekit-reload={link.external ? true : undefined}
 	target={link.newTab ? '_blank' : undefined}
 	rel={link.newTab ? 'noopener' : undefined}
 	aria-current={page.url.pathname === link.href ? 'page' : undefined}
