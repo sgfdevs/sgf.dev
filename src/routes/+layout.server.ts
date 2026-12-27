@@ -23,6 +23,8 @@ export const load = (async ({ url }) => {
 			sponsorshipUrl?.startsWith('/') && validLink(sponsorshipUrl) ? sponsorshipUrl : null,
 		hostGroupId: settings.hostGroup?.[0]?.id,
 		siteName: settings.siteName,
+		newsletterHeading: settings.newsletterHeading,
+		newsletterDescription: settings.newsletterDescription,
 		navigation: navigation(settings, CMS_URL),
 		titleTemplate: settings.titleTemplate,
 		defaultDescription: settings.defaultMetaDescription,

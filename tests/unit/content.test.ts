@@ -57,6 +57,8 @@ test('requires one published Home root and one Site Settings document', async (t
 	assert.deepEqual(await read([home, withSiteMetadata(defaults)]), { ...published, ...defaults });
 	for (const invalid of [
 		{ defaultMetaDescription: false },
+		{ newsletterHeading: 42 },
+		{ newsletterDescription: {} },
 		{ defaultSocialImage: [{ mediaType: 'Image', url: 1 }] }
 	]) {
 		await assert.rejects(read([home, withSiteMetadata(invalid)]), { status: 502 });
