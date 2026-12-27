@@ -1,4 +1,5 @@
 import { camel, defineConfig, type OutputOptions } from 'orval';
+import { defaultApiOperations } from './scripts/default-api-operations.ts';
 
 const output: OutputOptions = {
 	client: 'fetch',
@@ -22,23 +23,7 @@ export default defineConfig({
 			target: './openapi/umbraco-default.json',
 			filters: {
 				mode: 'include',
-				operationIds: [
-					'GetApiAccountAntiforgery',
-					'PostApiAccountForgotPassword',
-					'PostApiAccountImage',
-					'PostApiAccountLogin',
-					'PostApiAccountLogout',
-					'GetApiAccountProfile',
-					'PostApiAccountProfile',
-					'PostApiAccountRegister',
-					'PostApiAccountResetPassword',
-					'GetApiAccountSession',
-					'GetApiDirectoryFiltersSkills',
-					'GetApiDirectorySearch',
-					'GetApiDirectoryFeatured',
-					'GetApiMembersByUsername',
-					'PostApiNewsletterSignup'
-				]
+				operationIds: defaultApiOperations.map(([, , operationId]) => operationId)
 			}
 		},
 		output: { ...output, target: './src/lib/server/api/generated/members.ts' }
