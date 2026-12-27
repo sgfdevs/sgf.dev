@@ -19,6 +19,11 @@ test('redirects to the published path and renders the page and its metadata on t
 	expect(html).toContain(`<meta property="og:url" content="${baseURL}/handbook/"`);
 });
 
+test('rejects unsupported content before redirecting', async ({ request }) => {
+	const response = await request.get('/events', { maxRedirects: 0 });
+	expect(response.status()).toBe(404);
+});
+
 test('distinguishes missing content from an unavailable CMS', async ({ request }) => {
 	const missing = await request.get('/absent/', { maxRedirects: 0 });
 	expect(missing.status()).toBe(404);
