@@ -1,22 +1,12 @@
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 import { getDefaultAPI } from '#lib/server/api/generated/members.ts';
 import { cookieJar } from './account-cookies.ts';
+import { registerCmsEnv } from './cms-env.ts';
 
-const modules = registerHooks({
-	resolve(specifier, context, next) {
-		if (specifier === '$app/env/private') {
-			return {
-				shortCircuit: true,
-				url: 'data:text/javascript,export const CMS_URL="https://cms.test"'
-			};
-		}
-		return next(specifier, context);
-	}
-});
+const env = registerCmsEnv('https://cms.test');
 const { accountFetch } = await import('#lib/server/api/account.ts');
-modules.deregister();
+env.deregister();
 
 const member = '.AspNetCore.Identity.Application';
 const anti = '.AspNetCore.Antiforgery.AbcdE-_1234';
