@@ -157,6 +157,22 @@ test('only the recovery confirmation skips an anonymous form token, once', async
 	assert.equal(calls.length, 1);
 });
 
+test('anonymous login keeps the reset confirmation until a token request succeeds', async (t) => {
+	const { cookies } = cookieJar({ 'sgf-account-message': 'reset' });
+	const url = new URL('/api/account?form=login', origin);
+	let status = 503;
+	mockCms(t, () => Response.json({ requestToken: 'anonymous' }, { status }));
+	await assert.rejects(readAccount({ cookies, url }), { status: 503 });
+
+	status = 200;
+	assert.deepEqual(await readAccount({ cookies, url }), {
+		name: null,
+		requestToken: 'anonymous',
+		message: 'reset'
+	});
+	assert.equal((await readAccount({ cookies, url })).message, undefined);
+});
+
 test('login consumes the reset message once and keeps the session token', async (t) => {
 	const { cookies } = cookieJar({ [identity]: 'member', 'sgf-account-message': 'reset' });
 	const url = new URL('/api/account?form=forgottenPassword', origin);
