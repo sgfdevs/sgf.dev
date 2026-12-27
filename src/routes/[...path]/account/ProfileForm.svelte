@@ -41,9 +41,15 @@
 
 	beforeNavigate(abortPending);
 
-	const submit: SubmitFunction = ({ cancel, controller, formElement }) => {
+	const submit: SubmitFunction = ({ cancel, controller, formData, formElement }) => {
 		if (pending || navigating.to) {
 			cancel();
+			return;
+		}
+
+		if (formData.get('ImageToken') === '') {
+			cancel();
+			formElement.querySelector('.profile_image_upload')?.scrollIntoView({ block: 'center' });
 			return;
 		}
 
