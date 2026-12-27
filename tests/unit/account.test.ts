@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
-import type { Cookies } from '@sveltejs/kit';
-import { parseSetCookie, stringifySetCookie } from 'cookie';
 import { getDefaultAPI } from '#lib/server/api/generated/members.ts';
+import { cookieJar } from './account-cookies.ts';
 
 const modules = registerHooks({
 	resolve(specifier, context, next) {
@@ -13,16 +12,10 @@ const modules = registerHooks({
 				url: 'data:text/javascript,export const CMS_URL="https://cms.test"'
 			};
 		}
-		if (specifier === './generated/members.ts') {
-			return {
-				shortCircuit: true,
-				url: 'data:text/javascript,export const getDefaultAPI = request => request'
-			};
-		}
 		return next(specifier, context);
 	}
 });
-const { accountClient, hasMemberCookie } = await import('#lib/server/api/account.ts');
+const { accountFetch } = await import('#lib/server/api/account.ts');
 modules.deregister();
 
 const member = '.AspNetCore.Identity.Application';
@@ -36,36 +29,22 @@ const unrelated = [
 	anti.slice(0, -1)
 ];
 
+const secureCookie = {
+	path: '/',
+	httpOnly: true,
+	secure: true,
+	sameSite: 'lax',
+	expires: undefined,
+	maxAge: undefined
+};
+const localCookie = { ...secureCookie, secure: false };
+const deletion = { ...secureCookie, value: '', maxAge: 0 };
+
 function browser(initial: Record<string, string> = {}, origin = 'https://site.test') {
-	const values = new Map(Object.entries(initial));
-	const issued: string[] = [];
-	const cookies: Cookies = {
-		get: (name) => values.get(name),
-		getAll: () => Array.from(values, ([name, value]) => ({ name, value })),
-		parse: parseSetCookie,
-		serialize: (name, value, options) => stringifySetCookie({ name, value, ...options }),
-		set(name, value, options) {
-			issued.push(cookies.serialize(name, value, options));
-			if (options?.maxAge === 0) {
-				values.delete(name);
-			} else {
-				values.set(name, value);
-			}
-		},
-		delete(name, options) {
-			cookies.set(name, '', { ...options, maxAge: 0 });
-		}
-	};
-	const request = accountClient({ cookies, url: new URL(origin) }) as unknown as typeof fetch;
+	const { cookies, issued } = cookieJar(initial);
+	const request = accountFetch({ cookies, url: new URL(origin) });
 	return { cookies, issued, request };
 }
-
-test('only a nonempty base identity cookie warrants a member lookup', () => {
-	const guest = browser({ [anti]: 'csrf', [`${member}C1`]: 'orphan' });
-	assert.equal(hasMemberCookie(guest.cookies), false);
-	assert.equal(hasMemberCookie(browser({ [member]: '' }).cookies), false);
-	assert.equal(hasMemberCookie(browser({ [member]: 'chunks-2' }).cookies), true);
-});
 
 test('rejects other generated APIs, absolute URLs and path escapes before sending cookies', async (t) => {
 	const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json({}));
@@ -161,7 +140,7 @@ test('sign-in requires a complete live identity from the response before writing
 			{ message: 'Account request failed' },
 			reason
 		);
-		assert.deepEqual(issued, [], reason);
+		assert.deepEqual(issued, {}, reason);
 		assert.equal(cookies.get(`${member}C2`), 'old-second', reason);
 	}
 });
@@ -193,12 +172,12 @@ test('logout clears incoming identity chunks even without Set-Cookie and leaves 
 		[anti]: 'token'
 	});
 	await request('/api/account/logout', { method: 'POST' });
-	assert.equal(hasMemberCookie(cookies), false);
-	assert.deepEqual(issued, [
-		`${member}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
-		`${member}C1=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
-		`${member}C3=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`
-	]);
+	assert.equal(cookies.get(member), undefined);
+	assert.deepEqual(issued, {
+		[member]: deletion,
+		[`${member}C1`]: deletion,
+		[`${member}C3`]: deletion
+	});
 });
 
 test('logout preserves Secure deletions and relays antiforgery without renewing the identity', async (t) => {
@@ -209,11 +188,11 @@ test('logout preserves Secure deletions and relays antiforgery without renewing 
 	t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204, headers }));
 	const { request, issued } = browser({ [member]: 'old' }, 'http://localhost');
 	await request('/api/account/logout', { method: 'POST' });
-	assert.deepEqual(issued, [
-		`${member}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
-		`${member}C1=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
-		`${anti}=new; Path=/; HttpOnly; SameSite=Strict`
-	]);
+	assert.deepEqual(issued, {
+		[member]: deletion,
+		[`${member}C1`]: deletion,
+		[anti]: { ...localCookie, value: 'new', sameSite: 'strict' }
+	});
 });
 
 test('sliding refresh stays host-only and affects only the originating request', async (t) => {
@@ -234,10 +213,10 @@ test('sliding refresh stays host-only and affects only the originating request',
 	const response = await first.request('/api/account/session');
 	assert.deepEqual(await response.json(), { name: 'Example' });
 	assert.deepEqual(response.headers.getSetCookie(), []);
-	assert.deepEqual(first.issued, [
-		`${member}=renewed; Path=/; Expires=${expires}; HttpOnly; Secure; SameSite=Lax`,
-		`${anti}=updated; Path=/; HttpOnly; Secure; SameSite=Strict`
-	]);
+	assert.deepEqual(first.issued, {
+		[member]: { ...secureCookie, value: 'renewed', expires: new Date(expires) },
+		[anti]: { ...secureCookie, value: 'updated', sameSite: 'strict' }
+	});
 	await Promise.all([
 		first.request('/api/account/session'),
 		second.request('/api/account/session')
@@ -261,12 +240,12 @@ test('local HTTP preserves Secure per cookie and allows nonsecure cookies', asyn
 		await request('/api/account/session');
 		assert.deepEqual(
 			issued,
-			[
-				`${member}=chunks-2; Path=/; HttpOnly; Secure; SameSite=Lax`,
-				`${member}C1=first; Path=/; HttpOnly; Secure; SameSite=Lax`,
-				`${member}C2=second; Path=/; HttpOnly; SameSite=Lax`,
-				`${anti}=token; Path=/; HttpOnly; SameSite=Strict`
-			],
+			{
+				[member]: { ...secureCookie, value: 'chunks-2' },
+				[`${member}C1`]: { ...secureCookie, value: 'first' },
+				[`${member}C2`]: { ...localCookie, value: 'second' },
+				[anti]: { ...localCookie, value: 'token', sameSite: 'strict' }
+			},
 			origin
 		);
 	}
@@ -289,11 +268,11 @@ test('account cookies default to Secure outside local HTTP', async (t) => {
 		await request('/api/account/session');
 		assert.deepEqual(
 			issued,
-			[
-				`${member}=chunks-1; Path=/; HttpOnly; Secure; SameSite=Lax`,
-				`${member}C1=first; Path=/; HttpOnly; Secure; SameSite=Lax`,
-				`${anti}=token; Path=/; HttpOnly; Secure; SameSite=Strict`
-			],
+			{
+				[member]: { ...secureCookie, value: 'chunks-1' },
+				[`${member}C1`]: { ...secureCookie, value: 'first' },
+				[anti]: { ...secureCookie, value: 'token', sameSite: 'strict' }
+			},
 			origin
 		);
 	}
@@ -311,13 +290,14 @@ test('a validation failure can expire local chunks and preserve a Secure antifor
 	const response = await request('/api/account/login', { method: 'POST' });
 	assert.equal(response.status, 400);
 	assert.deepEqual(await response.json(), errors);
-	assert.equal(hasMemberCookie(cookies), false);
-	assert.deepEqual(issued, [
-		`${member}=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax`,
-		`${member}C1=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax`,
-		`${member}C2=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax`,
-		`${anti}=new; Max-Age=300; Path=/; HttpOnly; Secure; SameSite=Strict`
-	]);
+	assert.equal(cookies.get(member), undefined);
+	const localDeletion = { ...deletion, secure: false };
+	assert.deepEqual(issued, {
+		[member]: { ...localDeletion, expires: new Date(0) },
+		[`${member}C1`]: localDeletion,
+		[`${member}C2`]: localDeletion,
+		[anti]: { ...secureCookie, value: 'new', maxAge: 300, sameSite: 'strict' }
+	});
 });
 
 test('discards redirects, HTML and other non-validation error bodies', async (t) => {

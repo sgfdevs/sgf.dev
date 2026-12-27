@@ -64,15 +64,7 @@
 {:else if data.account}
 	{const attempt = $derived(form?.kind === data.account.kind ? form : null)}
 	{#key page.url.pathname + page.url.search}
-		<AccountForm
-			kind={data.account.kind}
-			links={{ ...data.accountLinks, codeOfConduct: data.account.codeOfConduct }}
-			requestToken={data.account.requestToken}
-			disabled={data.account.disabled}
-			message={data.account.message}
-			errors={attempt?.errors}
-			values={attempt?.values}
-		/>
+		<AccountForm account={data.account} links={data.accountLinks} {attempt} />
 	{/key}
 {:else if data.directory}
 	<Directory directory={data.directory} />

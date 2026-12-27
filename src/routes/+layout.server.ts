@@ -15,8 +15,7 @@ export const load = (async (event) => {
 	return {
 		pageUrl: url.origin + url.pathname,
 		accountLinks: links,
-		memberName: session?.name ?? null,
-		requestToken: session?.requestToken ?? null,
+		session,
 		searchIndexingEnabled: SEARCH_INDEXING_ENABLED,
 		homeId: settings.homeId,
 		homeUrl: settings.homeUrl,

@@ -58,11 +58,6 @@ test('requires one published Home root and one Site Settings document', async (t
 	const published = { siteName: 'Published', homeId, homeUrl: '/' };
 	assert.deepEqual(await read([home, settings]), published);
 	assert.deepEqual(await read([settings, home]), published);
-	const linkedHome = { ...home, route: { startItem, path: '/club/', queryString: '?a=1&b=%2F' } };
-	assert.deepEqual(await read([settings, linkedHome]), {
-		...published,
-		homeUrl: '/club/?a=1&b=%2F'
-	});
 	const defaults = { titleTemplate: null, defaultMetaDescription: null, defaultSocialImage: null };
 	assert.deepEqual(await read([home, withSiteMetadata(defaults)]), { ...published, ...defaults });
 	for (const invalid of [
@@ -462,10 +457,10 @@ for (const { name, read, good, malformed, replacement, expected } of [
 			total: 2
 		},
 		replacement: {
-			items: [settings, { ...home, route: { ...clubRoute, queryString: '?a=1' } }],
+			items: [settings, { ...home, route: { ...clubRoute, queryString: '?a=1&b=%2F' } }],
 			total: 2
 		},
-		expected: { ...settings.properties, homeId, homeUrl: '/club/?a=1' }
+		expected: { ...settings.properties, homeId, homeUrl: '/club/?a=1&b=%2F' }
 	},
 	{
 		name: 'site metadata',

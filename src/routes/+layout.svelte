@@ -27,8 +27,7 @@
 		siteName={data.siteName}
 		links={data.navigation.main}
 		accountLinks={data.accountLinks}
-		memberName={data.memberName}
-		requestToken={data.requestToken}
+		session={data.session}
 	/>
 	<main class="flex flex-1 flex-col">
 		{@render children()}

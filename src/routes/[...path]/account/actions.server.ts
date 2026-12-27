@@ -92,6 +92,8 @@ function sendForm(
 	}
 }
 
+const retainedFields = new Set(['FirstName', 'LastName', 'Email', 'Username', 'ChallengeQuestion']);
+
 function validationFailure(
 	kind: AccountKind,
 	form: FormData,
@@ -109,7 +111,7 @@ function validationFailure(
 		) {
 			errors[name] = messages;
 		}
-		if (name && name !== 'Password' && name !== 'ConfirmPassword') {
+		if (retainedFields.has(name)) {
 			values[name] = value(form, name);
 		}
 	}

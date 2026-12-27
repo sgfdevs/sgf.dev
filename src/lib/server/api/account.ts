@@ -111,8 +111,14 @@ function relayCookies(cookies: Cookies, url: URL, path: string, response: Respon
 	}
 }
 
-export function accountClient({ cookies, url }: Pick<RequestEvent, 'cookies' | 'url'>) {
-	const request: typeof fetch = async (path, options = {}) => {
+type AccountEvent = Pick<RequestEvent, 'cookies' | 'url'>;
+
+export function accountClient(event: AccountEvent) {
+	return getDefaultAPI(accountFetch(event));
+}
+
+export function accountFetch({ cookies, url }: AccountEvent): typeof fetch {
+	return async (path, options = {}) => {
 		if (typeof path !== 'string' || !accountPath.test(path)) {
 			throw new Error('Expected an account API path');
 		}
@@ -148,5 +154,4 @@ export function accountClient({ cookies, url }: Pick<RequestEvent, 'cookies' | '
 			throw new Error('Account request failed');
 		}
 	};
-	return getDefaultAPI(request);
 }

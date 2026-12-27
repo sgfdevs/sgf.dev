@@ -6,16 +6,14 @@
 		homeUrl,
 		siteName,
 		links,
-		memberName = null,
-		accountLinks = {},
-		requestToken
+		accountLinks,
+		session
 	}: {
 		homeUrl: string;
 		siteName: string;
 		links: MenuItem[];
-		memberName?: string | null;
-		accountLinks?: { login?: string; register?: string; profile?: string };
-		requestToken?: string | null;
+		accountLinks: { login?: string; register?: string; profile?: string };
+		session: { name: string; requestToken: string } | null;
 	} = $props();
 
 	let toggle: HTMLButtonElement;
@@ -153,16 +151,20 @@
 				{/each}
 			</ul>
 		</nav>
-		{#if memberName !== null || accountLinks.login || accountLinks.register}
+		{#if session || accountLinks.login || accountLinks.register}
 			<nav aria-label="Account">
 				<ul class="lg:flex lg:flex-wrap lg:gap-x-[25px] lg:gap-y-2">
-					{#if memberName !== null}
+					{#if session}
 						{#if accountLinks.profile}
-							<li><a href={accountLinks.profile}>{memberName}</a></li>
+							<li><a href={accountLinks.profile}>{session.name}</a></li>
 						{/if}
 						<li>
 							<form method="post" action="?/logout">
-								<input type="hidden" name="__RequestVerificationToken" value={requestToken} />
+								<input
+									type="hidden"
+									name="__RequestVerificationToken"
+									value={session.requestToken}
+								/>
 								<button type="submit">Logout</button>
 							</form>
 						</li>

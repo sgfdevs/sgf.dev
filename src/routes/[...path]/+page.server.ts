@@ -43,7 +43,7 @@ export const load = (async (request) => {
 		error(404);
 	}
 
-	const { homeId, hostGroupId, accountLinks, homeUrl, requestToken } = await parent();
+	const { homeId, hostGroupId, accountLinks, homeUrl, session } = await parent();
 	const result = await getPageByPath(homeId, path, {
 		fields:
 			'properties[titleTag,description,OgImage,blocks,image,officers,boardOfDirectors,history,aboutText,groupImage,leaders,location,establishedText,' +
@@ -105,12 +105,19 @@ export const load = (async (request) => {
 			page.contentType === 'register' ? page.properties?.codeOfConductPage?.route : undefined;
 		const published = isAccountPage(accountLinks, accountKind, path);
 		const target = destination(accountKind, accountLinks, homeUrl);
+		const message = takeAccountMessage(request, accountKind);
+		const invalidLink =
+			accountKind === 'resetPassword' &&
+			(!url.searchParams.get('memberId')?.trim() || !url.searchParams.get('token')?.trim());
+		const showForm = !invalidLink && message !== 'recovered';
+
 		account = {
 			kind: accountKind,
 			codeOfConduct: codeOfConductLink(route),
 			disabled: !published || !target,
-			requestToken: await formToken(request, requestToken),
-			message: takeAccountMessage(request, accountKind)
+			invalidLink,
+			message,
+			requestToken: showForm ? await formToken(request, session?.requestToken ?? null) : null
 		};
 	}
 

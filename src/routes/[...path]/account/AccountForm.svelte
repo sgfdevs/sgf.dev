@@ -2,26 +2,20 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { beforeNavigate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
+	import type { ActionData, PageData } from '../$types';
+	import { actionSearch } from './action-search.ts';
 	import ChallengeHelp from './ChallengeHelp.svelte';
-	import { fieldError, fields, labels, type AccountKind, type Field } from './validation.ts';
+	import { fieldError, fields, labels, type Field } from './validation.ts';
 	import './forms.css';
 
 	let {
-		kind,
+		account,
 		links,
-		requestToken,
-		disabled,
-		errors = {},
-		values = {},
-		message
+		attempt
 	}: {
-		kind: AccountKind;
-		links: Partial<Record<AccountKind | 'codeOfConduct', string>>;
-		requestToken: string;
-		disabled: boolean;
-		errors?: Record<string, string[]>;
-		values?: Record<string, string>;
-		message?: 'recovered' | 'reset';
+		account: NonNullable<PageData['account']>;
+		links: PageData['accountLinks'];
+		attempt: ActionData;
 	} = $props();
 
 	const submitLabels = {
@@ -40,36 +34,12 @@
 		Password: 'Enter your email...'
 	};
 
-	const memberId = $derived(page.url.searchParams.get('memberId'));
-	const token = $derived(page.url.searchParams.get('token'));
-	const invalidLink = $derived(kind === 'resetPassword' && (!memberId?.trim() || !token?.trim()));
-	const recovered = $derived(kind === 'forgottenPassword' && message === 'recovered');
+	const url = $derived(new URL(page.url.href));
+	const kind = $derived(account.kind);
+	const errors = $derived(attempt?.errors);
 	let messages: Partial<Record<Field, string>> = $derived(
-		Object.fromEntries(fields[kind].map((name) => [name, errors[name]?.[0]]))
+		Object.fromEntries(fields[kind].map((name) => [name, errors?.[name]?.[0]]))
 	);
-
-	function actionSearch(mode: 'native' | 'enhanced') {
-		const native = mode === 'native';
-		const params = new URLSearchParams(native ? page.url.search : '');
-		const published = new URL(links[kind] ?? '', page.url.origin).searchParams;
-		for (const [name, value] of published) {
-			if (!native || !page.url.searchParams.has(name)) {
-				params.append(name, value);
-			}
-		}
-
-		for (const name of new Set(params.keys())) {
-			if (name.startsWith('/') || name === 'memberId' || name === 'token') {
-				params.delete(name);
-			}
-		}
-		if (native && kind === 'resetPassword' && memberId && token) {
-			params.set('memberId', memberId);
-			params.set('token', token);
-		}
-
-		return params.size ? `?/${kind}&${params}` : `?/${kind}`;
-	}
 
 	function validate(name: Field, input: HTMLInputElement) {
 		const password =
@@ -111,7 +81,7 @@
 	beforeNavigate(abortPending);
 
 	const submit: SubmitFunction = ({ action, formElement, cancel, controller }) => {
-		if (disabled || pending || navigating.to) {
+		if (account.disabled || pending || navigating.to) {
 			cancel();
 			return;
 		}
@@ -135,7 +105,7 @@
 			return;
 		}
 
-		action.search = actionSearch('enhanced');
+		action.search = actionSearch(kind, url, links[kind], 'enhanced');
 		pending = controller;
 		return async ({ result, update }) => {
 			if (controller.signal.aborted) {
@@ -157,7 +127,7 @@
 </script>
 
 {#snippet summary()}
-	{#if errors['']?.length}
+	{#if errors?.['']?.length}
 		<ul class="validation-summary-errors" role="alert">
 			{#each errors[''] as error}
 				<li>{error}</li>
@@ -174,7 +144,7 @@
 
 <div class="site-container">
 	{#if kind === 'login'}
-		{#if message === 'reset'}
+		{#if account.message === 'reset'}
 			<p class="my-[1em]" role="status">Your password has been updated. Please log in.</p>
 		{:else}
 			<div class="mt-[1em]"></div>
@@ -193,7 +163,7 @@
 				</p>
 				{@render summary()}
 			</header>
-		{:else if recovered}
+		{:else if account.message === 'recovered'}
 			<header role="status">
 				<h1>Check your email</h1>
 				<p>If an account exists for that email, we sent a reset link.</p>
@@ -212,27 +182,27 @@
 			</header>
 		{/if}
 
-		{#if invalidLink}
+		{#if account.invalidLink}
 			<p>This reset link is invalid or has expired.</p>
 			{#if links.forgottenPassword}
 				<p><a href={links.forgottenPassword}>Request a new reset link</a></p>
 			{/if}
-		{:else if !recovered}
+		{:else if account.requestToken}
 			{#key [kind, errors]}
 				<form
 					method="post"
-					action={actionSearch('native')}
+					action={actionSearch(kind, url, links[kind], 'native')}
 					novalidate
 					{@attach enhance(submit)}
 					{@attach () => abortPending}
 				>
-					<input type="hidden" name="__RequestVerificationToken" value={requestToken} />
+					<input type="hidden" name="__RequestVerificationToken" value={account.requestToken} />
 					{#if kind === 'login' || kind === 'resetPassword'}
 						{@render summary()}
 					{/if}
 					{#if kind === 'resetPassword'}
-						<input type="hidden" name="MemberId" value={memberId} />
-						<input type="hidden" name="Token" value={token} />
+						<input type="hidden" name="MemberId" value={url.searchParams.get('memberId')} />
+						<input type="hidden" name="Token" value={url.searchParams.get('token')} />
 					{/if}
 					{#each fields[kind] as name}
 						{const id = $derived(kind === 'login' ? name.toLowerCase() : name)}
@@ -252,7 +222,7 @@
 								{id}
 								{name}
 								{type}
-								value={type === 'password' ? undefined : values[name]}
+								value={type === 'password' ? undefined : attempt?.values[name]}
 								placeholder={kind === 'login' ? loginPlaceholders[name] : undefined}
 								maxlength={kind === 'login' && type === 'password' ? 256 : undefined}
 								autocomplete={kind === 'login' && type === 'password' ? 'off' : undefined}
@@ -268,13 +238,15 @@
 						</div>
 					{/each}
 					<footer>
-						<button type="submit" disabled={disabled || !!pending}>{submitLabels[kind]}</button>
+						<button type="submit" disabled={account.disabled || !!pending}>
+							{submitLabels[kind]}
+						</button>
 						{#if kind === 'register'}
 							<p>
 								By clicking the "get started" button, you are creating a Springfield Devs account,
 								and you agree to Springfield Devs
-								{#if links.codeOfConduct}
-									<a href={links.codeOfConduct}>Code of Conduct</a>.
+								{#if account.codeOfConduct}
+									<a href={account.codeOfConduct}>Code of Conduct</a>.
 								{:else}
 									Code of Conduct.
 								{/if}
