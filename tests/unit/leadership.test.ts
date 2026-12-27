@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import type { PublicMember } from '#lib/server/api/generated/delivery.ts';
 import { leadershipMembers } from '#lib/server/pages/leadership.ts';
 

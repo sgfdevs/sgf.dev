@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import { actionSearch } from '../../src/routes/[...path]/account/action-search.ts';
 
 test('submissions use only published parameters, never action names or reset secrets', () => {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import { profileHref, profileRoute, profileWebsite } from '#lib/server/pages/profile-links.ts';
 import { skillHref } from '#lib/server/pages/skills.ts';
 

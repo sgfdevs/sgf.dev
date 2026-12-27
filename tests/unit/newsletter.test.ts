@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, vi } from 'vitest';
 import { confirmation, signupAccepted, signupError } from '#lib/newsletter.ts';
-import { registerCmsEnv } from './cms-env.ts';
+import { POST } from '../../src/routes/api/newsletter/signup/+server.ts';
 
-const env = registerCmsEnv('http://cms.test');
-const { POST } = await import('../../src/routes/api/newsletter/signup/+server.ts');
-env.deregister();
+vi.mock('$app/env/private', () => ({ CMS_URL: 'http://cms.test' }));
 
 const url = new URL('https://site.test/api/newsletter/signup');
 const email = 'reader+updates@example.test';
@@ -26,12 +24,12 @@ test('signup acceptance requires the response marker and status, not the message
 	assert.equal(signupAccepted(new Response(null, { status: 204, headers })), false);
 });
 
-test('posts only the signup fields without credentials, redirects or caching', async (t) => {
-	const fetch = t.mock.method(
-		globalThis,
-		'fetch',
-		async () => new Response(null, { headers: { 'set-cookie': 'session=test' } })
-	);
+test('posts only the signup fields without credentials, redirects or caching', async () => {
+	const fetch = vi
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(
+			async () => new Response(null, { headers: { 'set-cookie': 'session=test' } })
+		);
 
 	const response = await submit(new URLSearchParams({ email, name: '', extra: 'ignored' }));
 	assert.equal(response.status, 200);
@@ -40,8 +38,8 @@ test('posts only the signup fields without credentials, redirects or caching', a
 	assert.equal(response.headers.get('cache-control'), 'no-store');
 	assert.equal(response.headers.has('set-cookie'), false);
 
-	assert.equal(fetch.mock.callCount(), 1);
-	const [target, options] = fetch.mock.calls[0].arguments;
+	assert.equal(fetch.mock.calls.length, 1);
+	const [target, options] = fetch.mock.calls[0];
 	assert.ok(target);
 	const request = new Request(target, options);
 	assert.equal(request.url, 'http://cms.test/api/newsletter/signup');
@@ -65,17 +63,17 @@ test('posts only the signup fields without credentials, redirects or caching', a
 	);
 });
 
-test('a filled honeypot gets the same reply without contacting the CMS', async (t) => {
-	const request = t.mock.method(globalThis, 'fetch', async () => new Response(null));
+test('a filled honeypot gets the same reply without contacting the CMS', async () => {
+	const request = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(null));
 	const response = await submit(new URLSearchParams({ email, name: 'robot' }));
 	assert.equal(response.status, 200);
 	assert.equal(signupAccepted(response), true);
 	assert.equal(await response.text(), confirmation);
-	assert.equal(request.mock.callCount(), 0);
+	assert.equal(request.mock.calls.length, 0);
 });
 
-test('rejects cross-origin, non-form and invalid email submissions locally', async (t) => {
-	const request = t.mock.method(globalThis, 'fetch', async () => new Response(null));
+test('rejects cross-origin, non-form and invalid email submissions locally', async () => {
+	const request = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(null));
 	const form = new URLSearchParams({ email });
 	assert.equal((await submit(form, 'https://other.test')).status, 403);
 	assert.equal((await submit(JSON.stringify({ email }))).status, 415);
@@ -95,7 +93,7 @@ test('rejects cross-origin, non-form and invalid email submissions locally', asy
 
 	form.append('email', email);
 	assert.equal((await submit(form)).status, 400);
-	assert.equal(request.mock.callCount(), 0);
+	assert.equal(request.mock.calls.length, 0);
 });
 
 async function assertSignupFailure(response: Response) {
@@ -114,15 +112,15 @@ const failures = {
 };
 
 for (const [reason, result] of Object.entries(failures)) {
-	test(`signup rejects ${reason} without exposing the CMS response`, async (t) => {
-		t.mock.method(globalThis, 'fetch', async () => result);
+	test(`signup rejects ${reason} without exposing the CMS response`, async () => {
+		vi.spyOn(globalThis, 'fetch').mockImplementation(async () => result);
 		const response = await submit(new URLSearchParams({ email }));
 		await assertSignupFailure(response);
 	});
 }
 
-test('signup fails when the CMS is unreachable', async (t) => {
-	t.mock.method(globalThis, 'fetch', async () => {
+test('signup fails when the CMS is unreachable', async () => {
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
 		throw new TypeError('connection failed');
 	});
 	const response = await submit(new URLSearchParams({ email }));

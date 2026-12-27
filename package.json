@@ -18,7 +18,8 @@
 		"api-client:generate": "orval",
 		"api-client:sync": "npm run openapi:fetch && npm run api-client:generate",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-		"test": "node --test tests/unit/*.test.ts",
+		"test": "npm run test:unit",
+		"test:unit": "vitest run --config vitest.unit.config.ts",
 		"lint": "oxlint . && oxfmt --check .",
 		"format": "oxfmt --write ."
 	},
@@ -51,6 +52,7 @@
 		"svelte-check": "^4.8.2",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.1.2",
-		"vite": "^8.4.6"
+		"vite": "^8.4.6",
+		"vitest": "5.1.2"
 	}
 }

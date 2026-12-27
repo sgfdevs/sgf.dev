@@ -58,7 +58,7 @@ Commit changes to `openapi/` and `src/lib/server/api/generated/` together. CI re
 - `npm run check` checks TypeScript and Svelte components. Warnings fail the check.
 - `npm run lint` runs Oxlint and checks formatting with Oxfmt.
 - `npm run format` formats the project and sorts Tailwind classes.
-- `npm test` runs the unit tests.
+- `npm test` and `npm run test:unit` run the unit tests with Vitest in Node.js. No CMS is required.
 - `npm run build` builds the Node.js server.
 - `npm start` runs the production build with adapter-node.
 

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import { skills } from '#lib/server/pages/skills.ts';
 import type { TagContentModel } from '#lib/server/api/generated/delivery.ts';
 

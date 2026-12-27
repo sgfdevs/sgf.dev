@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import { directoryFilters } from '#lib/directory-filters.ts';
 
 import { getDefaultAPI } from '#lib/server/api/generated/members.ts';

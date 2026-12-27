@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import { navigation } from '#lib/server/navigation.ts';
 
 test('uses published routes and skips broken links and empty dropdowns', () => {

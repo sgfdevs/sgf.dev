@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import type { ImageMediaWithCropsModel } from '#lib/server/api/generated/delivery.ts';
 import { sanitizeContent } from '#lib/server/page-blocks.ts';
 import { companyFeature } from '#lib/server/pages/company-feature.ts';
