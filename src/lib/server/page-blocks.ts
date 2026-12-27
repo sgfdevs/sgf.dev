@@ -15,8 +15,8 @@ function button(link: ApiLinkModel | undefined, cmsOrigin: string) {
 	return { href, label: link.title, newTab: link.target === '_blank' };
 }
 
-export function sanitizeContent(html: string, cmsOrigin: string, richText = false) {
-	return sanitizeHtml(html, {
+export function contentOptions(cmsOrigin: string, richText = false) {
+	return {
 		allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
 		transformTags: {
 			img(tagName, attribs) {
@@ -42,7 +42,11 @@ export function sanitizeContent(html: string, cmsOrigin: string, richText = fals
 			}
 			return tag === 'img' && !attribs['src'];
 		}
-	});
+	} satisfies sanitizeHtml.IOptions;
+}
+
+export function sanitizeContent(html: string, cmsOrigin: string, richText = false) {
+	return sanitizeHtml(html, contentOptions(cmsOrigin, richText));
 }
 
 export function renderMarkdown(source: string | null | undefined, cmsOrigin: string) {

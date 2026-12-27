@@ -140,6 +140,13 @@
 		vertical-align: baseline;
 		border-radius: 2rem;
 	}
+	@layer base {
+		.image :global(iframe) {
+			display: inline;
+			vertical-align: baseline;
+			border: revert-layer;
+		}
+	}
 	.image :global(h2) {
 		font-size: 4rem;
 		line-height: 1;

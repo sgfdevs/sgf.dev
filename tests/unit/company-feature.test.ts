@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { ImageMediaWithCropsModel } from '#lib/server/api/generated/delivery.ts';
+import { sanitizeContent } from '#lib/server/page-blocks.ts';
+import { companyFeature } from '#lib/server/pages/company-feature.ts';
+
+const cmsOrigin = 'https://cms.example.org';
+const image: ImageMediaWithCropsModel = {
+	id: 'feature',
+	name: 'Feature',
+	mediaType: 'Image',
+	url: '/media/feature.jpg',
+	width: 640,
+	height: 480,
+	properties: {}
+};
+
+test('keeps YouTube player attributes and safe permissions only in company features', () => {
+	const featuredEmbed = `<iframe width="560" height="315" src="https://www.youtube.com/embed/abc-123_X?si=test&amp;start=30"
+		title="Company video" frameborder="0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+		allow="autoplay; camera; microphone *; encrypted-media; picture-in-picture" allowfullscreen
+		srcdoc="unsafe" style="display:none" onload="unsafe()">unsafe</iframe><script>unsafe()</script>`;
+
+	const feature = companyFeature({ featuredEmbed, featuredImage: [image] }, cmsOrigin);
+	assert.equal(feature.featuredImage, undefined);
+	assert.equal(
+		feature.embed,
+		'<iframe width="560" height="315" src="https://www.youtube.com/embed/abc-123_X?si=test&amp;start=30" ' +
+			'title="Company video" frameborder="0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" ' +
+			'allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
+	);
+	assert.doesNotMatch(sanitizeContent(featuredEmbed, cmsOrigin), /iframe/);
+});
+
+test('keeps privacy-enhanced YouTube and Vimeo players inside responsive embed wrappers', () => {
+	for (const src of [
+		'https://www.youtube-nocookie.com/embed/abc123',
+		'https://player.vimeo.com/video/123456?h=abc&amp;autoplay=0#t=30s'
+	]) {
+		const featuredEmbed = `<div style="position:relative"><iframe src="${src}"></iframe></div><script src="https://player.vimeo.com/api/player.js"></script>`;
+		const feature = companyFeature({ featuredEmbed }, cmsOrigin);
+		assert.equal(feature.embed, `<div><iframe src="${src}"></iframe></div>`);
+	}
+});
+
+test('uses the featured image for an empty embed or a rejected player in an empty wrapper', () => {
+	const rejected = [
+		'http://www.youtube.com/embed/abc',
+		'//www.youtube.com/embed/abc',
+		'/embed/abc',
+		'https://youtube.com.example.org/embed/abc',
+		'https://user@www.youtube.com/embed/abc',
+		'https://www.youtube.com:8080/embed/abc',
+		'https://www.youtube.com/watch?v=abc',
+		'https://www.youtube.com/embed/abc/../next/path',
+		'https://vimeo.com/video/123',
+		'https://player.vimeo.com/video/not-a-number',
+		'javascript:unsafe()',
+		'data:text/html,unsafe'
+	];
+	for (const featuredEmbed of [
+		null,
+		'  ',
+		'<p>&nbsp;</p><script>unsafe()</script>',
+		'<iframe srcdoc="unsafe"></iframe>',
+		...rejected.map((src) => `<div><iframe src="${src}">unsafe</iframe></div>`)
+	]) {
+		const feature = companyFeature({ featuredEmbed, featuredImage: [image] }, cmsOrigin);
+		assert.equal(feature.embed, '', String(featuredEmbed));
+		assert.equal(feature.featuredImage?.src, cmsOrigin + image.url, String(featuredEmbed));
+	}
+});
+
+test('retains safe company markup and resolves media without a player', () => {
+	const featuredEmbed = '<h2>Team</h2><img src="/media/team.jpg" onerror="unsafe()">';
+	const feature = companyFeature({ featuredEmbed, featuredImage: [image] }, cmsOrigin);
+	assert.equal(feature.featuredImage, undefined);
+	assert.equal(feature.embed, sanitizeContent(featuredEmbed, cmsOrigin));
+});
