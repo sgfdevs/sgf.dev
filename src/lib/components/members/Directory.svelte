@@ -16,7 +16,7 @@
 	);
 </script>
 
-<div class="rounded-card bg-navy px-[46px] py-[30px]">
+<div class="rounded-card bg-navy px-[calc(var(--spacing-site-edge)+46px)] py-[30px]">
 	<header class="mb-[14px] flex justify-between text-white">
 		<section>
 			<img class="inline align-baseline" src="/images/headlines/directory.svg" alt="Directory" />

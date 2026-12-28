@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { snapshot } from '$app/navigation';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import type { MemberProfileData } from '#lib/server/pages/profile.ts';
 
 	let { profile }: { profile: MemberProfileData } = $props();
@@ -15,36 +16,19 @@
 	});
 </script>
 
-<article class="editorial isolate mx-[5vmax] [&_a]:outline-none">
-	<header
-		class="flex flex-col flex-wrap items-center bg-[url('/images/circuitry/circuit_graphic.svg')] bg-position-[0%_-30%] bg-no-repeat py-8 text-center text-black lg:flex-row lg:flex-nowrap lg:bg-position-[60%_-35%] lg:pt-16 lg:text-left"
-	>
+<article class="editorial isolate [&_a]:outline-none">
+	<header class="detail-header">
 		<div class="order-2 w-full flex-auto lg:order-none lg:w-[33%]">
 			<h1 class="text-[4rem] leading-none">{profile.name}</h1>
 			<h2>{profile.jobTitle}</h2>
 			{#if profile.website}
-				<a
-					class="inline-flex h-[40px] items-center rounded-button bg-sky-blue px-[24px] text-[14px] font-semibold text-white"
-					href={profile.website.href}
-					target="_blank"
-					rel="noopener"
-				>
-					Visit Site
-				</a>{' '}
+				<Button href={profile.website.href} target="_blank" rel="noopener">Visit Site</Button>{' '}
 			{/if}
 			{#if profile.availableForWork}
-				<!-- svelte-ignore a11y_invalid_attribute (Razor links to the top of this page.) -->
-				<a
-					class="inline-flex h-[40px] items-center rounded-button border border-sky-blue px-[24px] text-[14px] font-semibold text-navy"
-					href="#"
-				>
-					Hire Me
-				</a>
+				<Button href="#" variant="outline">Hire Me</Button>
 			{/if}
 		</div>
-		<div
-			class="w-full flex-auto after:absolute after:top-[125px] after:right-0 after:-z-10 after:h-[200px] after:w-[300px] after:bg-navy min-[500px]:w-3/4 min-[767px]:after:h-[340px] min-[767px]:after:w-[440px] lg:w-2/5 lg:after:w-[30%]"
-		>
+		<div class="w-full flex-auto min-[500px]:w-3/4 lg:w-2/5">
 			<figure class="relative max-w-[800px]">
 				<img
 					class="inline size-full rounded-4xl align-baseline"
@@ -64,7 +48,7 @@
 		</div>
 	</header>
 
-	<section class="detail-tabs flex flex-wrap justify-center lg:justify-start">
+	<section class="detail-tabs mx-detail flex flex-wrap justify-center lg:justify-start">
 		<input name="tabs" type="radio" id="tab-1" bind:this={about} checked />
 		<label for="tab-1">About</label>
 		<div class="panel flex-col lg:flex-row">

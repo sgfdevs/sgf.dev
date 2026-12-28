@@ -5,8 +5,10 @@
 	let { hero }: { hero: HeroData } = $props();
 </script>
 
-<section class="hero relative min-h-[353px] overflow-x-hidden rounded-[20px] text-white">
-	<div class="relative px-[15px] md:px-[30px] lg:px-[50px]">
+<section
+	class="hero relative min-h-[353px] overflow-x-hidden rounded-[20px] px-site-edge text-white"
+>
+	<div class="relative px-[15px] md:px-[30px] lg:px-[50px] [@media(width>1400px)]:pl-[100px]">
 		<div class="content">
 			<h1 class="text-[20px] leading-[30px] md:text-[2em] md:leading-[43px]">
 				{hero.heading}
@@ -25,7 +27,7 @@
 
 <style>
 	.hero {
-		padding: 102px 0 102px 50px;
+		padding-block: 102px;
 		background: #153558 url('/images/circuitry/circuit_graphic.svg') 52vw center / 700px 450px
 			no-repeat;
 
@@ -36,7 +38,7 @@
 
 	@media (max-width: 1400px) {
 		.hero {
-			padding: 50px 0 96px;
+			padding-block: 50px 96px;
 			background-position: 57vw center;
 
 			.content {
@@ -47,7 +49,7 @@
 
 	@media (max-width: 768px) {
 		.hero {
-			padding: 130px 0 70px;
+			padding-block: 130px 70px;
 			background-position: 65vw 80%;
 			background-size: 568px 257px;
 
@@ -63,7 +65,7 @@
 
 	@media (max-width: 767px) {
 		.hero {
-			padding: 170px 0 40px;
+			padding-block: 170px 40px;
 			background-image: none;
 
 			&::after {

@@ -68,7 +68,7 @@
 	{/key}
 {:else if data.contentType === 'profile'}
 	{#if data.profileEditor && account.unavailable}
-		<p role="alert">Accounts are temporarily unavailable</p>
+		<p class="mx-auto w-full max-w-site" role="alert">Accounts are temporarily unavailable</p>
 	{:else if data.profileEditor && account.current?.profile && account.current.requestToken}
 		{#key account.current.profile}
 			<ProfileForm
@@ -92,13 +92,13 @@
 		<MemberProfile profile={data.profile} />
 	{/key}
 {:else if data.contentType === 'company'}
-	<article class="editorial isolate mx-[5vmax] [&_a]:outline-none">
+	<article class="editorial isolate [&_a]:outline-none">
 		{#key data.pageUrl}
 			<Company company={data.company} name={data.name} />
 		{/key}
 	</article>
 {:else if data.contentType === 'job'}
-	<article class="editorial px-[30px] lg:px-[50px] [&_a]:outline-none">
+	<article class="editorial site-container [&_a]:outline-none">
 		<Job job={data.job} />
 	</article>
 {:else if data.contentType === 'jobs'}
@@ -108,12 +108,20 @@
 {:else if data.contentType === 'about'}
 	<PageBlocks blocks={data.blocks} />
 {:else}
-	<div class="px-[30px] lg:px-[50px]">
-		<div class="mx-auto max-w-[920px]">
-			<header>
-				<h1 class="my-[0.67em] text-[2em]">{data.name}</h1>
-			</header>
-			<PageBlocks blocks={data.blocks} />
-		</div>
+	<div class="simple-page">
+		<header class="mx-site-edge">
+			<h1 class="my-[0.67em] text-[2em]">{data.name}</h1>
+		</header>
+		<PageBlocks blocks={data.blocks} />
 	</div>
 {/if}
+
+<style>
+	.simple-page {
+		--spacing-site-edge: max(30px, (100% - 920px) / 2);
+
+		@media (width >= 64rem) {
+			--spacing-site-edge: max(50px, (100% - 920px) / 2);
+		}
+	}
+</style>
