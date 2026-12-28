@@ -166,6 +166,26 @@
 		opacity: 1;
 	}
 
+	/* FilePond sets the height and message offset inline before the error text wraps. */
+	.avatar-upload :global([data-filepond-item-state='load-invalid']) {
+		height: auto !important;
+	}
+
+	.avatar-upload :global([data-filepond-item-state='load-invalid'] .filepond--action-remove-item) {
+		top: 0.5625em;
+		left: 0.5625em;
+	}
+
+	.avatar-upload :global([data-filepond-item-state='load-invalid'] .filepond--file-status) {
+		transform: none !important;
+		margin-right: 0;
+		max-width: calc(100% - 2.25em);
+	}
+
+	.avatar-upload :global([data-filepond-item-state='load-invalid'] .filepond--file-status *) {
+		white-space: normal;
+	}
+
 	.avatar-upload :global(.filepond--file-action-button) {
 		box-shadow: none;
 		transition: none;
