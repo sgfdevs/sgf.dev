@@ -33,7 +33,8 @@ test('keyboard users can browse for and remove a rejected avatar', async ({ page
 	const browse = avatar.getByRole('button', { name: 'Browse', exact: true });
 	const remove = avatar.getByRole('button', { name: 'Remove' });
 
-	await expect(browse).toBeVisible();
+	// FilePond replaces the Browse label on its first render. Wait for a stable target.
+	await browse.click({ trial: true });
 	const chooserOpened = page.waitForEvent('filechooser');
 	await page.getByRole('textbox', { name: 'Job Title' }).press('Tab');
 	await expect(input).toBeFocused();
@@ -49,6 +50,7 @@ test('keyboard users can browse for and remove a rejected avatar', async ({ page
 
 	await expect(avatar.getByText('File is of invalid type', { exact: true })).toBeVisible();
 	await expect(browse).toBeHidden();
+	await expect(avatar.getByRole('button', { name: 'Abort' })).toBeHidden();
 	await page.keyboard.press('Tab');
 	await expect(remove).toBeFocused();
 	await page.keyboard.press('Enter');
