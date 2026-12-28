@@ -169,6 +169,38 @@ test('rich text, Markdown lists and linked images retain their cues', async ({ p
 	await expect(image).toHaveCSS('outline', `2px solid ${navy}`);
 });
 
+test('names only unlabeled Markdown image links and skips empty anchors', async ({ page }) => {
+	await page.goto('/handbook/');
+
+	const main = page.getByRole('main');
+	const club = main.getByRole('link', { name: '/club/' });
+	await expect(club.locator('img')).toHaveAttribute('alt', '');
+	await expect(club).toHaveAttribute('href', '/club/');
+
+	const events = main.getByRole('link', { name: 'https://events.example.test/meet/', exact: true });
+	await expect(events).toHaveAttribute(
+		'href',
+		'https://events.example.test/meet/?date=today#schedule'
+	);
+	await club.focus();
+	await page.keyboard.press('Tab');
+	await expect(events).toBeFocused();
+
+	const gallery = main.getByRole('link', { name: 'Gallery' });
+	await expect(gallery).toHaveAttribute('aria-label', 'Gallery');
+	await expect(gallery.locator('img')).toHaveAttribute('title', 'Gallery');
+
+	for (const name of ['News', 'Team', 'Details']) {
+		const link = main.getByRole('link', { name, exact: true });
+		await expect(link).toBeVisible();
+		await expect(link).not.toHaveAttribute('aria-label');
+	}
+	await expect(main.locator('a[href="/details/"]')).toHaveCount(1);
+	const target = main.locator('a[name="agenda"]');
+	await expect(target).toHaveCount(1);
+	await expect(target).not.toHaveAttribute('href');
+});
+
 test('a linked block underlines each line and outlines the wrapped heading on focus', async ({
 	page
 }) => {

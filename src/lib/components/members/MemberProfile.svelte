@@ -4,6 +4,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
+	import { markdownLinks } from '#lib/markdown-links.ts';
 	import type { MemberProfileData } from '#lib/server/pages/profile.ts';
 
 	let { profile }: { profile: MemberProfileData } = $props();
@@ -124,7 +125,7 @@
 					</div>
 				</div>
 				<div class="flex w-full flex-wrap lg:w-[66%] lg:flex-col lg:pr-8">
-					<div class="w-full">
+					<div class="w-full" {@attach markdownLinks(profile.biography)}>
 						<h3>Biography</h3>
 						{@html profile.biography}
 					</div>

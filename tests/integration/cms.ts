@@ -60,7 +60,18 @@ const handbook = {
 						blocks: []
 					}
 				}),
-				block('markdown', { content: '- Join a [club](/clubs/).' })
+				block('markdown', { content: '- Join a [club](/clubs/).' }),
+				block('markdown', {
+					content: [
+						'[![](/media/badge.svg)](/club/)',
+						'[**![](/media/badge.svg)**](https://events.example.test/meet/?date=today#schedule)',
+						'[![News](/media/badge.svg)](/news/)',
+						'[![](/media/badge.svg "Gallery")](/gallery/)',
+						'[![](/media/badge.svg) Team](/team/)',
+						'[**<pre>Details</pre>**](/details/)',
+						'<a name="agenda" href="/agenda/"> &#8203; </a>'
+					].join('\n\n')
+				})
 			]
 		}
 	}
