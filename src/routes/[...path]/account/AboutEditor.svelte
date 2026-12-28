@@ -122,7 +122,7 @@
 		const syncToolbar = () => {
 			const previewing = bar.classList.contains('disabled-for-preview');
 			if (previewing && document.activeElement === input) {
-				preview.focus();
+				preview.focus({ focusVisible: true });
 			}
 			if (input.inert !== previewing) {
 				input.inert = previewing;
@@ -332,7 +332,7 @@
 		}
 
 		.editor-toolbar button:enabled.active:focus-visible {
-			outline-color: white;
+			outline-color: currentColor;
 			outline-offset: -4px;
 		}
 
