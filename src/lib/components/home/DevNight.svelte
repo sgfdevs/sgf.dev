@@ -2,6 +2,7 @@
 	import type { DevNightData } from '#lib/server/pages/dev-night.ts';
 
 	let { event }: { event: DevNightData } = $props();
+	let hoveredPresenter = $state.raw<DevNightData['talks'][number]['people'][number]>();
 </script>
 
 <section
@@ -37,20 +38,30 @@
 						'*:not-first:-ml-[10px] *:not-first:-rotate-y-1'
 					]}
 				>
-					{#each talk.people as { name, image: src, href }}
-						{#if href}
+					{#each talk.people as person}
+						{#if person.href}
 							<a
-								class="shrink-0 text-sky-blue hover:outline-2 hover:outline-offset-4 hover:outline-white"
-								{href}
+								class="shrink-0 text-sky-blue"
+								href={person.href}
+								onmouseenter={() => (hoveredPresenter = person)}
+								onmouseleave={() => (hoveredPresenter = undefined)}
 							>
 								<img
-									class="inline size-full rounded-[50%] object-cover align-baseline grayscale"
-									{src}
-									alt={name}
+									class={[
+										'inline size-full rounded-[50%] object-cover align-baseline grayscale',
+										!person.name.trim() &&
+											'hover:brightness-110 motion-safe:[transition:filter_175ms_ease-out]'
+									]}
+									src={person.image}
+									alt={person.name}
 								/>
 							</a>
 						{:else}
-							<img class="object-cover align-baseline grayscale" {src} alt={name} />
+							<img
+								class="object-cover align-baseline grayscale"
+								src={person.image}
+								alt={person.name}
+							/>
 						{/if}
 					{/each}
 				</div>
@@ -58,16 +69,18 @@
 					<a
 						class={[
 							'my-[1em] text-[24px]/[28px] underline decoration-2 underline-offset-2',
-							'hover:text-sky-100 hover:decoration-3 hover:underline-offset-4',
-							'focus-visible:text-sky-100 focus-visible:decoration-3 focus-visible:underline-offset-4',
-							'motion-safe:transition-[color,text-decoration-thickness,text-underline-offset] motion-safe:duration-175 motion-safe:ease-out'
+							'hover:text-sky-100 focus-visible:text-sky-100',
+							'forced-colors:hover:decoration-double forced-colors:focus-visible:decoration-double',
+							'motion-safe:transition-[color] motion-safe:duration-175 motion-safe:ease-[ease-out]'
 						]}
 						href={talk.meetup}
 						target="_blank"
 						rel="noopener"
 						title="Meetup Link"
 					>
-						<h3 class="-my-[1em] py-[1em]">{talk.title}</h3>
+						<h3 class="-my-[1em] py-[1em]">
+							<span class="link-sweep">{talk.title}</span>
+						</h3>
 					</a>
 				{:else}
 					<h3 class="my-[1em] text-[24px]/[28px]">{talk.title}</h3>
@@ -81,7 +94,10 @@
 						>
 							{#if person.href}
 								<a
-									class="link-sweep text-sky-blue focus-visible:outline-offset-1"
+									class={[
+										'link-sweep text-sky-blue focus-visible:outline-offset-1',
+										hoveredPresenter === person && 'linked-hover'
+									]}
 									href={person.href}
 								>
 									{person.name}
@@ -114,10 +130,13 @@
 	section {
 		--line: url('/images/circuit_line.svg');
 	}
-	.link-sweep {
+	h3 .link-sweep {
+		background-position: left bottom 0.17em;
+	}
+	dd .link-sweep {
 		transition-property: background-size, color;
 
-		&:is(:hover, :focus-visible) {
+		&:is(:hover, :focus-visible, .linked-hover) {
 			color: color-mix(in srgb, var(--color-sky-blue) 75%, white);
 		}
 	}

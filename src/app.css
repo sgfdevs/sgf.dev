@@ -210,60 +210,36 @@
 		}
 	}
 
-	.link-underline,
 	.editorial a[href]:not([data-slot]) {
-		@apply underline-offset-4;
-
-		@media (forced-colors: none) {
-			@apply underline decoration-transparent;
-		}
-
-		@media (prefers-reduced-motion: no-preference) {
-			transition:
-				color 175ms ease-out,
-				text-decoration-color 175ms ease-out,
-				text-decoration-thickness 175ms ease-out,
-				text-underline-offset 175ms ease-out;
-		}
-
-		&:is(:hover, :focus-visible),
-		a:is(:hover, :focus-visible) > & {
-			@apply underline decoration-current;
-		}
-
-		&:focus-visible,
-		a:focus-visible > & {
-			transition: none;
-		}
+		@apply link-sweep;
+		transition-property: background-size, color;
 	}
 
 	.editorial.underlined-links p a[href] {
-		@apply underline decoration-current decoration-1 underline-offset-1;
+		@apply underline decoration-1 underline-offset-1;
+		background-position: left bottom 0.17em;
 
-		&:is(:hover, :focus-visible) {
-			@apply decoration-2 underline-offset-4;
+		@media (forced-colors: active) {
+			&:is(:hover, :focus-visible) {
+				text-decoration-style: double;
+			}
 		}
 	}
 
-	.image-link,
+	.image-link img,
 	.editorial a[href]:not([data-slot]) img {
-		@media (forced-colors: none) {
-			@apply outline-2 outline-offset-4 outline-transparent;
-		}
+		@apply motion-safe:transition-opacity motion-safe:duration-175 motion-safe:ease-[ease-out];
+	}
 
-		@media (prefers-reduced-motion: no-preference) {
-			transition: outline-color 175ms ease-out;
+	@media (forced-colors: none) {
+		.image-link:hover img,
+		.editorial a[href]:not([data-slot]):hover img {
+			@apply opacity-80;
 		}
+	}
 
-		&:is(:hover, :focus-visible),
-		a:is(:hover, :focus-visible) & {
-			@apply outline-2 outline-offset-4 outline-navy;
-		}
-
-		&:focus-visible,
-		a:focus-visible & {
-			transition: none;
-		}
+	.editorial a[href]:not([data-slot]):focus-visible img {
+		@apply outline-2 outline-offset-4 outline-navy;
 	}
 
 	.detail-header {
@@ -352,12 +328,14 @@
 	}
 
 	&:focus-visible,
-	.group:focus-visible > & {
+	.group:focus-visible > &,
+	a[href]:focus-visible & {
 		transition: none;
 	}
 
-	&:is(:hover, :focus-visible),
-	.group:is(:hover, :focus-visible) > & {
+	&:is(:hover, :focus-visible, .linked-hover),
+	.group:is(:hover, :focus-visible) > &,
+	a[href]:is(:hover, :focus-visible) & {
 		background-size: 100% 2px;
 
 		@media (forced-colors: active) {

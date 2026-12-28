@@ -41,21 +41,12 @@
 										src={leader.image}
 										alt={leader.name}
 									/>
-									<span
-										class={[
-											'block text-[14px] leading-[21px] font-bold text-[#153558]',
-											leader.href && 'link-underline'
-										]}
-									>
-										{leader.label}
+									<span class="block text-[14px] leading-[21px] font-bold text-[#153558]">
+										<span class={{ 'link-sweep': leader.href }}>{leader.label}</span>
 									</span>
 								{/snippet}
 								{#if leader.href}
-									<a
-										class="block rounded-t-card rounded-b-sm"
-										href={leader.href}
-										aria-label={leader.name}
-									>
+									<a class="block rounded-t-card rounded-b-sm" href={leader.href}>
 										{@render portrait()}
 									</a>
 								{:else}

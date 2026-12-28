@@ -66,7 +66,7 @@
 					class="relative cursor-pointer hover:bg-black/[0.075] motion-safe:[transition:background-color_175ms_ease-out]"
 				>
 					<Table.Head scope="row">
-						<a href={job.href} class="link-underline after:absolute after:inset-0">
+						<a href={job.href} class="link-sweep after:absolute after:inset-0">
 							{job.name}
 						</a>
 					</Table.Head>

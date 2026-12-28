@@ -46,17 +46,15 @@
 			<Card.Root class="flex min-w-0 flex-col border-0 bg-white">
 				<a
 					href={sponsor.href}
-					class="group grow rounded-t-card text-navy last:rounded-b-card hover:text-[#2e6b9a] focus-visible:outline-sky-blue"
+					class="grow rounded-t-card text-navy last:rounded-b-card hover:text-[#2e6b9a] focus-visible:outline-sky-blue"
 				>
 					<Card.Image
 						src={sponsor.image}
 						alt=""
 						tags={sponsor.founding ? 'Founding Sponsor' : undefined}
 					/>
-					<span
-						class="sponsor-label block px-4 pt-3 pb-2.5 text-lg leading-normal font-semibold underline-offset-4 group-hover:underline group-focus-visible:underline"
-					>
-						{sponsor.name}
+					<span class="block px-4 pt-3 pb-2.5 text-lg leading-normal font-semibold">
+						<span class="link-sweep">{sponsor.name}</span>
 					</span>
 				</a>
 				{#if sponsor.website}
@@ -64,13 +62,9 @@
 						href={sponsor.website.href}
 						target="_blank"
 						rel="noopener"
-						class="group flex items-center justify-between gap-3 rounded-b-card border-t border-[#d8e5ef] bg-[#f3f8fc] pt-2.5 pr-4.5 pb-3 pl-4 text-[15px] leading-normal font-medium text-[#2e6b9a] hover:bg-[#e6f0f8] focus-visible:-outline-offset-4"
+						class="flex items-center justify-between gap-3 rounded-b-card border-t border-[#d8e5ef] bg-[#f3f8fc] pt-2.5 pr-4.5 pb-3 pl-4 text-[15px] leading-normal font-medium text-[#2e6b9a] hover:bg-[#e6f0f8] focus-visible:-outline-offset-4"
 					>
-						<span
-							class="sponsor-label underline-offset-4 group-hover:underline group-focus-visible:underline"
-						>
-							{sponsor.website.label}
-						</span>
+						<span><span class="link-sweep">{sponsor.website.label}</span></span>
 						<span class="sr-only">opens in a new tab</span>
 						<span class="shrink-0 font-icon text-xs leading-none font-black" aria-hidden="true">
 							&#xf35d;
@@ -88,14 +82,6 @@
 			transition:
 				color 175ms ease-out,
 				background-color 175ms ease-out;
-		}
-
-		.sponsor-label {
-			transition: text-decoration-color 175ms ease-out;
-		}
-
-		a:not(:hover, :focus-visible) .sponsor-label {
-			text-decoration: underline transparent;
 		}
 	}
 

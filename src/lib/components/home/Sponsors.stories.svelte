@@ -31,12 +31,12 @@
 		canvas.getByRole('link', { name: 'Become a Sponsor' }).focus();
 		await userEvent.tab();
 		await expect(company).toHaveFocus();
-		await expect(canvas.getByText('Pied Piper')).toHaveStyle({ textDecorationLine: 'underline' });
+		await expect(canvas.getByText('Pied Piper')).toHaveStyle({ backgroundSize: '100% 2px' });
 
 		await userEvent.tab();
 		await expect(website).toHaveFocus();
 		await expect(canvas.getByText('piedpiper.example.test')).toHaveStyle({
-			textDecorationLine: 'underline'
+			backgroundSize: '100% 2px'
 		});
 	}}
 	parameters={{

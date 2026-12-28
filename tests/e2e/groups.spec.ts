@@ -10,7 +10,8 @@ test('group leader portraits open the published profile from the list and the Le
 	await page.goto('/clubs/');
 	await expect(page.getByText('Sam B.')).toBeVisible();
 	await expect(page.getByRole('link', { name: /Sam/ })).toHaveCount(0);
-	await page.getByRole('img', { name: 'Robin Reed' }).click();
+	const portrait = page.getByRole('link', { name: /Robin R\./ });
+	await portrait.getByRole('img', { name: 'Robin Reed' }).click();
 	await expect(page).toHaveURL(profile);
 	await expect(name).toBeVisible();
 
