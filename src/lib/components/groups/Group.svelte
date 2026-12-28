@@ -36,8 +36,10 @@
 	</header>
 
 	<section class="detail-tabs mx-detail flex flex-wrap justify-center lg:justify-start">
-		<input name="tabs" type="radio" id="tab-1" checked />
-		<label for="tab-1" class="group"><span class="link-sweep">About</span></label>
+		<label for="tab-1" class="group">
+			<input name="tabs" type="radio" id="tab-1" checked />
+			<span class="link-sweep">About</span>
+		</label>
 		<div class="panel flex-col lg:flex-row">
 			<div class="flex w-full flex-wrap lg:order-2 lg:w-[33%] lg:flex-col">
 				<div class="h-40 w-full rounded-4xl bg-divider p-8 md:max-lg:order-2">
@@ -109,8 +111,8 @@
 		</div>
 
 		{#if group.presentations.length}
-			<input name="tabs" type="radio" id="tab-2" />
 			<label for="tab-2" class="group">
+				<input name="tabs" type="radio" id="tab-2" />
 				<span class="link-sweep">Upcoming Events <span>{group.presentations.length}</span></span>
 			</label>
 			<div class="panel flex-col">
@@ -145,8 +147,8 @@
 		{/if}
 
 		{#if group.leaders.length}
-			<input name="tabs" type="radio" id="tab-3" />
 			<label for="tab-3" class="group">
+				<input name="tabs" type="radio" id="tab-3" />
 				<span class="link-sweep">Leaders <span>{group.leaders.length}</span></span>
 			</label>
 			<div class="panel flex-col">

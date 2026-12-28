@@ -370,12 +370,8 @@
 	}
 
 	.detail-tabs {
-		> input {
-			position: absolute;
-			opacity: 0;
-			pointer-events: none;
-		}
 		> label {
+			position: relative;
 			color: #6e6d7a;
 			font-weight: bold;
 			padding: 20px 30px;
@@ -384,21 +380,30 @@
 				width: 100%;
 			}
 		}
+		> label > input {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			opacity: 0;
+			pointer-events: none;
+		}
 		> label span span {
 			font-weight: normal;
 			margin-left: 0.2rem;
 		}
-		> input:enabled + label {
+		> label:has(> input:enabled) {
 			@apply cursor-pointer;
 		}
-		> input:focus-visible + label {
+		> label:has(> input:focus-visible) {
 			@apply z-1 outline-2 -outline-offset-4 outline-navy;
 		}
-		> input:checked + label {
+		> label:has(> input:checked) {
 			color: inherit;
-		}
-		> input:checked + label + .panel {
-			display: flex;
+
+			& + .panel {
+				display: flex;
+			}
 		}
 		> .panel {
 			display: none;
@@ -442,7 +447,7 @@
 
 @layer utilities {
 	[data-slot='tabs-trigger'][data-state='active'] > .link-sweep,
-	.detail-tabs > input:checked + label > .link-sweep {
+	.detail-tabs > label > input:checked + .link-sweep {
 		text-decoration: underline 3px;
 		text-underline-offset: 4px;
 		text-decoration-skip-ink: none;
