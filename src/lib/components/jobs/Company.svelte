@@ -36,7 +36,7 @@
 
 <section class="detail-tabs mx-detail flex flex-wrap justify-center lg:justify-start">
 	<input name="tabs" type="radio" id="tab-1" checked />
-	<label for="tab-1">About</label>
+	<label for="tab-1" class="group"><span class="link-sweep">About</span></label>
 	<div class="panel flex-col lg:flex-row">
 		<div
 			class="flex w-full flex-wrap md:flex-nowrap lg:order-2 lg:w-[33%] lg:flex-col lg:flex-wrap"
@@ -103,7 +103,7 @@
 
 	{#each ['Archive', 'Members', 'Jobs'] as tab, i}
 		<input name="tabs" type="radio" id="tab-{i + 2}" />
-		<label for="tab-{i + 2}">{tab}</label>
+		<label for="tab-{i + 2}" class="group"><span class="link-sweep">{tab}</span></label>
 		<div class="panel flex-col">
 			<h3>{tab}</h3>
 			<p>Coming Soon.</p>

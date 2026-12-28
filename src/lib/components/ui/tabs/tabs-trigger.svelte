@@ -5,6 +5,7 @@
 	let {
 		ref = $bindable(null),
 		class: className,
+		children,
 		...restProps
 	}: TabsPrimitive.TriggerProps = $props();
 </script>
@@ -14,8 +15,10 @@
 	data-slot="tabs-trigger"
 	class={cn(
 		'px-[30px] py-5 text-left font-bold text-[#6e6d7a] disabled:opacity-50 data-[state=active]:text-inherit',
-		'control-underline decoration-2 underline-offset-4 focus-visible:z-1 focus-visible:-outline-offset-4 enabled:hover:underline enabled:hover:decoration-current',
+		'group focus-visible:z-1 focus-visible:-outline-offset-4 disabled:pointer-events-none',
 		className
 	)}
 	{...restProps}
-/>
+>
+	<span class="link-sweep">{@render children?.()}</span>
+</TabsPrimitive.Trigger>

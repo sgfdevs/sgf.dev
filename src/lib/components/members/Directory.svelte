@@ -61,16 +61,17 @@
 						href={filter.href}
 						aria-label={filter.active ? `Remove ${filter.name}` : undefined}
 						class={[
-							'group flex min-h-[30px] items-center rounded-button border border-[#d8d8d8] px-5 text-[14px] font-semibold max-sm:leading-5 max-sm:wrap-anywhere sm:h-[30px]',
-							'hover:border-navy hover:bg-navy hover:text-white motion-safe:transition-[color,background-color,border-color] motion-safe:duration-175 motion-safe:ease-[ease-out]',
-							filter.active ? 'bg-sky-blue text-white' : 'text-black'
+							'action-pill flex min-h-[30px] items-center rounded-button border px-5 text-[14px] font-semibold max-sm:leading-5 max-sm:wrap-anywhere sm:h-[30px]',
+							filter.active
+								? [
+										'border-link-blue bg-link-blue text-white',
+										'hover:bg-white hover:text-link-blue active:bg-white active:text-link-blue',
+										'focus-visible:bg-white focus-visible:text-link-blue focus-visible:outline-offset-3 focus-visible:outline-link-blue focus-visible:transition-none'
+									]
+								: 'pill-fill border-[#d8d8d8] text-black'
 						]}
 					>
-						<span
-							class="control-underline underline-offset-3 group-hover:underline group-hover:decoration-current"
-						>
-							{filter.name}
-						</span>
+						{filter.name}
 						{#if filter.active}
 							<span class="translate-x-[9px] font-icon" aria-hidden="true">&#xf00d;</span>
 						{/if}
