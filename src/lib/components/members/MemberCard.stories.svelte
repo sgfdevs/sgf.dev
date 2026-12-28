@@ -4,7 +4,7 @@
 	import type { ComponentProps } from 'svelte';
 	import hackerHostel from '../../../../tests/fixtures/storybook/hacker-hostel.svg?url';
 	import { richard } from '../../../../tests/fixtures/storybook/members.ts';
-	import { checkButton, checkFocus } from '../../../../tests/storybook/hover-contrast.ts';
+	import { checkButton } from '../../../../tests/storybook/hover-contrast.ts';
 	import MemberCard from './MemberCard.svelte';
 
 	const { Story } = defineMeta({
@@ -31,8 +31,22 @@
 			backgroundColor: 'rgb(53, 118, 170)'
 		});
 		await checkButton(card, canvas.getByText('Profile'));
-		await userEvent.tab();
-		await checkFocus(card);
+
+		if (import.meta.env['VITEST_STORYBOOK'] === undefined) {
+			await userEvent.tab();
+		} else {
+			const { userEvent: browser } = await import('vitest/browser');
+			await browser.keyboard('{Tab}');
+		}
+		await expect(card).toHaveFocus();
+		await expect(card.matches(':focus-visible')).toBe(true);
+
+		const ring = getComputedStyle(card, '::after');
+		await expect(ring.content).not.toBe('none');
+		await expect(ring.inset).toBe('0px');
+		await expect(ring.outline).toBe('2px solid rgb(21, 53, 87)');
+		await expect(ring.outlineOffset).toBe('-3px');
+		await expect(ring.border).toBe('5px solid rgb(255, 255, 255)');
 	}}
 />
 
