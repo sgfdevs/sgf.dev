@@ -8,10 +8,7 @@
 </script>
 
 {#if member.href}
-	<a
-		href={member.href}
-		class="member-card isolate block rounded-card focus-visible:-outline-offset-4 [&_figure]:-z-1"
-	>
+	<a href={member.href} class="member-card relative block rounded-card focus-visible:outline-none">
 		{@render card()}
 	</a>
 {:else}
@@ -44,3 +41,22 @@
 		</Card.Content>
 	</Card.Root>
 {/snippet}
+
+<style>
+	.member-card:focus-visible::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border: 5px solid var(--color-white);
+		border-radius: inherit;
+		outline: 2px solid var(--color-navy);
+		outline-offset: -3px;
+		pointer-events: none;
+
+		@media (forced-colors: active) {
+			forced-color-adjust: none;
+			border-color: Canvas;
+			outline-color: CanvasText;
+		}
+	}
+</style>
