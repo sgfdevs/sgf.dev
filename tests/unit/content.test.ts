@@ -594,7 +594,7 @@ test('group presentation requests include at most 40 upcoming events and skip em
 	const expectedTalk = {
 		title: 'Final talk',
 		event: 'Event 41',
-		primary: { name: 'Guest', image: undefined, tags: [] },
+		primary: { name: 'Guest', image: '/images/pipey.jpg', tags: [] },
 		names: ['Guest']
 	};
 	const request = vi.spyOn(globalThis, 'fetch');

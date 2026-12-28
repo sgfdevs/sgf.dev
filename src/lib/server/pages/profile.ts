@@ -7,7 +7,7 @@ import {
 	handleContentError
 } from '#lib/server/api/content.ts';
 import { sanitizeContent } from '#lib/server/content-html.ts';
-import { mediaUrl } from '#lib/server/media.ts';
+import { portraitUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { profileRoute, profileWebsite } from './profile-links.ts';
 import { skillHref } from './skills.ts';
@@ -109,7 +109,7 @@ export async function loadMemberProfile(homeId: string, path: string) {
 		profile: {
 			name: member.name,
 			jobTitle: member.jobTitle,
-			image: mediaUrl(member.image) ?? '/images/pipey.jpg',
+			image: portraitUrl(member.image),
 			tags: member.tags,
 			location: member.location,
 			memberSince: member.memberSince,

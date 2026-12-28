@@ -40,3 +40,8 @@ export function imageSource(media: IApiMediaWithCropsModelOutput | undefined) {
 		height: media.height ?? undefined
 	};
 }
+
+export function portraitUrl(value: string | IApiMediaWithCropsModelOutput | null | undefined) {
+	const src = typeof value === 'string' ? mediaUrl(value) : imageSource(value ?? undefined)?.src;
+	return src ?? '/images/pipey.jpg';
+}

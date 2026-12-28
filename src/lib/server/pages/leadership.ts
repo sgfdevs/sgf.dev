@@ -4,7 +4,7 @@ import type {
 	PublicMemberOutput
 } from '#lib/server/api/generated/delivery.schemas.ts';
 import { sanitizeContent } from '#lib/server/content-html.ts';
-import { mediaUrl } from '#lib/server/media.ts';
+import { portraitUrl } from '#lib/server/media.ts';
 import { profileHref } from './profile-links.ts';
 
 export type LeadershipData = ReturnType<typeof leadershipMembers>;
@@ -16,7 +16,7 @@ export function leadershipMembers(
 	function portrait(member: PublicMemberOutput) {
 		return {
 			name: member.name,
-			image: mediaUrl(member.imageUrl) ?? '/images/pipey.jpg'
+			image: portraitUrl(member.imageUrl)
 		};
 	}
 

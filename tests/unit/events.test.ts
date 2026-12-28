@@ -77,7 +77,7 @@ test('keeps presenter order and formatted tags while ignoring empty member picke
 	const people = presenters({ items: [emptyPicker, guest, memberPicker] });
 
 	assert.deepEqual(people, [
-		{ name: 'Guest', image: undefined, tags: [] },
+		{ name: 'Guest', image: '/images/pipey.jpg', tags: [] },
 		{
 			name: 'Speaker',
 			image: 'https://cms.example.org/media/speaker.svg',

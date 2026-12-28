@@ -37,7 +37,7 @@
 						'*:not-first:-ml-[10px] *:not-first:-rotate-y-1'
 					]}
 				>
-					{#each talk.people as { name, image: src = '/images/pipey.jpg', href }}
+					{#each talk.people as { name, image: src, href }}
 						{#if href}
 							<a
 								class="shrink-0 text-sky-blue hover:outline-2 hover:outline-offset-4 hover:outline-white"
