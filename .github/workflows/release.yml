@@ -8,6 +8,7 @@ on:
       - 'static/**'
       - 'package*.json'
       - '.npmrc'
+      - 'server-defaults.env'
       - 'tsconfig.json'
       - 'vite.config.ts'
       - '.dockerignore'
@@ -65,7 +66,6 @@ jobs:
       image-tag: ${{ needs.release.outputs.release-version }}
       source-ref: v${{ needs.release.outputs.release-version }}
       promotion-id: staging
-      auto-merge: true
       github-app-id: '4527359'
     secrets:
       github-app-private-key: ${{ secrets.INFRA_AUTOMATION_APP_PRIVATE_KEY }}
