@@ -4,13 +4,17 @@
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
 	export const buttonVariants = tv({
-		base: 'inline-flex items-center text-[14px] font-semibold no-underline aria-disabled:pointer-events-none',
+		base: 'action-pill inline-flex items-center text-[14px] font-semibold aria-disabled:pointer-events-none',
 		variants: {
 			variant: {
-				default: 'bg-sky-blue text-white disabled:bg-[#e0e0e0]',
-				outline: 'border border-sky-blue text-navy',
+				default: 'bg-sky-blue text-white not-disabled:hover:bg-[#2e6b9a] disabled:bg-[#e0e0e0]',
+				outline:
+					'border border-sky-blue text-navy not-disabled:hover:border-navy not-disabled:hover:bg-navy not-disabled:hover:text-white',
+				'outline-light':
+					'border border-sky-blue text-white outline-white not-disabled:hover:border-white not-disabled:hover:bg-white not-disabled:hover:text-navy',
 				inverse: 'bg-navy text-white',
-				'outline-black': 'border border-black text-black'
+				'outline-black':
+					'border border-black text-black not-disabled:hover:border-navy not-disabled:hover:bg-navy not-disabled:hover:text-white'
 			},
 			size: {
 				default: 'h-10 rounded-button px-6',

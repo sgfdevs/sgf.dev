@@ -29,13 +29,7 @@
 				<strong class="font-bold">{jobs.length}</strong> Jobs
 			</span>
 			{#if sponsorshipUrl}
-				<Button
-					href={sponsorshipUrl}
-					variant="outline"
-					class="text-white focus-visible:outline-none"
-				>
-					Post a Job
-				</Button>
+				<Button href={sponsorshipUrl} variant="outline-light">Post a Job</Button>
 			{/if}
 		</section>
 	</header>

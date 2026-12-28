@@ -163,6 +163,34 @@
 }
 
 @layer components {
+	.action-pill {
+		@apply underline decoration-transparent underline-offset-3;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition:
+				background-color 175ms ease-out,
+				border-color 175ms ease-out,
+				color 175ms ease-out,
+				text-decoration-color 175ms ease-out;
+		}
+
+		@variant hover {
+			&:is(:enabled, :any-link):not([aria-disabled='true']) {
+				@apply decoration-current;
+			}
+		}
+	}
+
+	.action-outline {
+		@apply outline-navy;
+
+		@variant hover {
+			&:is(:enabled, :any-link):not([aria-disabled='true'], :focus-visible) {
+				@apply outline-1 outline-offset-2;
+			}
+		}
+	}
+
 	.detail-header {
 		@apply flex flex-col flex-wrap items-center px-detail py-8 text-center text-black lg:flex-row lg:flex-nowrap lg:pt-16 lg:text-left;
 		background: url('/images/circuitry/circuit_graphic.svg') var(--spacing-detail) -30% no-repeat;
@@ -194,11 +222,9 @@
 		> label {
 			color: #6e6d7a;
 			font-weight: bold;
-			cursor: pointer;
 			padding: 20px 30px;
-			transition:
-				background 0.1s,
-				color 0.1s;
+			@apply motion-safe:transition-[color] motion-safe:duration-100;
+
 			@media (width < 600px) {
 				width: 100%;
 			}
@@ -207,8 +233,11 @@
 			font-weight: normal;
 			margin-left: 0.2rem;
 		}
-		> input:focus + label {
-			z-index: 1;
+		> input:enabled + label {
+			@apply cursor-pointer decoration-2 underline-offset-4 hover:underline;
+		}
+		> input:focus-visible + label {
+			@apply z-1 outline-2 -outline-offset-4 outline-navy;
 		}
 		> input:checked + label {
 			color: inherit;

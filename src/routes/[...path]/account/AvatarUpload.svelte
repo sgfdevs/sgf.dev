@@ -144,6 +144,29 @@
 		max-width: 300px;
 	}
 
+	.avatar-upload :global(.filepond--file-action-button) {
+		box-shadow: none;
+		transition: none;
+	}
+
+	@media (hover: hover) {
+		.avatar-upload :global(.filepond--root:not([data-disabled]) .filepond--label-action:hover) {
+			text-decoration-color: currentColor;
+			text-decoration-thickness: 2px;
+			text-underline-offset: 4px;
+		}
+
+		.avatar-upload :global(.filepond--file-action-button:enabled:hover:not(:focus-visible)) {
+			outline: 1px solid white;
+			outline-offset: -1px;
+		}
+	}
+
+	.avatar-upload :global(.filepond--file-action-button:focus-visible) {
+		outline: 2px solid white;
+		outline-offset: -2px;
+	}
+
 	.avatar-upload :global(.filepond--file-info) {
 		display: none !important;
 	}
