@@ -68,7 +68,8 @@
 		}
 
 		for (const link of content.querySelectorAll('a[href]')) {
-			const empty = !link.textContent?.trim() && !link.querySelector('img, hr');
+			const hasText = /[^\s\u200B]/u.test(link.textContent);
+			const empty = !hasText && !link.querySelector('img, hr');
 			if (empty || !allowedUrl(link.getAttribute('href') ?? '', 'link')) {
 				link.removeAttribute('href');
 			}
