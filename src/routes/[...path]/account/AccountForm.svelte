@@ -4,6 +4,9 @@
 	import { navigating, page } from '$app/state';
 	import { getAccount } from '#lib/account.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Field as FormField, FieldError } from '#lib/components/ui/field/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import type { ActionData, PageData } from '../$types';
 	import { actionSearch } from './action-search.ts';
 	import ChallengeHelp from './ChallengeHelp.svelte';
@@ -225,18 +228,19 @@
 				{#each fields[kind] as name}
 					{const id = $derived(kind === 'login' ? name.toLowerCase() : name)}
 					{const type = $derived(inputTypes[name] ?? 'text')}
-					<div class="field">
+					<FormField data-invalid={!!messages[name]}>
 						{#if name === 'ChallengeQuestion'}
 							<div class="label">
-								<label for={id} style="display: inline">
-									Null Check <span>(What is the Springfield, MO Airport Code?)</span>
-								</label>
+								<Label for={id} style="display: inline">
+									Null Check
+									<span class="font-light">(What is the Springfield, MO Airport Code?)</span>
+								</Label>
 								<ChallengeHelp />
 							</div>
 						{:else}
-							<label for={id}>{labels[name]}</label>
+							<Label for={id}>{labels[name]}</Label>
 						{/if}
-						<input
+						<Input
 							{id}
 							{name}
 							{type}
@@ -249,10 +253,10 @@
 							onblur={(event) => leaveField(name, event.currentTarget)}
 							oninput={(event) => checkField(name, event.currentTarget)}
 						/>
-						<span id="{id}-error" class="field-validation-error" aria-live="polite">
+						<FieldError id="{id}-error" aria-live="polite">
 							{messages[name] ?? ''}
-						</span>
-					</div>
+						</FieldError>
+					</FormField>
 				{/each}
 				<footer class="flex">
 					<Button type="submit" size="lg" disabled={!requestToken || account.disabled || !!pending}>
