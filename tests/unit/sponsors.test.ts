@@ -50,13 +50,24 @@ test('keeps sponsors in their parent folder order when child sort positions over
 	);
 });
 
-test('formats website labels like Razor without rewriting links or exposing unsafe URLs', () => {
-	const href = 'https://www.example.org/jobs/open/';
-	const cards = sponsorCards([
-		company('valid', { isSponsor: true, websiteUrl: href }),
-		company('unsafe', { isSponsor: true, websiteUrl: 'javascript:alert(1)' })
+test('labels sponsor websites by hostname and keeps only safe links', () => {
+	const href = 'https://www.jobs.piedpiper.example.test:8443/jobs/open/?ref=sgf#apply';
+	const [piedPiper, aviato, hooli, raviga] = sponsorCards([
+		company('pied-piper', { isSponsor: true, websiteUrl: href }),
+		company('aviato', { isSponsor: true, websiteUrl: '/aviato/' }),
+		company('hooli', { isSponsor: true, websiteUrl: 'javascript:alert(1)' }),
+		company('raviga', { isSponsor: true })
 	]);
 
-	assert.deepEqual(cards[0].website, { href, label: 'example.orgjobsopen' });
-	assert.equal(cards[1].website, null);
+	assert.deepEqual(piedPiper.website, { href, label: 'jobs.piedpiper.example.test' });
+	assert.deepEqual(aviato.website, { href: '/aviato/', label: '/aviato/' });
+	assert.equal(hooli.website, null);
+	assert.equal(raviga.website, null);
+});
+
+test('keeps an embedded www subdomain in the sponsor website label', () => {
+	const href = 'https://jobs.www.piedpiper.example.test/';
+	const [card] = sponsorCards([company('pied-piper', { isSponsor: true, websiteUrl: href })]);
+
+	assert.deepEqual(card.website, { href, label: 'jobs.www.piedpiper.example.test' });
 });
