@@ -1,0 +1,45 @@
+<script lang="ts" module>
+	import { type VariantProps, tv } from 'tailwind-variants/lite';
+
+	export const badgeVariants = tv({
+		base: 'inline-flex h-[40px] items-center rounded-button border px-[24px] text-[14px] font-semibold',
+		variants: {
+			variant: {
+				default: 'border-divider text-black',
+				outline: 'border-sky-blue text-navy'
+			}
+		},
+		defaultVariants: {
+			variant: 'default'
+		}
+	});
+
+	export type BadgeVariant = VariantProps<typeof badgeVariants>['variant'];
+</script>
+
+<script lang="ts">
+	import { cn, type WithElementRef } from '#lib/utils.ts';
+	import type { HTMLAnchorAttributes } from 'svelte/elements';
+
+	let {
+		ref = $bindable(null),
+		href,
+		class: className,
+		variant = 'default',
+		children,
+		...restProps
+	}: WithElementRef<HTMLAnchorAttributes> & {
+		variant?: BadgeVariant;
+	} = $props();
+</script>
+
+<svelte:element
+	this={href ? 'a' : 'span'}
+	bind:this={ref}
+	data-slot="badge"
+	{href}
+	class={cn(badgeVariants({ variant }), className)}
+	{...restProps}
+>
+	{@render children?.()}
+</svelte:element>

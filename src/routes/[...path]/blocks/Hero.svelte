@@ -16,7 +16,7 @@
 			{/if}
 			{#if hero.button}
 				<p>
-					<BlockButton link={hero.button} classes="bg-sky-blue text-white md:px-9" />
+					<BlockButton link={hero.button} size="wide" />
 				</p>
 			{/if}
 		</div>

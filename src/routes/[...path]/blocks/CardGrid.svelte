@@ -37,10 +37,7 @@
 			</dl>
 			{#if card.button}
 				<footer class={['mt-auto', !card.featured && 'pt-20']}>
-					<BlockButton
-						link={card.button}
-						classes={card.featured ? 'border border-black text-black' : 'bg-navy text-white'}
-					/>
+					<BlockButton link={card.button} variant={card.featured ? 'outline-black' : 'inverse'} />
 				</footer>
 			{/if}
 		</article>

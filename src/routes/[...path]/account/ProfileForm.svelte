@@ -4,6 +4,7 @@
 	import { navigating, page } from '$app/state';
 	import { tick } from 'svelte';
 	import { getAccount } from '#lib/account.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import type { SubmitFunction } from '../$types';
 	import type {
 		AccountProfileOutput,
@@ -232,7 +233,7 @@
 		{@render textField('YouTubeUrl', 'YouTube URL', profile.youTubeUrl)}
 
 		<footer class="flex">
-			<button class="button tall wide" type="submit" disabled={!!pending}>Save</button>
+			<Button type="submit" size="lg" disabled={!!pending}>Save</Button>
 		</footer>
 	</form>
 	<div class="mt-[75px]"></div>

@@ -1,3 +1,7 @@
+<script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+</script>
+
 <section
 	class={[
 		'relative min-h-[353px] overflow-hidden px-[30px]',
@@ -20,28 +24,28 @@
 			food/beverages are served. Join our Meetup to receive notifications on the next Dev Night.
 		</p>
 		<p class="my-[1em]">
-			<a
-				class="inline-flex h-10 items-center rounded-full bg-sky-blue px-6 text-sm/[inherit] font-semibold text-white"
+			<Button
 				href="https://www.meetup.com/sgfdevs/"
 				target="_blank"
 				rel="noopener"
+				class="text-sm/[inherit]"
 			>
 				SGF Devs Meetup
-			</a>
+			</Button>
 		</p>
 		<p class="my-[1em]">
 			And the party doesn't stop after Dev Night. Join our Discord server to keep the convos
 			rolling.
 		</p>
 		<p class="my-[1em]">
-			<a
-				class="inline-flex h-10 items-center rounded-full bg-sky-blue px-6 text-sm/[inherit] font-semibold text-white"
+			<Button
 				href="https://discord.sgf.dev/"
 				target="_blank"
 				rel="noopener"
+				class="text-sm/[inherit]"
 			>
 				SGF Devs Discord
-			</a>
+			</Button>
 		</p>
 	</div>
 </section>

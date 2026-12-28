@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import type { GroupData } from '#lib/server/pages/groups.ts';
 
 	let { name, group }: { name: string; group: GroupData } = $props();
@@ -107,12 +108,7 @@
 					<div class="w-full">
 						<h3 class="my-[1em] text-[1.17em]">Skills</h3>
 						{#each group.skills as skill}
-							<a
-								href={skill.href}
-								class="inline-flex h-[40px] items-center rounded-button border border-divider px-[24px] text-[14px] font-semibold text-black"
-							>
-								{skill.name}
-							</a>{' '}
+							<Badge href={skill.href}>{skill.name}</Badge>{' '}
 						{/each}
 					</div>
 				{/if}

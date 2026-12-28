@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import type { CompanyData } from '#lib/server/pages/details.ts';
 
 	let { company, name }: { company: CompanyData; name: string } = $props();
@@ -106,12 +107,7 @@
 					<h3>Skills</h3>
 					<div>
 						{#each company.skills as skill}
-							<a
-								href={skill.href}
-								class="skill inline-flex h-10 items-center rounded-full border border-divider px-6 text-[14px] font-semibold text-black"
-							>
-								{skill.name}
-							</a>{' '}
+							<Badge href={skill.href}>{skill.name}</Badge>{' '}
 						{/each}
 					</div>
 				</div>
@@ -148,7 +144,7 @@
 		margin: 2rem auto;
 	}
 	.image :global(a),
-	section :global(a:not(.skill)) {
+	section :global(a:not([data-slot='badge'])) {
 		color: var(--color-navy);
 		font-weight: 500;
 		&:visited {

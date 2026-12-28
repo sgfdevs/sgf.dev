@@ -3,6 +3,7 @@
 	import { beforeNavigate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
 	import { getAccount } from '#lib/account.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import type { ActionData, PageData } from '../$types';
 	import { actionSearch } from './action-search.ts';
 	import ChallengeHelp from './ChallengeHelp.svelte';
@@ -254,9 +255,9 @@
 					</div>
 				{/each}
 				<footer class="flex">
-					<button type="submit" disabled={!requestToken || account.disabled || !!pending}>
+					<Button type="submit" size="lg" disabled={!requestToken || account.disabled || !!pending}>
 						{submitLabels[kind]}
-					</button>
+					</Button>
 					{#if kind === 'register'}
 						<p>
 							By clicking the "get started" button, you are creating a Springfield Devs account, and

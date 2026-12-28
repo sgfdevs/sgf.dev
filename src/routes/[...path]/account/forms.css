@@ -90,26 +90,9 @@
 	}
 
 	footer button[type='submit'] {
-		display: inline-flex;
-		align-items: center;
 		flex-shrink: 0;
-		height: 64px;
 		margin-right: 25px;
-		padding: 0 36px;
-		border-radius: 33px;
-		background: var(--color-sky-blue);
-		color: white;
-		font-size: 14px;
-		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.57px;
-
-		&:disabled {
-			background: #e0e0e0;
-		}
-
-		@media (max-width: 767px) {
-			padding: 0 24px;
-		}
 	}
 }
