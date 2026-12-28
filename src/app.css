@@ -405,6 +405,19 @@
 	}
 }
 
+@layer utilities {
+	[data-slot='tabs-trigger'][data-state='active'] > .link-sweep,
+	.detail-tabs > input:checked + label > .link-sweep {
+		text-decoration: underline 3px;
+		text-underline-offset: 4px;
+		text-decoration-skip-ink: none;
+
+		@media (forced-colors: active) {
+			text-decoration-style: double;
+		}
+	}
+}
+
 @utility field-outline {
 	@apply outline-3 outline-offset-2 outline-navy;
 }
