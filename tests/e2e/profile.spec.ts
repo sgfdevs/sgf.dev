@@ -100,6 +100,17 @@ test('preview links are reachable without tabbing into the covered editor', asyn
 	await expect(club).toHaveCSS('outline', `2px solid ${navy}`);
 });
 
+test('Ctrl+P shows keyboard focus after pointer formatting', async ({ page }) => {
+	const toolbar = page.getByRole('toolbar');
+	await toolbar.getByRole('button', { name: 'Bold' }).click();
+	await page.mouse.move(0, 0);
+	await page.keyboard.press('Control+p');
+
+	const preview = toolbar.getByRole('button', { name: 'Toggle Preview' });
+	await expect(preview).toBeFocused();
+	await expect(preview).toHaveCSS('outline', `2px solid ${white}`);
+});
+
 test('a white avatar keeps the keyboard controls visible', async ({ page }) => {
 	const avatar = page.getByRole('group', { name: 'Update Profile Image' });
 	const input = avatar.locator('input[type="file"]');
