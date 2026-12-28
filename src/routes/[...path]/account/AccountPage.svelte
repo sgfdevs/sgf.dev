@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { browser } from '$app/env';
 	import { getAccount } from '#lib/account.ts';
 	import type { ActionData, PageData } from '../$types';
 	import type { AccountKind } from './validation.ts';
@@ -91,7 +90,7 @@
 			{/if}
 		{:else if message !== 'recovered' && context.unavailable}
 			<p role="alert">Accounts are temporarily unavailable</p>
-		{:else if browser && message !== 'recovered'}
+		{:else if !import.meta.env.SSR && message !== 'recovered'}
 			{#await import('./AccountForm.svelte') then { default: AccountForm }}
 				{#if context.current}
 					<AccountForm {account} {links} {errors} {summary} {backToLogin} />

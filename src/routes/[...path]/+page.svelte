@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { getAccount } from '#lib/account.ts';
 	import Leadership from '#lib/components/editorial/Leadership.svelte';
@@ -69,7 +68,7 @@
 {:else if data.contentType === 'profile'}
 	{#if data.profileEditor && account.unavailable}
 		<p class="mx-auto w-full max-w-site" role="alert">Accounts are temporarily unavailable</p>
-	{:else if browser && data.profileEditor}
+	{:else if !import.meta.env.SSR && data.profileEditor}
 		{#await import('./account/ProfileForm.svelte') then { default: ProfileForm }}
 			{#if account.current?.profile && account.current.requestToken}
 				{#key account.current.profile}
