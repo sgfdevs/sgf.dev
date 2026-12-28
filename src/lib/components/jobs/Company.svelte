@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import { markdownLinks } from '#lib/markdown-links.ts';
 	import type { CompanyData } from '#lib/server/pages/details.ts';
 
 	let { company, name }: { company: CompanyData; name: string } = $props();
@@ -99,7 +100,7 @@
 			</div>
 		</div>
 		<div class="flex w-full flex-wrap lg:w-[66%] lg:flex-col lg:pr-8">
-			<div class="w-full">
+			<div class="w-full" {@attach markdownLinks(company.biography)}>
 				<h3>Biography</h3>
 				{@html company.biography}
 			</div>

@@ -4,6 +4,9 @@ test('group leader portraits open the published profile from the list and the Le
 	page
 }) => {
 	await page.route('https://www.youtube.com/**', (route) => route.abort());
+	await page.route('**/media/badge.svg', (route) =>
+		route.fulfill({ path: 'tests/fixtures/storybook/pied-piper.svg' })
+	);
 	const profile = '/community/people/Robin7?lang=en';
 	const name = page.getByRole('heading', { name: 'Robin Reed' });
 
@@ -14,6 +17,9 @@ test('group leader portraits open the published profile from the list and the Le
 	await portrait.getByRole('img', { name: 'Robin Reed' }).click();
 	await expect(page).toHaveURL(profile);
 	await expect(name).toBeVisible();
+
+	const href = 'local/?day=today#agenda';
+	await expect(page.getByRole('link', { name: href, exact: true })).toHaveAttribute('href', href);
 
 	await page.goBack();
 	await page.getByRole('link', { name: 'Group Details' }).click();

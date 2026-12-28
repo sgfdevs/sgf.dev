@@ -3,6 +3,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { markdownLinks } from '#lib/markdown-links.ts';
 	import type { GroupData } from '#lib/server/pages/groups.ts';
 
 	let { name, group }: { name: string; group: GroupData } = $props();
@@ -95,7 +96,7 @@
 			</div>
 
 			<div class="flex w-full flex-wrap lg:w-[66%] lg:flex-col lg:pr-8">
-				<div class="bio editorial w-full">
+				<div class="bio editorial w-full" {@attach markdownLinks(group.about)}>
 					<h3 class="my-[1em] text-[1.17em]">Biography</h3>
 					{@html group.about}
 				</div>

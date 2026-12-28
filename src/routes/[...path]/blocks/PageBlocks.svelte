@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { markdownLinks } from '#lib/markdown-links.ts';
 	import CardGrid from './CardGrid.svelte';
 	import Hero from './Hero.svelte';
 	import type { PageBlocksData } from './page-blocks.server.ts';
@@ -12,7 +13,10 @@
 			{#if block.contentType === 'hero'}
 				<Hero hero={block} />
 			{:else}
-				<div class="mx-site-edge">
+				<div
+					class="mx-site-edge"
+					{@attach block.contentType === 'markdown' ? markdownLinks(block.html) : undefined}
+				>
 					{#if block.contentType === 'cardGrid'}
 						<CardGrid cards={block.cards} />
 					{:else if block.contentType === 'richTextEditor'}
