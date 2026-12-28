@@ -111,15 +111,16 @@ test('a white avatar keeps the keyboard controls visible', async ({ page }) => {
 	await browse.hover();
 	await expect(browse).toHaveCSS('background-size', '100% 2px, 100% 1px');
 	await page.mouse.move(0, 0);
+
+	// Playwright enables Chromium's file chooser interception asynchronously on subscription.
+	const chooserOpened = page.waitForEvent('filechooser');
 	await page.getByRole('textbox', { name: 'Job Title' }).press('Tab');
 	await expect(input).toBeFocused();
 	await page.keyboard.press('Tab');
 	await expect(browse).toBeFocused();
 	await expect(browse).toHaveCSS('outline', `2px solid ${navy}`);
-	const [chooser] = await Promise.all([
-		page.waitForEvent('filechooser'),
-		page.keyboard.press('Enter')
-	]);
+	await page.keyboard.press('Enter');
+	const chooser = await chooserOpened;
 	await chooser.setFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: whiteImage });
 
 	const status = avatar.locator('.filepond--file-status');
@@ -146,8 +147,10 @@ test('invalid image instructions fit beside Remove on a narrow screen', async ({
 	await page.setViewportSize({ width: 320, height: 740 });
 	const avatar = page.getByRole('group', { name: 'Update Profile Image' });
 	const browse = avatar.getByRole('button', { name: 'Browse', exact: true });
+	const chooserOpened = page.waitForEvent('filechooser');
 	await browse.hover({ trial: true });
-	const [chooser] = await Promise.all([page.waitForEvent('filechooser'), browse.press('Space')]);
+	await browse.press('Space');
+	const chooser = await chooserOpened;
 	await chooser.setFiles({
 		name: 'notes.txt',
 		mimeType: 'text/plain',
