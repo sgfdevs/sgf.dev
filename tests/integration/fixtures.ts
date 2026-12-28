@@ -53,6 +53,7 @@ export const test = base.extend<{}, { app: Application }>({
 			const app = spawn(process.execPath, ['--env-file=server-defaults.env', 'build'], {
 				env: {
 					CMS_URL: `http://${host}:${address.port}`,
+					CMS_BACKOFFICE_URL: 'https://editors.example.test/umbraco/',
 					HOST: host,
 					NODE_ENV: 'production',
 					PORT: '0',

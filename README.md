@@ -33,6 +33,8 @@ Umbraco owns editorial URLs, including the homepage. The layout reads the publis
 
 `src/routes/[...path]/+page.server.ts` resolves published paths and selects pages by document type. Explicit SvelteKit routes, such as the health endpoints, take precedence over the catch-all.
 
+To enable `/cms` and `/umbraco`, set `CMS_BACKOFFICE_URL` in the server environment to the canonical public HTTPS backoffice URL, for example `https://cms.example.org/umbraco`. Use a separate origin without credentials, a query or a fragment. Both shortcuts return 404 if the setting is missing or invalid. They never use `CMS_URL`, which can be private.
+
 ### Member accounts
 
 The browser requests `/api/account` from SvelteKit after each navigation and when restoring a page from the back/forward cache. Public page loads do not read account cookies. Active forms include their kind in the request, such as `/api/account?form=login`. Only the matching form consumes a one-time confirmation. The recovery confirmation needs no anonymous antiforgery token.
