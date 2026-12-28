@@ -36,6 +36,7 @@ export const [getEmblaContext, setEmblaContext] = createContext<EmblaContext>();
 export const controlClass = [
 	'absolute z-10 flex touch-manipulation items-center justify-center text-navy',
 	'from-[#ffffffe6] via-[#ffffffb3] via-70% to-[#ffffff66] backdrop-blur-[2px]',
+	'forced-colors:bg-[Canvas] forced-colors:text-[ButtonText]',
 	'motion-safe:transition-opacity motion-safe:duration-250 motion-safe:ease-[ease]',
 	'before:absolute before:size-9 before:rounded-full before:opacity-0 before:outline enabled:not-aria-disabled:hover:before:opacity-100 focus-visible:-outline-offset-4',
 	'motion-safe:before:transition-opacity motion-safe:before:duration-175 motion-safe:before:ease-[ease-out]'
