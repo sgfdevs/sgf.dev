@@ -7,6 +7,7 @@ test('password recovery replaces the form with a one-time confirmation', async (
 	const send = main.getByRole('button', { name: 'Send reset link' });
 	const confirmation = main.getByRole('status');
 
+	await expect(send).toHaveCSS('height', '40px');
 	await email.fill('reader@example.test');
 	const [submission] = await Promise.all([
 		page.waitForRequest((request) => request.method() === 'POST'),
