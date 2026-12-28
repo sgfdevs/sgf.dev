@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
-	import { afterNavigate, onNavigate } from '$app/navigation';
-	import { page } from '$app/state';
+	import { afterNavigate, goto, onNavigate } from '$app/navigation';
+	import { navigating, page } from '$app/state';
 	import { setAccount, type AccountState } from '#lib/account.ts';
 	import SiteHeader from '#lib/components/layout/SiteHeader.svelte';
 	import SiteFooter from '#lib/components/layout/SiteFooter.svelte';
@@ -14,6 +14,7 @@
 	setAccount(account);
 
 	let pending: AbortController | undefined;
+	let attemptedLoginRedirect = false;
 
 	function clearAccount() {
 		pending?.abort();
@@ -23,8 +24,13 @@
 
 	async function loadAccount() {
 		const form: PageData['account'] = page.data['account'];
+		const profileEditor = page.data['profileEditor'];
+		if (!profileEditor) {
+			attemptedLoginRedirect = false;
+		}
+
 		let endpoint = '/api/account';
-		if (page.data['profileEditor']) {
+		if (profileEditor) {
 			endpoint = '/api/account?profile';
 		} else if (form && !form.disabled && !form.invalidLink) {
 			endpoint = `/api/account?form=${form.kind}`;
@@ -38,8 +44,25 @@
 				throw new Error('Accounts are temporarily unavailable');
 			}
 			const current = await response.json();
-			if (!controller.signal.aborted) {
-				account.current = current;
+			if (controller.signal.aborted) {
+				return;
+			}
+			account.current = current;
+
+			if (current.name !== null) {
+				attemptedLoginRedirect = false;
+				return;
+			}
+
+			const login = data.accountLinks.login;
+			if (!profileEditor || !login || navigating.to || attemptedLoginRedirect) {
+				return;
+			}
+
+			const loginPath = new URL(login, page.url.origin).pathname;
+			if (loginPath !== page.url.pathname && `${loginPath}/` !== page.url.pathname) {
+				attemptedLoginRedirect = true;
+				void goto(login, { replace: true });
 			}
 		} catch {
 			if (!controller.signal.aborted) {

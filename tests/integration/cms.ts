@@ -44,7 +44,7 @@ const accountPages = [
 		id: crypto.randomUUID(),
 		contentType: 'login',
 		name: 'Sign in',
-		route: { path: '/sign-in/', startItem }
+		route: { path: '/sign-in/', queryString: '?lang=en', startItem }
 	},
 	{
 		...contentDefaults,
