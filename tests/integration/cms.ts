@@ -204,7 +204,7 @@ export async function cmsReply(request: IncomingMessage) {
 			facebookUrl: null,
 			instagramUrl: null,
 			youTubeUrl: null,
-			aboutText: null,
+			aboutText: '<a href="local/?day=today#agenda"><img src="/media/badge.svg" alt=""></a>',
 			skills: []
 		});
 	}
