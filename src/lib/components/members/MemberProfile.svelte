@@ -41,7 +41,7 @@
 				<figcaption class="absolute right-0 bottom-[30px]">
 					{#each profile.tags as tag}
 						<div
-							class="mb-2 bg-[#6f9dca] pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,7px_50%)]"
+							class="mb-2 bg-sky-on-light pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,7px_50%)]"
 						>
 							{tag}
 						</div>
