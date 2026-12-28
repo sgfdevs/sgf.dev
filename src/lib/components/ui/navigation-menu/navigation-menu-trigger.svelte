@@ -3,7 +3,7 @@
 	import { cn } from '#lib/utils.ts';
 
 	export const navigationMenuTriggerStyle = tv({
-		base: 'inline-block text-[15px] font-bold tracking-[0.5px] transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-blue'
+		base: 'inline-block text-[15px] font-bold tracking-[0.5px] transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-blue motion-reduce:transition-none'
 	});
 </script>
 
@@ -25,10 +25,10 @@
 	class={cn(navigationMenuTriggerStyle(), 'group leading-[normal] uppercase', className)}
 	{...restProps}
 >
-	{@render children?.()}
+	<span class="link-sweep">{@render children?.()}</span>
 	<span
 		aria-hidden="true"
-		class="ml-[5px] inline-block font-icon leading-none font-black group-aria-expanded:rotate-180"
+		class="ml-[5px] inline-block font-icon leading-none font-black group-aria-expanded:rotate-180 motion-safe:transition-transform"
 	>
 		&#xf078;
 	</span>

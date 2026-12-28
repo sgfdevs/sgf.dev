@@ -7,7 +7,8 @@
 
 	let { links, accountNavigation }: { links: MenuItem[]; accountNavigation: Snippet } = $props();
 
-	const headerHover = 'transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-blue';
+	const headerHover =
+		'transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-blue motion-reduce:transition-none';
 	const navItem = [
 		headerHover,
 		'block pb-[7px] text-left text-[15px] leading-[30px] font-bold tracking-[0.5px]'
@@ -77,7 +78,7 @@
 	>
 		<span
 			aria-hidden="true"
-			class="grid size-5 auto-rows-[3px] grid-cols-2 gap-y-1 [&>span]:bg-navy [&>span]:transition-all [&>span]:duration-250 [&>span]:ease-in-out"
+			class="grid size-5 auto-rows-[3px] grid-cols-2 gap-y-1 [&>span]:bg-navy [&>span]:transition-all [&>span]:duration-250 [&>span]:ease-in-out motion-reduce:[&>span]:transition-none"
 		>
 			<span
 				class="group-aria-expanded:translate-x-0.5 group-aria-expanded:translate-y-[3px] group-aria-expanded:rotate-45"
@@ -92,7 +93,7 @@
 				class="group-aria-expanded:w-[13px] group-aria-expanded:-translate-x-0.5 group-aria-expanded:-translate-y-1 group-aria-expanded:rotate-45"
 			></span>
 		</span>
-		Menu
+		<span class="link-sweep">Menu</span>
 	</Sheet.Trigger>
 	<Sheet.Content
 		bind:ref={menu}
@@ -121,10 +122,10 @@
 								aria-controls="mobile-nav-{item.id}"
 								onclick={() => toggleDropdown(item.id)}
 							>
-								{item.label}
+								<span class="link-sweep">{item.label}</span>
 								<span
 									aria-hidden="true"
-									class="ml-[5px] inline-block -rotate-90 font-icon text-[10px] leading-none font-black group-aria-expanded:rotate-180"
+									class="ml-[5px] inline-block -rotate-90 font-icon text-[10px] leading-none font-black group-aria-expanded:-rotate-180 motion-safe:transition-transform"
 								>
 									&#xf078;
 								</span>
@@ -146,8 +147,8 @@
 			</ul>
 		</nav>
 		{@render accountNavigation()}
-		<Sheet.Close type="button" class={[navItem, 'sr-only uppercase focus:not-sr-only']}>
-			Close menu
+		<Sheet.Close type="button" class={[navItem, 'group sr-only uppercase focus:not-sr-only']}>
+			<span class="link-sweep">Close menu</span>
 		</Sheet.Close>
 	</Sheet.Content>
 </Sheet.Root>
