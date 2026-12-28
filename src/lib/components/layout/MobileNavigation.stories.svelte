@@ -12,7 +12,7 @@
 	});
 
 	const accountLink =
-		'block pb-[7px] text-[15px] leading-[30px] font-bold tracking-[0.5px] transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-blue';
+		'group block pb-[7px] text-[15px] leading-[30px] font-bold tracking-[0.5px] transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-blue motion-reduce:transition-none';
 </script>
 
 <Story
@@ -40,8 +40,12 @@
 				{#snippet accountNavigation()}
 					<nav aria-label="Account">
 						<ul>
-							<li><a href="#login" class={accountLink}>Login</a></li>
-							<li><a href="#register" class={accountLink}>Sign Up</a></li>
+							<li>
+								<a href="#login" class={accountLink}><span class="link-sweep">Login</span></a>
+							</li>
+							<li>
+								<a href="#register" class={accountLink}><span class="link-sweep">Sign Up</span></a>
+							</li>
 						</ul>
 					</nav>
 				{/snippet}

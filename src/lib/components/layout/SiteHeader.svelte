@@ -16,9 +16,8 @@
 		accountLinks: { login?: string; register?: string; profile?: string };
 	} = $props();
 
-	const headerHover = 'transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-blue';
 	const navItem = [
-		headerHover,
+		'group transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-blue motion-reduce:transition-none',
 		'block text-[15px] font-bold tracking-[0.5px] lg:inline-block',
 		'max-lg:pb-[7px] max-lg:text-left max-lg:leading-[30px]'
 	];
@@ -33,22 +32,32 @@
 			<ul class="lg:flex lg:flex-wrap lg:gap-x-[25px] lg:gap-y-2">
 				{#if session?.name != null}
 					{#if accountLinks.profile}
-						<li><a href={accountLinks.profile} class={navItem}>{session.name}</a></li>
+						<li>
+							<a href={accountLinks.profile} class={navItem}>
+								<span class="link-sweep">{session.name}</span>
+							</a>
+						</li>
 					{/if}
 					<li>
 						<form method="post" action="?/logout">
 							<input type="hidden" name="__RequestVerificationToken" value={session.requestToken} />
 							<button type="submit" class={[navItem, 'uppercase lg:leading-[normal]']}>
-								Logout
+								<span class="link-sweep">Logout</span>
 							</button>
 						</form>
 					</li>
 				{:else}
 					{#if accountLinks.login}
-						<li><a href={accountLinks.login} class={navItem}>Login</a></li>
+						<li>
+							<a href={accountLinks.login} class={navItem}><span class="link-sweep">Login</span></a>
+						</li>
 					{/if}
 					{#if accountLinks.register}
-						<li><a href={accountLinks.register} class={navItem}>Sign Up</a></li>
+						<li>
+							<a href={accountLinks.register} class={navItem}>
+								<span class="link-sweep">Sign Up</span>
+							</a>
+						</li>
 					{/if}
 				{/if}
 			</ul>
@@ -59,7 +68,7 @@
 <header
 	class="site-container flex items-center justify-between gap-6 pt-7 pb-10 [&_:focus-visible]:outline-offset-3"
 >
-	<a href={homeUrl} class={['w-fit shrink-0 text-[15px]', headerHover]}>
+	<a href={homeUrl} class="w-fit shrink-0 link-sweep text-[15px] hover:text-sky-blue">
 		<img
 			class="inline align-baseline"
 			src="/images/logo.svg"
