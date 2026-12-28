@@ -67,13 +67,23 @@
 </svelte:head>
 
 <div class="relative flex min-h-screen flex-col">
+	<a
+		href="#main-content"
+		class="fixed top-3 left-3 z-50 bg-white px-4 py-2 font-bold text-navy not-focus:sr-only"
+	>
+		Skip to main content
+	</a>
 	<SiteHeader
 		homeUrl={data.homeUrl}
 		siteName={data.siteName}
 		links={data.navigation.main}
 		accountLinks={data.accountLinks}
 	/>
-	<main class="flex flex-1 flex-col">
+	<main
+		id="main-content"
+		tabindex="-1"
+		class="flex flex-1 flex-col focus-visible:-outline-offset-2"
+	>
 		{@render children()}
 	</main>
 	<SiteFooter
