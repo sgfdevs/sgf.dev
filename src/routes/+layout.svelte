@@ -14,6 +14,7 @@
 	setAccount(account);
 
 	let pending: AbortController | undefined;
+	let attemptedLoginRedirect = false;
 
 	function clearAccount() {
 		pending?.abort();
@@ -44,13 +45,19 @@
 			}
 			account.current = current;
 
+			if (!profileEditor || current.name !== null) {
+				attemptedLoginRedirect = false;
+				return;
+			}
+
 			const login = data.accountLinks.login;
-			if (!profileEditor || current.name !== null || !login || navigating.to) {
+			if (!login || navigating.to || attemptedLoginRedirect) {
 				return;
 			}
 
 			const loginPath = new URL(login, page.url.origin).pathname;
 			if (loginPath !== page.url.pathname && `${loginPath}/` !== page.url.pathname) {
+				attemptedLoginRedirect = true;
 				void goto(login, { replace: true });
 			}
 		} catch {
