@@ -6,7 +6,8 @@
 		checkButton,
 		checkContrast,
 		checkFocus,
-		checkHover
+		checkHover,
+		withReducedMotion
 	} from '../../../../tests/storybook/hover-contrast.ts';
 	import Directory from './Directory.svelte';
 
@@ -45,7 +46,7 @@
 		}
 
 		await checkButton(available);
-		await checkHover(selected, checkSelection);
+		await withReducedMotion(() => checkHover(selected, checkSelection));
 
 		canvas.getByRole('link', { name: 'Join Us' }).focus();
 		await userEvent.tab();
@@ -57,7 +58,7 @@
 			await browser.pointer({ target: selected, keys: '[MouseLeft>]' });
 			try {
 				await expect(selected.matches(':active')).toBe(true);
-				await checkSelection(true);
+				await withReducedMotion(() => checkSelection(true));
 			} finally {
 				await browser.pointer('[/MouseLeft]');
 			}

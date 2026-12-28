@@ -6,7 +6,8 @@
 	import {
 		checkContrast,
 		checkFocus,
-		checkHover
+		checkHover,
+		withReducedMotion
 	} from '../../../../tests/storybook/hover-contrast.ts';
 	import FeaturedMembers from './FeaturedMembers.svelte';
 
@@ -75,11 +76,14 @@
 		await expect(left).toHaveStyle({ pointerEvents: 'none' });
 
 		const explore = canvas.getByRole('link', { name: 'Explore' });
-		await checkHover(explore, async (hovered) => {
+
+		async function checkExplore(hovered: boolean) {
 			const style = getComputedStyle(explore);
 			await checkContrast(explore);
 			await expect(style.borderTopColor).toBe(hovered ? style.backgroundColor : style.color);
-		});
+		}
+
+		await withReducedMotion(() => checkHover(explore, checkExplore));
 		await checkArrow(right, canvas.getByText('\uf054'), 270);
 
 		await userEvent.tab();

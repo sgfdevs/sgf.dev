@@ -30,7 +30,12 @@
 			color: 'rgb(255, 255, 255)',
 			backgroundColor: 'rgb(53, 118, 170)'
 		});
-		await checkButton(card, canvas.getByText('Profile'));
+
+		const profile = canvas.getByText('Profile').closest<HTMLElement>('.button-outline');
+		if (!profile) {
+			throw new Error('Expected an outlined Profile button');
+		}
+		await checkButton(card, profile);
 
 		if (import.meta.env['VITEST_STORYBOOK'] === undefined) {
 			await userEvent.tab();

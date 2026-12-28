@@ -74,7 +74,26 @@ export async function checkHover(target: HTMLElement, check: (hovered: boolean) 
 	}
 }
 
+// Axe can't measure text painted by a gradient. Reduced motion exposes the native button colors.
+export async function withReducedMotion(check: () => Promise<void>) {
+	if (import.meta.env['VITEST_STORYBOOK'] === undefined) {
+		return check();
+	}
+
+	const { commands } = await import('vitest/browser');
+	await commands.setReducedMotion('reduce');
+	try {
+		await check();
+	} finally {
+		await commands.setReducedMotion(null);
+	}
+}
+
 export async function checkButton(target: HTMLElement, button = target) {
+	await withReducedMotion(() => checkNativeButton(target, button));
+}
+
+async function checkNativeButton(target: HTMLElement, button: HTMLElement) {
 	const restingColor = getComputedStyle(button).color;
 	await checkHover(target, async (hovered) => {
 		const { default: axe } = await import('axe-core');
@@ -82,11 +101,7 @@ export async function checkButton(target: HTMLElement, button = target) {
 		const style = getComputedStyle(button);
 		if (hovered) {
 			await expect(style.color, label).not.toBe(restingColor);
-			if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-				await expect(style.transitionDuration, label).toBe('0s');
-			} else {
-				await expect(style.transitionTimingFunction, label).toBe('steps(2, jump-none)');
-			}
+			await expect(style.transitionDuration, label).toBe('0s');
 		}
 		if (style.backgroundColor === 'rgba(0, 0, 0, 0)') {
 			await expect(style.borderTopColor, label).toBe(style.color);
