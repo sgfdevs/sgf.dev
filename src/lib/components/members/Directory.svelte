@@ -69,7 +69,7 @@
 						data-selected={filter.active || undefined}
 						href={filter.href}
 						aria-label={filter.active ? `Remove ${filter.name}` : undefined}
-						class="min-h-[30px] px-5 max-sm:h-auto max-sm:leading-5 max-sm:wrap-anywhere"
+						class="h-auto min-h-[30px] px-5 leading-normal max-sm:leading-5"
 					>
 						{filter.name}
 						{#if filter.active}
