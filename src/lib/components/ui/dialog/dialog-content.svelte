@@ -23,9 +23,9 @@
 		bind:ref
 		data-slot="dialog-content"
 		class={cn(
-			'fixed top-1/2 left-1/2 z-10001 -translate-x-1/2 -translate-y-1/2 outline-none',
-			'max-h-[calc(100dvh-40px)] w-[478px] overflow-y-auto rounded-[5px] bg-white [@media(width<=500px)]:w-[calc(100%-20px)]',
-			'transition-opacity duration-200 ease-[ease] data-[state=closed]:opacity-0 starting:opacity-0',
+			'fixed top-1/2 left-1/2 z-10001 -translate-x-1/2 -translate-y-1/2',
+			'grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto',
+			'rounded-card bg-background px-6 pt-6 wrap-anywhere text-foreground',
 			className
 		)}
 		{...restProps}

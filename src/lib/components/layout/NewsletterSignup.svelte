@@ -119,7 +119,7 @@
 </form>
 
 <Dialog.Root bind:open>
-	<FeedbackDialog title={accepted ? 'Check your email' : 'Whoops'} success={accepted}>
+	<FeedbackDialog title={accepted ? 'Check your email' : 'Whoops'} error={!accepted}>
 		{accepted ? confirmation : signupError}
 	</FeedbackDialog>
 </Dialog.Root>

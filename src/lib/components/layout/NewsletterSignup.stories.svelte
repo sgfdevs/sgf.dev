@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
 	import { expect, fn, spyOn, waitFor, within } from 'storybook/test';
-	import { signupError } from '#lib/newsletter.ts';
+	import { confirmation, signupError } from '#lib/newsletter.ts';
 	import NewsletterSignup from './NewsletterSignup.svelte';
 
 	const { Story } = defineMeta({
@@ -80,7 +80,8 @@
 			await expect(submit).toHaveBeenCalledTimes(1);
 
 			response.resolve(new Response(null, { headers: { 'X-Newsletter-Accepted': 'true' } }));
-			await within(document.body).findByRole('dialog', { name: 'Check your email' });
+			const dialog = await within(document.body).findByRole('dialog', { name: 'Check your email' });
+			await expect(dialog).toHaveAccessibleDescription(confirmation);
 			await expect(form).toHaveAttribute('aria-busy', 'false');
 			await expect(email).toHaveValue(draft);
 		} finally {
