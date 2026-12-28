@@ -1,0 +1,125 @@
+import { expect, test } from '../integration/fixtures.ts';
+
+const navy = 'rgb(21, 53, 87)';
+const white = 'rgb(255, 255, 255)';
+
+test.beforeEach(async ({ page, context, app }) => {
+	await context.addCookies([
+		{ name: '.AspNetCore.Identity.Application', value: 'member', url: app.origin }
+	]);
+	await page.goto('/account/');
+});
+
+test('Tab crosses the formatting tools and About Text without changing the biography', async ({
+	page
+}) => {
+	const toolbar = page.getByRole('toolbar');
+	const bold = toolbar.getByRole('button', { name: 'Bold' });
+	const guide = toolbar.getByRole('button', { name: 'Markdown Guide' });
+	const editor = page.getByRole('textbox', { name: 'About Text' });
+	const skill = page.getByRole('checkbox', { name: 'Go' });
+	const biography = page.locator('textarea[name="AboutText"]');
+	const original = await biography.inputValue();
+
+	await expect(bold.locator('i')).toHaveCSS('color', 'rgb(44, 62, 80)');
+	await bold.hover();
+	await expect(bold).toHaveCSS('outline', `1px solid ${navy}`);
+	await page.mouse.move(0, 0);
+	await page.getByRole('button', { name: 'Browse', exact: true }).press('Tab');
+	await expect(bold).toHaveCSS('outline', `2px solid ${navy}`);
+	for (const tool of await toolbar.getByRole('button').all()) {
+		await expect(tool).toBeFocused();
+		await page.keyboard.press('Tab');
+	}
+	await expect(editor).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(skill).toBeFocused();
+	await page.keyboard.press('Shift+Tab');
+	await expect(editor).toBeFocused();
+	await expect(biography).toHaveValue(original);
+
+	await page.keyboard.press('Control+]');
+	await expect(biography).toHaveValue(`\t${original}`);
+	await page.keyboard.press('Control+[');
+	await expect(biography).toHaveValue(original);
+	await page.keyboard.press('Shift+Tab');
+	await expect(guide).toBeFocused();
+
+	const fullscreen = toolbar.getByRole('button', { name: 'Toggle Fullscreen' });
+	await page.keyboard.press('Shift+Tab');
+	await expect(fullscreen).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(fullscreen).toHaveAttribute('aria-pressed', 'true');
+	await page.keyboard.press('Tab');
+	await expect(guide).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(editor).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(fullscreen).toHaveAttribute('aria-pressed', 'false');
+	await expect(skill).toBeFocused();
+	await expect(skill).toBeInViewport();
+});
+
+test('preview links are reachable without tabbing into the covered editor', async ({ page }) => {
+	const toolbar = page.getByRole('toolbar');
+	const preview = toolbar.getByRole('button', { name: 'Toggle Preview' });
+	await preview.press('Enter');
+	await expect(preview).toHaveAttribute('aria-pressed', 'true');
+	await expect(preview).toHaveCSS('background-color', navy);
+	await expect(preview).toHaveCSS('color', white);
+	await expect(toolbar.getByRole('button', { name: 'Bold' })).toBeDisabled();
+
+	const club = page.getByRole('main').getByRole('link', { name: 'Go Club' });
+	await expect(club).toHaveAttribute('href', '/clubs/go/');
+	await expect(club).toHaveCSS('color', 'rgb(53, 118, 170)');
+	await expect(club).toHaveCSS('background-image', /linear-gradient.*radial-gradient/);
+	await expect(club).toHaveCSS('background-size', '0% 2px, 4px 2px');
+	await club.hover();
+	await expect(club).toHaveCSS('background-size', '100% 2px, 4px 2px');
+	await page.mouse.move(0, 0);
+	await toolbar.getByRole('button', { name: 'Markdown Guide' }).press('Tab');
+	await expect(club).toBeFocused();
+	await expect(club).toHaveCSS('outline', `2px solid ${navy}`);
+});
+
+test('a white avatar keeps the keyboard controls visible', async ({ page }) => {
+	const avatar = page.getByRole('group', { name: 'Update Profile Image' });
+	const input = avatar.locator('input[type="file"]');
+	const whiteImage = Buffer.from(
+		'iVBORw0KGgoAAAANSUhEUgAAASwAAAEsAQAAAABRBrPYAAAAPklEQVRo3u3KMQEAAAgDoPVPawNXQX+4yV5MNE3TNE3TNE3TNE3TNE3TNE3TNE3TNE3TNE3TNE3TNE3TtH8rR5FMeQQg1uwAAAAASUVORK5CYII=',
+		'base64'
+	);
+	const browse = avatar.getByRole('button', { name: 'Browse', exact: true });
+	await browse.hover();
+	await expect(browse).toHaveCSS('background-size', '100% 2px, 100% 1px');
+	await page.mouse.move(0, 0);
+	await page.getByRole('textbox', { name: 'Job Title' }).press('Tab');
+	await expect(input).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(browse).toBeFocused();
+	await expect(browse).toHaveCSS('outline', `2px solid ${navy}`);
+	const [chooser] = await Promise.all([
+		page.waitForEvent('filechooser'),
+		page.keyboard.press('Enter')
+	]);
+	await chooser.setFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: whiteImage });
+
+	const status = avatar.locator('.filepond--file-status');
+	await expect(status).toContainText('Upload complete');
+	await expect(status).toHaveCSS('background-color', navy);
+	await expect(status).toHaveCSS('color', white);
+	await expect(status.getByText('tap to undo')).toHaveCSS('opacity', '1');
+	const remove = avatar.getByRole('button', { name: 'Remove' });
+	await expect(remove).toHaveCSS('background-color', navy);
+	await expect(remove).toHaveCSS('color', white);
+	await remove.hover();
+	await expect(remove).toHaveCSS('outline', `1px solid ${white}`);
+	await page.mouse.move(0, 0);
+	await input.press('Tab');
+	await expect(remove).toBeFocused();
+	await expect(remove).toHaveCSS('outline', `2px solid ${white}`);
+	await expect(remove).toHaveCSS('box-shadow', `${navy} 0px 0px 0px 5px`);
+	await page.keyboard.press('Enter');
+	await expect(remove).toHaveCount(0);
+	await expect(browse).toBeVisible();
+});

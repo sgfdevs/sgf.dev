@@ -281,15 +281,35 @@ export async function cmsReply(request: IncomingMessage) {
 		return;
 	}
 
+	const signedIn = request.headers.cookie === '.AspNetCore.Identity.Application=member';
+	if (request.method === 'POST' && request.url === '/api/account/image') {
+		if (signedIn && request.headers['requestverificationtoken'] === requestToken) {
+			request.resume();
+			return Response.json({ imageToken: 'fictional-image' });
+		}
+		return;
+	}
+
 	if (request.method !== 'GET') {
 		return;
+	}
+
+	if (signedIn && request.url === '/api/account/profile') {
+		return Response.json({
+			email: 'robin@example.test',
+			aboutText: 'I lead the [Go Club](/clubs/go/).',
+			skillOptions: [{ key: crypto.randomUUID(), label: 'Go' }],
+			skills: [],
+			groupOptions: [],
+			groups: []
+		});
 	}
 
 	if (request.url === '/api/account/session') {
 		if (request.headers.cookie === '.AspNetCore.Identity.Application=fictional') {
 			return new Response(null, { status: 503 });
 		}
-		if (request.headers.cookie === '.AspNetCore.Identity.Application=member') {
+		if (signedIn) {
 			return Response.json({ name: leader.name, requestToken });
 		}
 	}
