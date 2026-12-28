@@ -132,7 +132,7 @@
 	<div class="field">
 		<div class="checkbox_list mb-[35px]" role="group" aria-labelledby={field}>
 			<div class="label" id={field}>{field}</div>
-			<ul class="mt-[10px] grid grid-cols-[repeat(3,1fr)] gap-[18px]">
+			<ul class="mt-[10px] grid grid-cols-2 gap-[18px] wrap-anywhere min-[500px]:grid-cols-3">
 				{#each options as option (option.key)}
 					{const id = $derived(`${name}-${option.key}`)}
 					<li class="flex items-start">
