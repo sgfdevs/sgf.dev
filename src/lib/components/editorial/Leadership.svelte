@@ -24,9 +24,11 @@
 			<li>
 				<Card.Image square class="rounded-card grayscale" src={officer.image} alt={officer.name} />
 				<h2 class="text-4xl leading-10 text-[#153558]">
-					<a class="link-underline" href={officer.href}>
+					{#if officer.href}
+						<a class="link-sweep" href={officer.href}>{officer.name}</a>
+					{:else}
 						{officer.name}
-					</a>
+					{/if}
 				</h2>
 				<h3 class="text-base leading-[30px] font-normal tracking-[1.78px] text-sky-blue uppercase">
 					{officer.title}
@@ -74,15 +76,19 @@
 	>
 		{#each list as member}
 			<li>
-				<a class="block text-sky-blue" href={member.href}>
+				<svelte:element
+					this={member.href ? 'a' : 'div'}
+					class="block text-sky-blue"
+					href={member.href}
+				>
 					<Card.Image square class="rounded-card grayscale" src={member.image} alt={member.name} />
-					<h4 class="link-underline leading-10 text-[#153558]">
-						{member.name}
+					<h4 class="leading-10 text-[#153558]">
+						<span class={{ 'link-sweep': member.href }}>{member.name}</span>
 					</h4>
 					{#if 'title' in member}
 						<p class="text-base text-black"><strong>{member.title}</strong></p>
 					{/if}
-				</a>
+				</svelte:element>
 			</li>
 		{/each}
 	</ul>
