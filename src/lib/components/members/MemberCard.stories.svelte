@@ -19,13 +19,7 @@
 	</section>
 {/snippet}
 
-<Story
-	name="Portrait and member tag"
-	parameters={{
-		a11y: { config: { rules: [{ id: 'color-contrast', selector: ':not(figcaption > div)' }] } }
-	}}
-	args={{ member: richard }}
-/>
+<Story name="Portrait and member tag" args={{ member: richard }} />
 
 <Story
 	name="Wide logo without a profile link"
