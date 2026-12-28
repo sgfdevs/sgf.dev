@@ -23,12 +23,21 @@ async function listeningOrigin(stdout: Readable) {
 	throw new Error('The built SvelteKit server did not start on loopback');
 }
 
-export const test = base.extend<{}, { app: Application; serverOrigin: string | undefined }>({
+export const test = base.extend<
+	{},
+	{ app: Application; serverOrigin: string | undefined; cmsOffline: boolean }
+>({
 	serverOrigin: [undefined, { scope: 'worker', option: true }],
+	cmsOffline: [false, { scope: 'worker', option: true }],
 	app: [
-		async ({ serverOrigin }, use) => {
+		async ({ serverOrigin, cmsOffline }, use) => {
 			const unexpected: string[] = [];
 			await using cms = createServer(async (request, response) => {
+				if (cmsOffline) {
+					response.writeHead(503).end();
+					return;
+				}
+
 				try {
 					const reply = await cmsReply(request);
 					if (reply) {

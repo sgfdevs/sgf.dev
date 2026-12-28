@@ -97,8 +97,29 @@ test('distinguishes missing content from an unavailable CMS', async ({ request }
 	expect(unavailable.status()).toBe(503);
 	expect(unavailable.headers()['referrer-policy']).toBe('strict-origin');
 	const html = await unavailable.text();
-	expect(html).toContain('<title>503</title>');
-	expect(html).toContain('<p>Content is temporarily unavailable</p>');
+	expect(html).toContain('<title>503: Page unavailable</title>');
+	expect(html).toContain('Please try again later.');
+	expect(html).toContain('Go home');
+});
+
+test('distinguishes a malformed path from a missing page', async ({ request }) => {
+	const response = await request.get('/%ZZ');
+	expect(response.status()).toBe(400);
+	const html = await response.text();
+	expect(html).toContain('<title>400: Request failed</title>');
+	expect(html).toContain('Check your request and try again.');
+	expect(html).not.toContain('Page not found');
+});
+
+const offlineTest = test.extend({ cmsOffline: true });
+
+offlineTest('offers a way home without the site layout when settings fail', async ({ request }) => {
+	const response = await request.get('/handbook/');
+	expect(response.status()).toBe(503);
+	const html = await response.text();
+	expect(html).toContain('<title>503: Page unavailable</title>');
+	expect(html).toContain('<a href="/">Go home</a>');
+	expect(html).not.toContain('Site settings');
 });
 
 test('unrelated query parameters leave public page caching unchanged', async ({ request }) => {

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="text-scale" content="scale" />
+		<meta name="referrer" content="strict-origin" />
+		<link rel="icon" href="/images/logo_short.svg" type="image/svg+xml" />
+		<title>%sveltekit.status%: Page unavailable</title>
+		<style>
+			@font-face {
+				font-family: 'Source Sans Variable';
+				font-weight: 200 900;
+				font-display: swap;
+				src: url('/fonts/source-sans.woff2') format('woff2');
+			}
+
+			body {
+				margin: 2.5rem 0;
+				font:
+					1.125rem/1.666 'Source Sans Variable',
+					sans-serif;
+			}
+
+			main {
+				box-sizing: border-box;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				min-height: calc(100vh - 5rem);
+				padding: 4rem 1.5rem;
+				border-radius: 27px;
+				background: #153557;
+				color: white;
+				text-align: center;
+			}
+
+			h1 {
+				margin: 0;
+				font-size: 2.25rem;
+				line-height: 2.5rem;
+			}
+
+			span {
+				display: block;
+				color: #75b0de;
+				font-size: 6rem;
+				line-height: 1;
+			}
+
+			p {
+				margin: 0.75rem 0 1.5rem;
+			}
+
+			a {
+				display: flex;
+				align-items: center;
+				box-sizing: border-box;
+				min-height: 2.5rem;
+				padding: 0 1.5rem;
+				border: 1px solid white;
+				border-radius: 25.5px;
+				background: white;
+				color: #153557;
+				font-size: 14px;
+				font-weight: 600;
+				text-decoration: none;
+			}
+
+			a:focus-visible {
+				outline: 2px solid white;
+				outline-offset: 4px;
+			}
+
+			@media (hover: hover) {
+				a:hover {
+					background: transparent;
+					color: white;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1><span>%sveltekit.status%</span> Page unavailable</h1>
+			<p>Please try again later.</p>
+			<a href="/">Go home</a>
+		</main>
+	</body>
+</html>
