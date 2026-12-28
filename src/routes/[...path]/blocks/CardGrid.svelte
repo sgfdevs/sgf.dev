@@ -6,7 +6,7 @@
 </script>
 
 <section
-	class="grid grid-cols-[repeat(auto-fit,minmax(315px,1fr))] gap-x-[27px] gap-y-[25px] px-8 py-16"
+	class="grid grid-cols-[repeat(auto-fit,minmax(min(315px,100%),1fr))] gap-x-[27px] gap-y-[25px] px-8 py-16 wrap-anywhere"
 >
 	{#each cards as card}
 		<article

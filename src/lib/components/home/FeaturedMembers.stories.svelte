@@ -32,38 +32,68 @@
 <Story
 	name="Scroll right and back"
 	play={async ({ canvas, canvasElement, userEvent }) => {
-		const right = canvas.getByRole('link', { name: 'Scroll right' });
-		const left = canvas.getByRole('link', { name: 'Scroll left' });
+		const carousel = canvas.getByRole('region', { name: 'Professional Directory' });
+		const right = canvas.getByRole('button', { name: 'Scroll right' });
+		const left = canvas.getByRole('button', { name: 'Scroll left' });
+		const slides = canvas.getAllByRole('group');
+		const [intro, firstMember] = slides;
+		const last = slides[slides.length - 1];
 		const start = location.href;
 
 		await Promise.all(Array.from(canvasElement.querySelectorAll('img'), (image) => image.decode()));
 		await document.fonts.ready;
-		const row = canvas.getByText('Professional Directory').closest('div')?.parentElement;
-		if (!row) {
-			throw new Error('Missing directory row');
-		}
+		await waitFor(() => expect(right).toHaveAttribute('aria-disabled', 'false'));
 
-		await waitFor(() => expect(row.scrollWidth).toBeGreaterThan(row.clientWidth));
-		const initial = row.scrollLeft;
+		const bounds = carousel.getBoundingClientRect();
+		const initial = intro.getBoundingClientRect().left;
+		const snapEnd = bounds.right - 50;
+		await expect(initial).toBeCloseTo(bounds.left + 50);
+		await expect(
+			firstMember.getBoundingClientRect().left - intro.getBoundingClientRect().right
+		).toBeCloseTo(30);
+		await expect(last.getBoundingClientRect().right).toBeGreaterThan(bounds.right);
+		await expect(left).toHaveAttribute('aria-disabled', 'true');
+		await expect(left).toHaveAttribute('tabindex', '-1');
+		await expect(left).toHaveStyle({ pointerEvents: 'none' });
+
 		await userEvent.click(right);
-		await waitFor(async () => {
-			await expect(row.scrollLeft).toBeGreaterThan(initial);
-			await expect(row).toHaveStyle({ scrollSnapType: 'x mandatory' });
-		});
+		await waitFor(() => expect(firstMember.getBoundingClientRect().left).toBeCloseTo(initial, 0));
+		const moved = intro.getBoundingClientRect().left;
+		await expect(initial - moved).toBeCloseTo(intro.getBoundingClientRect().width + 30, 0);
+		await expect(left).toHaveAttribute('aria-disabled', 'false');
 		await expect(location.href).toBe(start);
 
-		const moved = row.scrollLeft;
 		await userEvent.tab({ shift: true });
 		await expect(left).toHaveFocus();
 		await userEvent.keyboard('{Enter}');
-		await waitFor(async () => {
-			await expect(row.scrollLeft).toBeLessThan(moved);
-			await expect(row).toHaveStyle({ scrollSnapType: 'x mandatory' });
-			if (row.scrollLeft === 0) {
-				await expect(left).toHaveStyle({ pointerEvents: 'none' });
-			}
-		});
+		await waitFor(() => expect(intro.getBoundingClientRect().left).toBeCloseTo(initial, 0));
+		await expect(intro.getBoundingClientRect().left).toBeGreaterThan(moved);
+		await expect(left).toHaveAttribute('aria-disabled', 'true');
+		await expect(left).toHaveStyle({ pointerEvents: 'none' });
 		await expect(left).toHaveFocus();
+		await expect(location.href).toBe(start);
+
+		const vertical = new WheelEvent('wheel', { deltaX: 3, deltaY: 80, cancelable: true });
+		carousel.dispatchEvent(vertical);
+		await expect(vertical.defaultPrevented).toBe(false);
+
+		for (const deltaX of [70, 50, 30, 10, 5]) {
+			carousel.dispatchEvent(new WheelEvent('wheel', { deltaX, cancelable: true }));
+		}
+		await waitFor(() => expect(firstMember.getBoundingClientRect().left).toBeCloseTo(initial, 0));
+
+		await userEvent.keyboard(`{ArrowRight>${slides.length}/}`);
+		await waitFor(() => expect(last.getBoundingClientRect().right).toBeCloseTo(snapEnd, 0), {
+			timeout: 2000
+		});
+		await expect(right).toHaveAttribute('aria-disabled', 'true');
+		await expect(right).toHaveAttribute('tabindex', '-1');
+		await expect(right).toHaveStyle({ pointerEvents: 'none' });
+		await expect(left).toHaveAttribute('aria-disabled', 'false');
+
+		await userEvent.tab();
+		await expect(canvas.getByRole('link', { name: 'Explore' })).toHaveFocus();
+		await waitFor(() => expect(intro.getBoundingClientRect().left).toBeCloseTo(initial, 0));
 		await expect(location.href).toBe(start);
 	}}
 />

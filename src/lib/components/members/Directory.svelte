@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { navigating, page } from '$app/state';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import type { DirectoryData } from '#lib/server/pages/directory.ts';
 	import { directoryFilters } from '#lib/directory-filters.ts';
 	import MemberCard from './MemberCard.svelte';
@@ -26,12 +27,13 @@
 				<strong class="font-bold">{directory.total}</strong> Members
 			</span>
 			{#if directory.registerUrl}
-				<a
+				<Button
 					href={directory.registerUrl}
-					class="inline-flex h-10 items-center rounded-button border border-sky-blue px-6 text-[14px] font-semibold focus-visible:outline-none"
+					variant="outline"
+					class="text-white focus-visible:outline-white"
 				>
 					Join Us
-				</a>
+				</Button>
 			{/if}
 		</section>
 	</header>
@@ -78,9 +80,7 @@
 
 <div class="site-container mt-[50px]">
 	{#if directory.members.length}
-		<div
-			class="mb-[50px] grid grid-cols-[repeat(auto-fill,minmax(315px,1fr))] gap-x-[27px] gap-y-[25px]"
-		>
+		<div class="mb-[50px] card-grid">
 			{#each directory.members as member}
 				<MemberCard {member} />
 			{/each}

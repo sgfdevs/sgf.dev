@@ -202,6 +202,11 @@
 	}
 }
 
+@utility card-grid {
+	@apply grid gap-x-[27px] gap-y-[25px] wrap-anywhere;
+	grid-template-columns: repeat(auto-fill, minmax(min(315px, 100%), 1fr));
+}
+
 @utility site-container {
 	@apply mx-auto w-full px-7.5 lg:px-12.5;
 }
