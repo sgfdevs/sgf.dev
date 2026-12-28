@@ -73,7 +73,11 @@
 					<ul class="flex w-full flex-wrap justify-between">
 						{#each group.socials as social}
 							<li class="my-2 w-2/5">
-								<a href={social.href} data-sveltekit-reload>
+								<a
+									href={social.href}
+									class="underline-offset-4 hover:underline focus-visible:underline"
+									data-sveltekit-reload
+								>
 									<i
 										class={[
 											'mr-2 inline-block align-middle text-[1.8rem]/[1.4] not-italic text-sky-blue',

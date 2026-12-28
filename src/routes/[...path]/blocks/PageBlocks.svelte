@@ -7,7 +7,7 @@
 </script>
 
 {#if blocks.length}
-	<div class="editorial [&_a]:outline-none">
+	<div class="editorial">
 		{#each blocks as block}
 			{#if block.contentType === 'hero'}
 				<Hero hero={block} />

@@ -17,7 +17,7 @@
 	target={link.newTab ? '_blank' : undefined}
 	rel={link.newTab ? 'noopener' : undefined}
 	aria-current={page.url.pathname === link.href ? 'page' : undefined}
-	class={['wrap-anywhere', classes]}
+	class={['group wrap-anywhere', classes]}
 >
-	{link.label}
+	<span class="link-sweep">{link.label}</span>
 </a>
