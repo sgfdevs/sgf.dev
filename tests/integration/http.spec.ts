@@ -96,6 +96,9 @@ test('distinguishes missing content from an unavailable CMS', async ({ request }
 	const unavailable = await request.get('/unavailable/', { maxRedirects: 0 });
 	expect(unavailable.status()).toBe(503);
 	expect(unavailable.headers()['referrer-policy']).toBe('strict-origin');
+	const html = await unavailable.text();
+	expect(html).toContain('<title>503</title>');
+	expect(html).toContain('<p>Content is temporarily unavailable</p>');
 });
 
 test('unrelated query parameters leave public page caching unchanged', async ({ request }) => {

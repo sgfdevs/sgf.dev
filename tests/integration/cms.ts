@@ -18,7 +18,7 @@ const home = {
 	id: startItem.id,
 	contentType: 'home',
 	name: 'Home',
-	route: { path: '/', startItem }
+	route: { path: '/', queryString: '?lang=en', startItem }
 };
 const settings = {
 	...contentDefaults,
