@@ -15,7 +15,7 @@
 	bind:ref
 	data-slot="checkbox"
 	class={cn(
-		'peer size-[27px] shrink-0 disabled:cursor-not-allowed disabled:opacity-50',
+		'action-outline peer size-[27px] shrink-0 focus:field-outline disabled:cursor-not-allowed disabled:opacity-50',
 		"bg-[url('/images/checkbox_unchecked.svg')] data-[state=checked]:bg-[url('/images/checkbox_checked.svg')]",
 		className
 	)}

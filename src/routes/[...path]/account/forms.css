@@ -52,24 +52,15 @@
 		height: 64px;
 		border: 1px solid #c1c1c1;
 		border-radius: 3px;
-		padding: 0 16px;
+		padding: 25px 16px;
+		min-height: 160px;
+		resize: vertical;
 		color: black;
-		outline: none;
 
 		&[aria-invalid='true'],
 		&.input-validation-error {
 			border-color: #d23634;
 		}
-
-		&::placeholder {
-			color: revert;
-		}
-	}
-
-	textarea {
-		padding-block: 25px;
-		min-height: 160px;
-		resize: vertical;
 	}
 
 	footer p {

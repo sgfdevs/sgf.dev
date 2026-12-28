@@ -141,13 +141,14 @@
 	}
 </script>
 
-<div class="about-editor">
+<div class="about-editor [&_.CodeMirror-focused]:field-outline">
 	<textarea
 		name="AboutText"
 		id="AboutText"
 		autocomplete="off"
 		spellcheck="false"
-		class="form-control"
+		placeholder="Tell us about yourself"
+		class="form-control placeholder:text-muted-foreground focus:field-outline"
 		{value}
 		{@attach attachEditor}
 	></textarea>
@@ -162,6 +163,12 @@
 
 		.EasyMDEContainer .CodeMirror-fullscreen {
 			z-index: 9;
+			outline-offset: -3px;
+		}
+
+		.EasyMDEContainer .CodeMirror-placeholder {
+			color: var(--color-neutral-600);
+			opacity: 1;
 		}
 
 		.editor-toolbar:not(.fullscreen) {

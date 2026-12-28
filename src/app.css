@@ -286,6 +286,10 @@
 	}
 }
 
+@utility field-outline {
+	@apply outline-3 outline-offset-2 outline-navy;
+}
+
 @utility card-grid {
 	@apply grid gap-x-[27px] gap-y-[25px] wrap-anywhere;
 	grid-template-columns: repeat(auto-fill, minmax(min(315px, 100%), 1fr));

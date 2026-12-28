@@ -84,10 +84,11 @@
 			bind:this={email}
 			type="text"
 			name="email"
-			placeholder="laurie.bream@raviga.com"
+			placeholder="you@example.com"
+			autocomplete="email"
 			class={[
 				'mb-[25px] w-full border-b-2 border-[#cbcbcb] py-2.5 font-control leading-[normal] font-normal text-black',
-				'placeholder:text-black/25 focus:border-black focus:outline-none'
+				'placeholder:text-muted-foreground focus:border-black focus:field-outline'
 			]}
 		/>
 		<div class="absolute -left-[9999px] size-px overflow-hidden" aria-hidden="true">
