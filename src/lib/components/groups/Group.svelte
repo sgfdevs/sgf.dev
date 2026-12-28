@@ -9,15 +9,15 @@
 </script>
 
 <div>
-	<header class="detail-header">
-		<div class="order-2 w-full flex-auto lg:order-none lg:w-[33%]">
+	<header class="detail-header detail-art">
+		<div class="w-full">
 			<p class="my-[1em] text-sky-on-light uppercase">Group</p>
-			<h1 class="mx-auto my-8 pr-4 text-[4rem] leading-none">{name}</h1>
+			<h1 class="mx-auto my-8 pr-4 text-[2.5rem] leading-none min-[500px]:text-[4rem]">{name}</h1>
 			{#if group.website}
 				<Button href={group.website} data-sveltekit-reload>Visit Site</Button>
 			{/if}
 		</div>
-		<div class="w-3/4 flex-auto lg:w-2/5">
+		<div class="detail-media">
 			<iframe
 				title={name}
 				class="h-[440px] w-full rounded-4xl align-baseline"
@@ -73,9 +73,9 @@
 				{/if}
 				<div class="w-full">
 					<h3 class="my-[1em] text-[1.17em]">Social</h3>
-					<ul class="flex w-full flex-wrap justify-between">
+					<ul class="flex w-full flex-wrap justify-between wrap-anywhere">
 						{#each group.socials as social}
-							<li class="my-2 w-2/5">
+							<li class="my-2 w-full min-[375px]:w-2/5">
 								<a href={social.href} class="social-link" data-sveltekit-reload>
 									<i
 										class={[
