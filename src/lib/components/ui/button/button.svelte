@@ -11,9 +11,9 @@
 				outline: 'button-outline'
 			},
 			size: {
-				default: 'min-h-10 rounded-button px-6',
-				sm: 'h-[30px] rounded-button px-[14px]',
-				wide: 'min-h-10 rounded-button px-9 [@media(max-width:767px)]:px-6'
+				default: 'min-h-10 rounded-button *:px-6',
+				sm: 'h-[30px] rounded-button *:px-[14px]',
+				wide: 'min-h-10 rounded-button *:px-9 [@media(max-width:767px)]:*:px-6'
 			}
 		},
 		defaultVariants: {
@@ -57,7 +57,7 @@
 		tabindex={disabled ? -1 : undefined}
 		{...restProps}
 	>
-		{@render children?.()}
+		<span>{@render children?.()}</span>
 	</a>
 {:else}
 	<button
@@ -68,6 +68,6 @@
 		{disabled}
 		{...restProps}
 	>
-		{@render children?.()}
+		<span>{@render children?.()}</span>
 	</button>
 {/if}

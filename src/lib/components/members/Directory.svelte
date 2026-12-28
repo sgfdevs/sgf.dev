@@ -69,11 +69,11 @@
 						data-selected={filter.active || undefined}
 						href={filter.href}
 						aria-label={filter.active ? `Remove ${filter.name}` : undefined}
-						class="h-auto min-h-[30px] px-5 leading-normal max-sm:leading-5"
+						class="h-auto min-h-[30px] leading-normal *:px-5 max-sm:leading-5"
 					>
 						{filter.name}
 						{#if filter.active}
-							<span class="translate-x-[9px] font-icon" aria-hidden="true">&#xf00d;</span>
+							<span class="-mr-[9px] ml-[9px] font-icon" aria-hidden="true">&#xf00d;</span>
 						{/if}
 					</Button>
 				</li>

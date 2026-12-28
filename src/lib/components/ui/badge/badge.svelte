@@ -50,5 +50,9 @@
 	)}
 	{...restProps}
 >
-	{@render children?.()}
+	{#if href}
+		<span>{@render children?.()}</span>
+	{:else}
+		{@render children?.()}
+	{/if}
 </svelte:element>
