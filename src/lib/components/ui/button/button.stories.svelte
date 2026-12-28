@@ -1,6 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
 	import { expect } from 'storybook/test';
+	import { checkButton, checkFocus } from '../../../../../tests/storybook/hover-contrast.ts';
 	import { Button } from './index.ts';
 
 	const { Story } = defineMeta({ title: 'UI/Button', component: Button });
@@ -33,9 +34,13 @@
 		await expect(save).toHaveAttribute('type', 'submit');
 		await expect(save).toBeDisabled();
 
+		for (const link of canvas.getAllByRole('link')) {
+			await checkButton(link);
+		}
+
 		profile.focus();
 		await userEvent.tab();
-		await expect(join).toHaveFocus();
+		await checkFocus(join);
 	}}
 >
 	<div class="flex flex-wrap items-center gap-4 p-6">

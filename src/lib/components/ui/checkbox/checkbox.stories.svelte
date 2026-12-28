@@ -1,9 +1,11 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
 	import { expect } from 'storybook/test';
+	import { checkFocus, checkHover } from '../../../../../tests/storybook/hover-contrast.ts';
 	import { Checkbox } from './index.ts';
 
 	const { Story } = defineMeta({ title: 'UI/Checkbox', component: Checkbox });
+	const sky = 'rgb(53, 118, 170)';
 </script>
 
 <Story
@@ -17,11 +19,28 @@
 		await expect(javascript).toBeChecked();
 		await expect(linux).not.toBeChecked();
 
+		for (const checkbox of [javascript, linux]) {
+			await checkHover(checkbox, async (hovered) => {
+				await expect(checkbox.querySelector('rect')).toHaveStyle({
+					stroke: sky,
+					strokeWidth: '2px'
+				});
+				const mark = checkbox.querySelector('polygon');
+				if (checkbox === javascript) {
+					await expect(mark).toHaveStyle({ fill: sky });
+				} else {
+					await expect(mark).toBeNull();
+				}
+				await expect(getComputedStyle(checkbox, '::before').opacity).toBe(hovered ? '1' : '0');
+			});
+		}
+
 		await userEvent.click(canvas.getByText('Linux'));
 		await expect(linux).toBeChecked();
 		await expect(new FormData(form).getAll('skill')).toEqual(['javascript', 'linux']);
 
 		javascript.focus();
+		await checkFocus(javascript);
 		await userEvent.keyboard(' ');
 		await expect(javascript).not.toBeChecked();
 		await expect(new FormData(form).getAll('skill')).toEqual(['linux']);
@@ -43,7 +62,14 @@
 	</form>
 </Story>
 
-<Story name="Mixed selection" args={{ indeterminate: true, checked: false, disabled: false }}>
+<Story
+	name="Mixed selection"
+	args={{ indeterminate: true, checked: false, disabled: false }}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByRole('checkbox')).toBePartiallyChecked();
+		await expect(canvas.getByText('\uf068')).toHaveStyle({ color: sky });
+	}}
+>
 	{#snippet template(args)}
 		<div class="flex items-start p-6 text-black">
 			<Checkbox {...args} id="skills" />

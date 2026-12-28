@@ -1,5 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
+	import { checkButton } from '../../../../tests/storybook/hover-contrast.ts';
 	import { expect, fn, spyOn, waitFor, within } from 'storybook/test';
 	import { confirmation, signupError } from '#lib/newsletter.ts';
 	import NewsletterSignup from './NewsletterSignup.svelte';
@@ -36,6 +37,7 @@
 		const intercept = interceptSignup(submit);
 		try {
 			const button = canvas.getByRole('button', { name: 'Sign Up' });
+			await checkButton(button);
 			await userEvent.type(canvas.getByRole('textbox', { name: 'Email' }), 'richard@');
 			await userEvent.click(button);
 
@@ -45,6 +47,7 @@
 
 			const ok = within(dialog).getByRole('button', { name: 'OK' });
 			await waitFor(() => expect(ok).toHaveFocus());
+			await checkButton(ok);
 			await userEvent.tab();
 			await expect(ok).toHaveFocus();
 			await userEvent.keyboard('{Enter}');
