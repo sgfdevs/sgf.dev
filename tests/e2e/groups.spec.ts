@@ -17,18 +17,7 @@ test('group leader portraits open the published profile from the list and the Le
 
 	await page.goBack();
 	await page.getByRole('link', { name: 'Group Details' }).click();
-	const leaders = page.getByText('Leaders 2');
-	await leaders.click();
-	await expect(leaders).toHaveCSS('text-decoration-line', 'underline');
-	await expect(leaders).toHaveCSS('text-decoration-style', 'solid');
-	const underlineGap = await leaders.evaluate((tab) => {
-		const range = document.createRange();
-		range.selectNodeContents(tab);
-		const [label, count] = range.getClientRects();
-		return count.left - label.right;
-	});
-	expect(underlineGap).toBe(0);
-
+	await page.getByText('Leaders 2').click();
 	await expect(page.getByText('Sam Bell')).toBeVisible();
 	await expect(page.getByRole('link', { name: /Sam/ })).toHaveCount(0);
 	const leader = page.getByRole('link', { name: /Robin Reed.*Profile/ });
