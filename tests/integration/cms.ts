@@ -65,6 +65,7 @@ const handbook = {
 					content: [
 						'[![](/media/badge.svg)](/club/)',
 						'[**![](/media/badge.svg)**](https://events.example.test/meet/?date=today#schedule)',
+						'[![](/media/badge.svg)](local/?day=today#agenda)',
 						'[![News](/media/badge.svg)](/news/)',
 						'[![](/media/badge.svg "Gallery")](/gallery/)',
 						'[![](/media/badge.svg) Team](/team/)',
@@ -206,6 +207,12 @@ const presentation = {
 const pages = [
 	home,
 	handbook,
+	{
+		...handbook,
+		id: crypto.randomUUID(),
+		name: 'Club handbook',
+		route: { path: '/other/', startItem }
+	},
 	company,
 	job,
 	{

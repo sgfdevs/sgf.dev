@@ -201,6 +201,19 @@ test('names only unlabeled Markdown image links and skips empty anchors', async 
 	await expect(target).not.toHaveAttribute('href');
 });
 
+test('relative image links follow client navigation between pages with shared Markdown', async ({
+	page
+}) => {
+	await page.goto('/other/');
+	const imageLink = page.locator('main a[href="local/?day=today#agenda"]');
+	await expect(imageLink).toHaveAccessibleName('/other/local/');
+
+	await page.getByRole('link', { name: 'Handbook', exact: true }).click();
+	await expect(page).toHaveURL('/handbook/');
+	await expect(imageLink).toHaveJSProperty('pathname', '/handbook/local/');
+	await expect(imageLink).toHaveAccessibleName('/handbook/local/');
+});
+
 test('a linked block underlines each line and outlines the wrapped heading on focus', async ({
 	page
 }) => {

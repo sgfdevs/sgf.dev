@@ -1,3 +1,5 @@
+import { page } from '$app/state';
+
 function hasText(value: string | null) {
 	return /[^\s\u200B]/u.test(value ?? '');
 }
@@ -37,11 +39,13 @@ export function prepareMarkdownLink(link: HTMLAnchorElement) {
 		return;
 	}
 
-	const url = URL.parse(href, document.baseURI);
+	const url = URL.parse(href, page.url.href);
 	if (!url || (url.protocol !== 'http:' && url.protocol !== 'https:')) {
 		return;
 	}
-	link.ariaLabel = url.origin === location.origin ? url.pathname : url.origin + url.pathname;
+	const label = url.origin === page.url.origin ? url.pathname : url.origin + url.pathname;
+	link.ariaLabel = label;
+	return label;
 }
 
 export function markdownLinks(html: string) {
@@ -50,8 +54,20 @@ export function markdownLinks(html: string) {
 	}
 
 	return (container: HTMLElement) => {
+		const destinations = new Map<HTMLAnchorElement, string>();
 		for (const link of container.querySelectorAll<HTMLAnchorElement>('a[href]')) {
-			prepareMarkdownLink(link);
+			const label = prepareMarkdownLink(link);
+			if (label) {
+				destinations.set(link, label);
+			}
 		}
+
+		return () => {
+			for (const [link, label] of destinations) {
+				if (link.ariaLabel === label) {
+					link.ariaLabel = null;
+				}
+			}
+		};
 	};
 }
