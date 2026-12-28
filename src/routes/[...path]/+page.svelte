@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { getAccount } from '#lib/account.ts';
 	import Leadership from '#lib/components/editorial/Leadership.svelte';
@@ -13,8 +14,7 @@
 	import Groups from '#lib/components/groups/Groups.svelte';
 	import Jobs from '#lib/components/jobs/Jobs.svelte';
 	import MemberProfile from '#lib/components/members/MemberProfile.svelte';
-	import AccountForm from './account/AccountForm.svelte';
-	import ProfileForm from './account/ProfileForm.svelte';
+	import AccountPage from './account/AccountPage.svelte';
 	import PageBlocks from './blocks/PageBlocks.svelte';
 	import type { PageProps } from './$types';
 
@@ -64,20 +64,28 @@
 {:else if data.account}
 	{const attempt = $derived(form?.kind === data.account.kind ? form : null)}
 	{#key page.url.pathname + page.url.search}
-		<AccountForm account={data.account} links={data.accountLinks} {attempt} />
+		<AccountPage account={data.account} links={data.accountLinks} {attempt} />
 	{/key}
 {:else if data.contentType === 'profile'}
 	{#if data.profileEditor && account.unavailable}
 		<p class="mx-auto w-full max-w-site" role="alert">Accounts are temporarily unavailable</p>
-	{:else if data.profileEditor && account.current?.profile && account.current.requestToken}
-		{#key account.current.profile}
-			<ProfileForm
-				profile={account.current.profile}
-				publishedHref={data.accountLinks.profile}
-				requestToken={account.current.requestToken}
-				errors={form?.kind === 'profile' ? form.errors : undefined}
-			/>
-		{/key}
+	{:else if browser && data.profileEditor}
+		{#await import('./account/ProfileForm.svelte') then { default: ProfileForm }}
+			{#if account.current?.profile && account.current.requestToken}
+				{#key account.current.profile}
+					<ProfileForm
+						profile={account.current.profile}
+						publishedHref={data.accountLinks.profile}
+						requestToken={account.current.requestToken}
+						errors={form?.kind === 'profile' ? form.errors : undefined}
+					/>
+				{/key}
+			{/if}
+		{:catch}
+			{#if account.current?.profile && account.current.requestToken}
+				<p class="mx-auto w-full max-w-site" role="alert">Accounts are temporarily unavailable</p>
+			{/if}
+		{/await}
 	{/if}
 {:else if data.contentType === 'directory'}
 	<Directory directory={data.directory} />

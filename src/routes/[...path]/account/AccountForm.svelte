@@ -2,25 +2,29 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { beforeNavigate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
+	import type { Snippet } from 'svelte';
 	import { getAccount } from '#lib/account.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Field as FormField, FieldError } from '#lib/components/ui/field/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import type { ActionData, PageData } from '../$types';
+	import type { PageData } from '../$types';
 	import { actionSearch } from './action-search.ts';
 	import ChallengeHelp from './ChallengeHelp.svelte';
 	import { fieldError, fields, labels, type AccountKind, type Field } from './validation.ts';
-	import './forms.css';
 
 	let {
 		account,
 		links,
-		attempt
+		errors,
+		summary,
+		backToLogin
 	}: {
 		account: NonNullable<PageData['account']>;
 		links: PageData['accountLinks'];
-		attempt: Extract<ActionData, { kind: AccountKind }> | null;
+		errors?: Record<string, string[]>;
+		summary: Snippet;
+		backToLogin: Snippet;
 	} = $props();
 
 	const submitLabels = {
@@ -37,7 +41,6 @@
 
 	const context = getAccount();
 	const requestToken = $derived(context.current?.requestToken);
-	const message = $derived(context.current?.message);
 	const kind = $derived(account.kind);
 	const hints = $derived({
 		FirstName: { placeholder: 'Your first name', autocomplete: 'given-name' },
@@ -55,10 +58,6 @@
 		ChallengeQuestion: { placeholder: 'Three-letter airport code', autocomplete: 'off' }
 	} as const);
 
-	const errors = $derived(attempt?.errors);
-	const summaryErrors = $derived(
-		account.invalidLink && errors ? Object.values(errors).flat() : errors?.['']
-	);
 	let messages: Partial<Record<Field, string>> = $derived(
 		Object.fromEntries(fields[kind].map((name) => [name, errors?.[name]?.[0]]))
 	);
@@ -152,148 +151,76 @@
 	};
 </script>
 
-{#snippet summary()}
-	{#if summaryErrors?.length}
-		<ul class="validation-summary-errors font-bold text-[#f00]" role="alert">
-			{#each summaryErrors as error}
-				<li>{error}</li>
-			{/each}
-		</ul>
+<form
+	method="post"
+	action={actionSearch(kind, page.url, links[kind])}
+	novalidate
+	{@attach enhance(submit)}
+	{@attach () => abortPending}
+>
+	{#if requestToken}
+		<input type="hidden" name="__RequestVerificationToken" value={requestToken} />
 	{/if}
-{/snippet}
-
-{#snippet backToLogin()}
-	{#if links.login}
-		<p><a href={links.login}>Back to login</a></p>
+	{#if kind === 'login' || kind === 'resetPassword'}
+		{@render summary()}
 	{/if}
-{/snippet}
-
-<div class="site-container">
-	{#if kind === 'login'}
-		{#if message === 'reset'}
-			<p class="my-[1em]" role="status">Your password has been updated. Please log in.</p>
-		{:else}
-			<div class="mt-[1em]"></div>
-		{/if}
+	{#if kind === 'resetPassword'}
+		<input type="hidden" name="MemberId" value={page.url.searchParams.get('memberId')} />
+		<input type="hidden" name="Token" value={page.url.searchParams.get('token')} />
 	{/if}
-	<div class="account-form mx-auto max-w-[675px] [&_p_a]:link-sweep">
-		{#if kind === 'register'}
-			<header class="mb-[1.5em]">
-				<h1 class="mt-[0.67em] text-[2em]">Get started with your account</h1>
-				<p>
-					Meet your peers. Engage with experts. Iron sharpening iron, you get it. Do it all with a
-					membership to Springfield Devs.
-					{#if links.login}
-						Already have an account? <a href={links.login}>Log in</a>
-					{/if}
-				</p>
-				{@render summary()}
-			</header>
-		{:else if message === 'recovered'}
-			<header class="mb-[1.5em]" role="status">
-				<h1 class="mt-[0.67em] text-[2em]">Check your email</h1>
-				<p>If an account exists for that email, we sent a reset link.</p>
-				{@render backToLogin()}
-			</header>
-		{:else if kind === 'forgottenPassword'}
-			<header class="mb-[1.5em]">
-				<h1 class="mt-[0.67em] text-[2em]">Forgot your password?</h1>
-				<p>Enter the email address tied to your account and we will send you a reset link.</p>
-				{@render summary()}
-			</header>
-		{:else if kind === 'resetPassword'}
-			<header class="mb-[1.5em]">
-				<h1 class="mt-[0.67em] text-[2em]">Reset your password</h1>
-				<p>Choose a new password for your Springfield Devs account.</p>
-			</header>
-		{/if}
-
-		{#if account.invalidLink}
-			{#if errors}
-				{@render summary()}
+	{#each fields[kind] as name}
+		{const id = $derived(kind === 'login' ? name.toLowerCase() : name)}
+		{const type = $derived(inputTypes[name] ?? 'text')}
+		<FormField data-invalid={!!messages[name]}>
+			{#if name === 'ChallengeQuestion'}
+				<div class="label">
+					<Label for={id} style="display: inline">
+						Null Check
+						<span class="font-light">(What is the Springfield, MO Airport Code?)</span>
+					</Label>
+					<ChallengeHelp />
+				</div>
 			{:else}
-				<p>This reset link is invalid or has expired.</p>
+				<Label for={id}>{labels[name]}</Label>
 			{/if}
-			{#if links.forgottenPassword}
-				<p><a href={links.forgottenPassword}>Request a new reset link</a></p>
-			{/if}
-		{:else if message !== 'recovered' && context.unavailable}
-			<p role="alert">Accounts are temporarily unavailable</p>
-		{:else if message !== 'recovered' && context.current}
-			<form
-				method="post"
-				action={actionSearch(kind, page.url, links[kind])}
-				novalidate
-				{@attach enhance(submit)}
-				{@attach () => abortPending}
-			>
-				{#if requestToken}
-					<input type="hidden" name="__RequestVerificationToken" value={requestToken} />
+			<Input
+				{id}
+				{name}
+				{type}
+				{...hints[name]}
+				maxlength={kind === 'login' && type === 'password' ? 256 : undefined}
+				required
+				aria-invalid={!!messages[name]}
+				aria-describedby="{id}-error"
+				onblur={(event) => leaveField(name, event.currentTarget)}
+				oninput={(event) => checkField(name, event.currentTarget)}
+			/>
+			<FieldError id="{id}-error" aria-live="polite">
+				{messages[name] ?? ''}
+			</FieldError>
+		</FormField>
+	{/each}
+	<footer class="flex items-start">
+		<Button type="submit" disabled={!requestToken || account.disabled || !!pending}>
+			{submitLabels[kind]}
+		</Button>
+		{#if kind === 'register'}
+			<p>
+				By clicking the "get started" button, you are creating a Springfield Devs account, and you
+				agree to Springfield Devs
+				{#if account.codeOfConduct}
+					<a href={account.codeOfConduct} target="_blank" rel="noopener">Code of Conduct</a>.
+				{:else}
+					Code of Conduct.
 				{/if}
-				{#if kind === 'login' || kind === 'resetPassword'}
-					{@render summary()}
-				{/if}
-				{#if kind === 'resetPassword'}
-					<input type="hidden" name="MemberId" value={page.url.searchParams.get('memberId')} />
-					<input type="hidden" name="Token" value={page.url.searchParams.get('token')} />
-				{/if}
-				{#each fields[kind] as name}
-					{const id = $derived(kind === 'login' ? name.toLowerCase() : name)}
-					{const type = $derived(inputTypes[name] ?? 'text')}
-					<FormField data-invalid={!!messages[name]}>
-						{#if name === 'ChallengeQuestion'}
-							<div class="label">
-								<Label for={id} style="display: inline">
-									Null Check
-									<span class="font-light">(What is the Springfield, MO Airport Code?)</span>
-								</Label>
-								<ChallengeHelp />
-							</div>
-						{:else}
-							<Label for={id}>{labels[name]}</Label>
-						{/if}
-						<Input
-							{id}
-							{name}
-							{type}
-							{...hints[name]}
-							maxlength={kind === 'login' && type === 'password' ? 256 : undefined}
-							required
-							aria-invalid={!!messages[name]}
-							aria-describedby="{id}-error"
-							onblur={(event) => leaveField(name, event.currentTarget)}
-							oninput={(event) => checkField(name, event.currentTarget)}
-						/>
-						<FieldError id="{id}-error" aria-live="polite">
-							{messages[name] ?? ''}
-						</FieldError>
-					</FormField>
-				{/each}
-				<footer class="flex items-start">
-					<Button type="submit" disabled={!requestToken || account.disabled || !!pending}>
-						{submitLabels[kind]}
-					</Button>
-					{#if kind === 'register'}
-						<p>
-							By clicking the "get started" button, you are creating a Springfield Devs account, and
-							you agree to Springfield Devs
-							{#if account.codeOfConduct}
-								<a href={account.codeOfConduct} target="_blank" rel="noopener">Code of Conduct</a>.
-							{:else}
-								Code of Conduct.
-							{/if}
-						</p>
-					{:else if kind !== 'login'}
-						{@render backToLogin()}
-					{/if}
-				</footer>
-				{#if kind === 'login' && links.forgottenPassword}
-					<footer class="mt-[25px] flex">
-						<p><a href={links.forgottenPassword}>Forgot your password?</a></p>
-					</footer>
-				{/if}
-			</form>
+			</p>
+		{:else if kind !== 'login'}
+			{@render backToLogin()}
 		{/if}
-	</div>
-	<div class="mt-[75px]"></div>
-</div>
+	</footer>
+	{#if kind === 'login' && links.forgottenPassword}
+		<footer class="mt-[25px] flex">
+			<p><a href={links.forgottenPassword}>Forgot your password?</a></p>
+		</footer>
+	{/if}
+</form>
