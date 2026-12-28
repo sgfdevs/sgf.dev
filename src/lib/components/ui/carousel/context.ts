@@ -33,5 +33,9 @@ export type EmblaContext = EmblaCarouselConfig & {
 
 export const [getEmblaContext, setEmblaContext] = createContext<EmblaContext>();
 
-export const controlClass =
-	'absolute z-10 flex touch-manipulation items-center justify-center from-[#ffffffe6] via-[#ffffffb3] via-70% to-[#ffffff66] text-navy backdrop-blur-[2px] transition-opacity duration-250 ease-[ease]';
+export const controlClass = [
+	'absolute z-10 flex touch-manipulation items-center justify-center text-navy',
+	'from-[#ffffffe6] via-[#ffffffb3] via-70% to-[#ffffff66] backdrop-blur-[2px]',
+	'motion-safe:transition-opacity motion-safe:duration-250 motion-safe:ease-[ease]',
+	'before:absolute before:size-9 before:rounded-full enabled:not-aria-disabled:hover:before:outline focus-visible:-outline-offset-4'
+];

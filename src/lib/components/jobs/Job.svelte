@@ -15,7 +15,9 @@
 	{@html job.description}
 </div>
 <div>
-	<a href={job.applyUrl} target="_blank" rel="noopener" class={buttonVariants()}>Apply Now</a>
+	<a data-slot="button" href={job.applyUrl} target="_blank" rel="noopener" class={buttonVariants()}>
+		Apply Now
+	</a>
 </div>
 {#if job.skills}
 	<div class="my-[50px]">

@@ -185,6 +185,17 @@
 			letter-spacing: normal;
 		}
 
+		@media (hover: hover) {
+			.editor-toolbar button:enabled:hover:not(:focus-visible) {
+				outline: 1px solid var(--color-navy);
+				outline-offset: -1px;
+			}
+		}
+
+		.editor-toolbar button:focus-visible {
+			outline-offset: -2px;
+		}
+
 		.editor-toolbar.disabled-for-preview button:not(.no-disable) {
 			opacity: 1;
 			background: white;

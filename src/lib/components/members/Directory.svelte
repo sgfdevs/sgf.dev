@@ -31,13 +31,7 @@
 				<strong class="font-bold">{directory.total}</strong> Members
 			</span>
 			{#if directory.registerUrl}
-				<Button
-					href={directory.registerUrl}
-					variant="outline"
-					class="text-white focus-visible:outline-white"
-				>
-					Join Us
-				</Button>
+				<Button href={directory.registerUrl} variant="outline-light">Join Us</Button>
 			{/if}
 		</section>
 	</header>
@@ -67,11 +61,12 @@
 						href={filter.href}
 						aria-label={filter.active ? `Remove ${filter.name}` : undefined}
 						class={[
-							'flex min-h-[30px] items-center rounded-button border border-[#d8d8d8] px-5 text-[14px] font-semibold transition-all duration-250 hover:border-sky-blue max-sm:leading-5 max-sm:wrap-anywhere sm:h-[30px]',
-							filter.active ? 'bg-sky-blue text-white' : 'text-black hover:text-sky-blue'
+							'group flex min-h-[30px] items-center rounded-button border border-[#d8d8d8] px-5 text-[14px] font-semibold max-sm:leading-5 max-sm:wrap-anywhere sm:h-[30px]',
+							'hover:border-navy hover:bg-navy hover:text-white motion-safe:transition-colors motion-safe:duration-175 motion-safe:ease-out',
+							filter.active ? 'bg-sky-blue text-white' : 'text-black'
 						]}
 					>
-						{filter.name}
+						<span class="underline-offset-3 group-hover:underline">{filter.name}</span>
 						{#if filter.active}
 							<span class="translate-x-[9px] font-icon" aria-hidden="true">&#xf00d;</span>
 						{/if}

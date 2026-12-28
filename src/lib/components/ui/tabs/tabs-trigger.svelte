@@ -13,7 +13,8 @@
 	bind:ref
 	data-slot="tabs-trigger"
 	class={cn(
-		'px-[30px] py-5 text-left font-bold text-[#6e6d7a] transition-colors duration-100 focus:z-1 disabled:opacity-50 data-[state=active]:text-inherit',
+		'px-[30px] py-5 text-left font-bold text-[#6e6d7a] disabled:opacity-50 data-[state=active]:text-inherit motion-safe:transition-[color] motion-safe:duration-100',
+		'decoration-2 underline-offset-4 focus-visible:z-1 focus-visible:-outline-offset-4 enabled:hover:underline',
 		className
 	)}
 	{...restProps}
