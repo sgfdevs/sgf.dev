@@ -18,6 +18,7 @@
 </script>
 
 <script lang="ts">
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
 	import { cn, type WithElementRef } from '#lib/utils.ts';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 
@@ -39,8 +40,12 @@
 	data-slot="badge"
 	{href}
 	class={cn(
-		badgeVariants({ variant }),
-		href && 'action-pill pill-fill -outline-offset-4',
+		href
+			? [
+					buttonVariants({ variant: 'outline' }),
+					'skill-link -outline-offset-4 focus-visible:transition-none focus-visible:hover:outline-white'
+				]
+			: badgeVariants({ variant }),
 		className
 	)}
 	{...restProps}

@@ -37,7 +37,7 @@
 			</dl>
 			{#if sponsorshipUrl}
 				<footer class="mt-auto">
-					<Button href={sponsorshipUrl} variant="outline-black">Become a Sponsor</Button>
+					<Button href={sponsorshipUrl} variant="outline">Become a Sponsor</Button>
 				</footer>
 			{/if}
 		</div>

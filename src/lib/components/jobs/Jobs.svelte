@@ -15,7 +15,9 @@
 <div
 	class="rounded-card bg-navy px-[calc(var(--spacing-site-edge)+46px)] py-[30px] max-[400px]:px-6"
 >
-	<header class="mb-[14px] flex flex-col justify-between gap-y-[14px] text-white sm:flex-row">
+	<header
+		class="buttons-on-navy mb-[14px] flex flex-col justify-between gap-y-[14px] text-white sm:flex-row"
+	>
 		<section>
 			<img class="inline align-baseline" src="/images/headlines/jobs.svg" alt="Jobs" />
 			<span class="max-sm:block sm:relative sm:-top-0.5 sm:left-[5px]">
@@ -29,7 +31,7 @@
 				<strong class="font-bold">{jobs.length}</strong> Jobs
 			</span>
 			{#if sponsorshipUrl}
-				<Button href={sponsorshipUrl} variant="outline-light">Post a Job</Button>
+				<Button href={sponsorshipUrl} variant="outline">Post a Job</Button>
 			{/if}
 		</section>
 	</header>

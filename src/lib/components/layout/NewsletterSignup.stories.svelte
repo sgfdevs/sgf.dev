@@ -7,10 +7,7 @@
 	const { Story } = defineMeta({
 		title: 'Site/Newsletter signup',
 		component: NewsletterSignup,
-		render: template,
-		parameters: {
-			a11y: { options: { rules: { 'color-contrast': { enabled: false } } } }
-		}
+		render: template
 	});
 
 	function interceptSignup(submit: () => Promise<Response>) {
