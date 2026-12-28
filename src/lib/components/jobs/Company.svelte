@@ -55,7 +55,7 @@
 			class="flex w-full flex-wrap md:flex-nowrap lg:order-2 lg:w-[33%] lg:flex-col lg:flex-wrap"
 		>
 			<div
-				class="flex min-h-40 w-full flex-row-reverse flex-wrap items-start gap-x-2 rounded-4xl bg-divider p-8 wrap-anywhere md:order-2 lg:order-none"
+				class="flex min-h-40 w-full flex-row-reverse flex-wrap items-start gap-x-2 rounded-4xl bg-divider p-8 wrap-anywhere md:order-2 md:max-lg:self-start lg:order-none"
 			>
 				{#if company.foundingSponsor}
 					<div
