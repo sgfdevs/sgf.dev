@@ -16,14 +16,18 @@
 	);
 </script>
 
-<div class="rounded-card bg-navy px-[calc(var(--spacing-site-edge)+46px)] py-[30px]">
-	<header class="mb-[14px] flex justify-between text-white">
+<div
+	class="rounded-card bg-navy px-[calc(var(--spacing-site-edge)+46px)] py-[30px] max-[400px]:px-6"
+>
+	<header class="mb-[14px] flex flex-col justify-between gap-y-[14px] text-white sm:flex-row">
 		<section>
 			<img class="inline align-baseline" src="/images/headlines/directory.svg" alt="Directory" />
-			<span>Find the Best Agencies and Professionals</span>
+			<span class="max-sm:block">Find the Best Agencies and Professionals</span>
 		</section>
-		<section class="flex items-end">
-			<span class="mr-[14px] -translate-y-[5px] font-light">
+		<section
+			class="flex shrink-0 flex-wrap items-center justify-between gap-y-2 whitespace-nowrap sm:items-end"
+		>
+			<span class="mr-[14px] font-light sm:-translate-y-[5px]">
 				<strong class="font-bold">{directory.total}</strong> Members
 			</span>
 			{#if directory.registerUrl}
@@ -63,7 +67,7 @@
 						href={filter.href}
 						aria-label={filter.active ? `Remove ${filter.name}` : undefined}
 						class={[
-							'flex h-[30px] items-center rounded-button border border-[#d8d8d8] px-5 text-[14px] font-semibold transition-all duration-250 hover:border-sky-blue',
+							'flex min-h-[30px] items-center rounded-button border border-[#d8d8d8] px-5 text-[14px] font-semibold transition-all duration-250 hover:border-sky-blue max-sm:leading-5 max-sm:wrap-anywhere sm:h-[30px]',
 							filter.active ? 'bg-sky-blue text-white' : 'text-black hover:text-sky-blue'
 						]}
 					>
