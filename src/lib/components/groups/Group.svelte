@@ -123,7 +123,7 @@
 							<Card.Root>
 								<Card.Image
 									square
-									src={talk.primary.image ?? '/images/pipey.jpg'}
+									src={talk.primary.image}
 									alt={talk.primary.name}
 									tags={talk.primary.tags}
 								/>

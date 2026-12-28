@@ -2,7 +2,7 @@ import type {
 	ApiBlockListModelOutput,
 	IApiContentModelOutput
 } from '#lib/server/api/generated/delivery.schemas.ts';
-import { imageSource, mediaUrl } from '#lib/server/media.ts';
+import { portraitUrl } from '#lib/server/media.ts';
 
 export function upcomingEvents(items: IApiContentModelOutput[], now = Temporal.Now.instant()) {
 	const localTime = now.toZonedDateTimeISO('America/Chicago').toPlainDateTime();
@@ -24,11 +24,11 @@ export function presenters(blocks: ApiBlockListModelOutput | null | undefined) {
 	for (const { content } of blocks?.items ?? []) {
 		if (content.contentType === 'presenterPicker' && content.properties?.member) {
 			const { name, imageUrl, tags, username } = content.properties.member;
-			people.push({ name, image: mediaUrl(imageUrl), tags, username });
+			people.push({ name, image: portraitUrl(imageUrl), tags, username });
 		} else if (content.contentType === 'nonMemberPresenter') {
 			people.push({
 				name: content.properties?.presenterName ?? 'Presenter',
-				image: imageSource(content.properties?.profileImage?.[0])?.src,
+				image: portraitUrl(content.properties?.profileImage?.[0]),
 				tags: []
 			});
 		}

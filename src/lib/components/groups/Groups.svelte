@@ -38,7 +38,7 @@
 								{#snippet portrait()}
 									<img
 										class="inline size-24 rounded-card object-cover align-baseline grayscale"
-										src={leader.image ?? '/images/pipey.jpg'}
+										src={leader.image}
 										alt={leader.name}
 									/>
 									<span class="block text-[14px] leading-[21px] font-bold text-[#153558]">

@@ -7,7 +7,7 @@ import type {
 	DirectoryResponseOutput,
 	DirectoryResultOutput
 } from '#lib/server/api/generated/members.schemas.ts';
-import { mediaUrl } from '#lib/server/media.ts';
+import { portraitUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { selectedSkills } from '#lib/directory-filters.ts';
 import { profileHref } from './profile-links.ts';
@@ -33,7 +33,7 @@ function memberCard(member: DirectoryResultOutput, profile: IApiContentModelOutp
 	return {
 		name,
 		location,
-		image: mediaUrl(image) ?? '/images/pipey.jpg',
+		image: portraitUrl(image),
 		href: profileHref(profile?.route, username),
 		tags
 	};

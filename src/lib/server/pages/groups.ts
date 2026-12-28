@@ -6,7 +6,7 @@ import type {
 	PresentationContentResponseModelOutput
 } from '#lib/server/api/generated/delivery.schemas.ts';
 import { renderMarkdown } from '#lib/server/content-html.ts';
-import { imageSource, mediaUrl } from '#lib/server/media.ts';
+import { imageSource, portraitUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
 import { loadProfileRoot } from './profile.ts';
 import { profileHref } from './profile-links.ts';
@@ -43,7 +43,7 @@ export async function groupListing(page: GroupsContentResponseModelOutput, hostG
 			leaders: props?.leaders?.map(({ name, imageUrl, firstName, lastName, username }) => ({
 				name,
 				href: profileHref(profile, username),
-				image: mediaUrl(imageUrl),
+				image: portraitUrl(imageUrl),
 				label: `${firstName ?? ''} ${lastName?.trim() ? lastName[0] + '.' : ''}`
 			}))
 		};
@@ -130,7 +130,7 @@ export async function groupDetails(group: GroupContentResponseModelOutput) {
 		leaders: (props?.leaders ?? []).map(({ name, city, state, imageUrl, tags, username }) => ({
 			name,
 			href: profileHref(profile, username),
-			image: mediaUrl(imageUrl) ?? '/images/pipey.jpg',
+			image: portraitUrl(imageUrl),
 			location: `${city ?? ''}, ${state ?? ''}`,
 			tags
 		}))
