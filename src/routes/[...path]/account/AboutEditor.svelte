@@ -393,6 +393,27 @@
 			content: '\f059';
 		}
 
+		@media (forced-colors: none) {
+			.cm-s-easymde .cm-link {
+				color: var(--color-sky-on-light);
+			}
+
+			.cm-link.cm-comment:not(.CodeMirror-selectedtext) {
+				background: var(--color-card);
+			}
+
+			.cm-s-easymde .cm-url,
+			.cm-link.CodeMirror-selectedtext {
+				color: var(--color-navy);
+			}
+
+			.cm-link::selection,
+			.cm-url::selection {
+				background: var(--color-navy);
+				color: white;
+			}
+		}
+
 		.cm-header-1 {
 			font-size: 200%;
 			line-height: 200%;
