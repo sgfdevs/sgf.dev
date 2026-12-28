@@ -237,7 +237,7 @@
 		{@render textField('YouTubeUrl', 'YouTube URL', profile.youTubeUrl, profileUrlHint)}
 
 		<footer class="flex">
-			<Button type="submit" size="lg" disabled={!!pending}>Save</Button>
+			<Button type="submit" disabled={!!pending}>Save</Button>
 		</footer>
 	</form>
 	<div class="mt-[75px]"></div>

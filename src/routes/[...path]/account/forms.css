@@ -41,8 +41,7 @@
 	}
 
 	input,
-	textarea,
-	button[type='submit'] {
+	textarea {
 		font-family: sans-serif;
 		line-height: normal;
 	}
@@ -71,7 +70,5 @@
 	footer button[type='submit'] {
 		flex-shrink: 0;
 		margin-right: 25px;
-		text-transform: uppercase;
-		letter-spacing: 0.57px;
 	}
 }

@@ -11,7 +11,7 @@
 	args={{ variant: 'solid', size: 'default', disabled: false }}
 	argTypes={{
 		variant: { control: 'select', options: ['solid', 'outline'] },
-		size: { control: 'select', options: ['default', 'sm', 'lg', 'wide'] }
+		size: { control: 'select', options: ['default', 'sm', 'wide'] }
 	}}
 >
 	{#snippet template(args)}
@@ -41,7 +41,7 @@
 	<div class="flex flex-wrap items-center gap-4 p-6">
 		<Button href="#site">Visit Site</Button>
 		<Button href="#profile" variant="outline" size="sm">Profile</Button>
-		<Button type="submit" size="lg" disabled>Save</Button>
+		<Button type="submit" disabled>Save</Button>
 	</div>
 	<div class="buttons-on-navy flex flex-wrap gap-4 bg-navy p-6">
 		<Button href="#register" variant="outline">Join Us</Button>

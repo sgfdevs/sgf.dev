@@ -270,7 +270,7 @@
 					</FormField>
 				{/each}
 				<footer class="flex">
-					<Button type="submit" size="lg" disabled={!requestToken || account.disabled || !!pending}>
+					<Button type="submit" disabled={!requestToken || account.disabled || !!pending}>
 						{submitLabels[kind]}
 					</Button>
 					{#if kind === 'register'}

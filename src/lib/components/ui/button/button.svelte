@@ -13,7 +13,6 @@
 			size: {
 				default: 'h-10 rounded-button px-6',
 				sm: 'h-[30px] rounded-button px-[14px]',
-				lg: 'h-16 rounded-[33px] px-9 [@media(max-width:767px)]:px-6',
 				wide: 'h-10 rounded-button px-9 [@media(max-width:767px)]:px-6'
 			}
 		},
