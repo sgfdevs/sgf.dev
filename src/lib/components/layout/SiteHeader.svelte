@@ -70,7 +70,7 @@
 >
 	<a href={homeUrl} class="w-fit shrink-0 text-[15px]">
 		<img
-			class="inline align-baseline"
+			class="inline align-baseline forced-colors:bg-logo-backing"
 			src="/images/logo.svg"
 			alt={siteName}
 			width="124"

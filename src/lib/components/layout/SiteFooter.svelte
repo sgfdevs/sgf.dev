@@ -34,7 +34,7 @@
 		<div class="min-[1025px]:min-h-[270px]">
 			<a href={homeUrl} class="image-link block w-fit">
 				<img
-					class="inline max-w-none align-baseline"
+					class="inline max-w-none align-baseline forced-colors:bg-logo-backing"
 					src="/images/logo_short.svg"
 					alt={siteName}
 					width="112"
