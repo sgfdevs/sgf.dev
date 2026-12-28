@@ -3,6 +3,10 @@ import sanitizeHtml from 'sanitize-html';
 import { mediaUrl } from './media.ts';
 
 export function contentOptions(richText = false) {
+	// sanitize-html reports only direct media children, not images inside formatting tags.
+	const mediaCountsAtLinkStart: number[] = [];
+	let mediaCount = 0;
+
 	return {
 		allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
 		allowedAttributes: {
@@ -21,6 +25,7 @@ export function contentOptions(richText = false) {
 				};
 			},
 			a(tagName, attribs) {
+				mediaCountsAtLinkStart.push(mediaCount);
 				const href = attribs['href'];
 				if (href?.startsWith('/media/') || href?.startsWith('media/')) {
 					attribs['href'] = mediaUrl(href) ?? '';
@@ -31,11 +36,28 @@ export function contentOptions(richText = false) {
 				return { tagName, attribs };
 			}
 		},
-		exclusiveFilter({ tag, attribs }) {
-			if (richText && tag === 'a' && attribs['href']?.trim() === '#') {
+		exclusiveFilter({ tag, attribs, text }) {
+			if (tag === 'img' && !attribs['src']) {
+				return true;
+			}
+			if (tag === 'img' || tag === 'hr' || tag === 'iframe') {
+				mediaCount++;
+			}
+			if (tag !== 'a') {
+				return false;
+			}
+
+			const mediaAtStart = mediaCountsAtLinkStart.pop();
+			const href = attribs['href'];
+			if (richText && href?.trim() === '#') {
 				return 'excludeTag';
 			}
-			return tag === 'img' && !attribs['src'];
+
+			const empty = !text.trim() && mediaCount === mediaAtStart;
+			if (empty && href !== undefined && !attribs['name']) {
+				return 'excludeTag';
+			}
+			return false;
 		}
 	} satisfies sanitizeHtml.IOptions;
 }

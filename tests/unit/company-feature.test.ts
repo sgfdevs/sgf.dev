@@ -44,6 +44,18 @@ test('keeps privacy-enhanced YouTube and Vimeo players inside responsive embed w
 	}
 });
 
+test('keeps links around approved players and unwraps links left empty by rejected players', () => {
+	const player = '<iframe src="https://player.vimeo.com/video/123"></iframe>';
+	const featuredEmbed =
+		`<a href="/watch/"><div>${player}</div></a>` +
+		'<a href="/removed/"><em><iframe src="https://example.org/">unsafe</iframe></em></a>';
+
+	assert.equal(
+		companyFeature({ featuredEmbed }).embed,
+		`<a href="/watch/" data-sveltekit-reload="true"><div>${player}</div></a><em></em>`
+	);
+});
+
 test('uses the featured image for an empty embed or a rejected player in an empty wrapper', () => {
 	const rejected = [
 		'http://www.youtube.com/embed/abc',
