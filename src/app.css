@@ -280,7 +280,7 @@
 	}
 
 	.social-link {
-		@apply link-sweep;
+		@apply link-sweep focus-visible:relative;
 		transition-property: background-size, color;
 	}
 
