@@ -284,6 +284,7 @@
 	.inline-link,
 	.account-form p a[href],
 	.editorial a[href]:not([data-slot], .social-link) {
+		overflow-wrap: anywhere;
 		background:
 			linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat,
 			radial-gradient(circle closest-side, currentColor 99%, transparent) left bottom / 4px 2px
