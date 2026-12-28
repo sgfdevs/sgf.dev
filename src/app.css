@@ -124,6 +124,9 @@
 		a {
 			color: var(--color-sky-on-light);
 		}
+		a[href]:empty:not([name], [title]) {
+			display: none;
+		}
 		p,
 		pre,
 		ol,
