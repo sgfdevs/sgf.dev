@@ -89,7 +89,7 @@ test('Tab skips the covered editor and empty image links in preview', async ({ p
 
 	await page.getByRole('textbox', { name: 'About Text' }).press('Control+Home');
 	await page.keyboard.type(
-		'[![Missing](/fictional.png)](/missing/) [**![Missing](/fictional.png)**](/nested/) '
+		'[![Missing](/fictional.png)](/missing/) [**![Missing](/fictional.png)**](/nested/ "Nested") '
 	);
 	await preview.press('Enter');
 	await expect(preview).toHaveAttribute('aria-pressed', 'true');
