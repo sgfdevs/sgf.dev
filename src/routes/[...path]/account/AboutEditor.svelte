@@ -129,6 +129,12 @@
 			});
 
 			editor.codemirror.getInputField().setAttribute('aria-label', 'About Text');
+			editor.codemirror.addKeyMap({ Tab: false, 'Shift-Tab': false });
+
+			const buttons = textarea.parentElement?.querySelectorAll('.editor-toolbar button');
+			for (const button of buttons ?? []) {
+				button.removeAttribute('tabindex');
+			}
 
 			signal.addEventListener('abort', () => {
 				if (editor.isFullscreenActive()) {
@@ -187,6 +193,7 @@
 
 		.editor-toolbar.fullscreen {
 			overflow: auto hidden;
+			scroll-padding-inline: 30px;
 			white-space: nowrap;
 		}
 
