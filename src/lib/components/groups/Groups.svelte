@@ -35,8 +35,7 @@
 						<dt class="w-full shrink-0">Group Leaders</dt>
 						{#each group.leaders as leader}
 							<dd class="mr-4 last:mr-0">
-								<!-- svelte-ignore a11y_invalid_attribute (Razor links to the top of this page.) -->
-								<a class="text-sky-blue" href="#">
+								{#snippet portrait()}
 									<img
 										class="inline size-24 rounded-card object-cover align-baseline grayscale"
 										src={leader.image ?? '/images/pipey.jpg'}
@@ -45,7 +44,18 @@
 									<span class="block text-[14px] leading-[21px] font-bold text-[#153558]">
 										{leader.label}
 									</span>
-								</a>
+								{/snippet}
+								{#if leader.href}
+									<a
+										class="block rounded-t-card rounded-b-sm outline-offset-4 outline-navy hover:outline-2"
+										href={leader.href}
+										aria-label={leader.name}
+									>
+										{@render portrait()}
+									</a>
+								{:else}
+									{@render portrait()}
+								{/if}
 							</dd>
 						{/each}
 					</dl>

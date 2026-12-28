@@ -54,8 +54,51 @@ const accountPages = [
 		route: { path: '/choose/', startItem }
 	}
 ] as const;
+const groups = {
+	...contentDefaults,
+	id: crypto.randomUUID(),
+	contentType: 'groups',
+	name: 'Clubs',
+	route: { path: '/clubs/', startItem }
+};
+const leader = {
+	name: 'Robin Reed',
+	firstName: 'Robin',
+	lastName: 'Reed',
+	username: 'Robin7',
+	imageUrl: null,
+	city: 'River City',
+	state: 'MO',
+	jobTitle: null,
+	officerTitle: null,
+	officerBio: null,
+	tags: ['Volunteer']
+};
+const group = {
+	...contentDefaults,
+	id: crypto.randomUUID(),
+	contentType: 'group',
+	name: 'Go Club',
+	route: { path: '/clubs/go/', startItem },
+	properties: {
+		leaders: [
+			leader,
+			{ ...leader, name: 'Sam Bell', firstName: 'Sam', lastName: 'Bell', username: null }
+		]
+	}
+};
+const memberProfile = {
+	...contentDefaults,
+	id: crypto.randomUUID(),
+	contentType: 'memberProfile',
+	name: 'People',
+	route: { path: '/community/people/', queryString: '?lang=en', startItem }
+};
 const pages = [
 	...accountPages,
+	groups,
+	group,
+	memberProfile,
 	{
 		...contentDefaults,
 		id: crypto.randomUUID(),
@@ -145,6 +188,27 @@ export async function cmsReply(request: IncomingMessage) {
 		return Response.json({ requestToken });
 	}
 
+	if (request.url === '/api/members/Robin7') {
+		return Response.json({
+			name: leader.name,
+			displayName: leader.name,
+			jobTitle: null,
+			location: 'River City, MO',
+			image: '',
+			tags: leader.tags,
+			memberSince: null,
+			availableForWork: false,
+			websiteUrl: null,
+			twitterUrl: null,
+			linkedInUrl: null,
+			facebookUrl: null,
+			instagramUrl: null,
+			youTubeUrl: null,
+			aboutText: null,
+			skills: []
+		});
+	}
+
 	if (request.url === '/api/directory/filters/skills') {
 		return Response.json([{ id: 7, name: 'Go' }]);
 	}
@@ -173,6 +237,18 @@ export async function cmsReply(request: IncomingMessage) {
 			return Response.json({ items: accountPages, total: accountPages.length });
 		}
 
+		if (scope === `children:${groups.id}` && filter === 'contentType:group') {
+			return Response.json({ items: [group], total: 1 });
+		}
+
+		if (
+			scope === `descendants:${home.id}` &&
+			(filter === 'contentType:memberProfile' ||
+				filter === 'contentType:event,directory,memberProfile')
+		) {
+			return Response.json({ items: [memberProfile], total: 1 });
+		}
+
 		if (scope === `descendants:${home.id}` && filter === 'contentType:register,memberProfile') {
 			return Response.json({ items: [], total: 0 });
 		}
@@ -180,6 +256,9 @@ export async function cmsReply(request: IncomingMessage) {
 
 	if (pathname.startsWith(itemPrefix) && request.headers['start-item'] === home.id) {
 		const path = pathname.slice(itemPrefix.length);
+		if (path === encodeURIComponent('/community/people/Robin7/')) {
+			return new Response(null, { status: 404 });
+		}
 		if (path === encodeURIComponent('/absent/') || path === encodeURIComponent('/caf%C3%A9/')) {
 			return new Response(null, { status: 404 });
 		}
