@@ -68,7 +68,7 @@
 										'hover:bg-white hover:text-link-blue active:bg-white active:text-link-blue',
 										'focus-visible:bg-white focus-visible:text-link-blue focus-visible:outline-offset-3 focus-visible:outline-link-blue focus-visible:transition-none'
 									]
-								: 'pill-fill border-[#d8d8d8] text-black'
+								: 'border-[#d8d8d8] text-black hover:border-link-blue hover:bg-link-blue hover:text-white'
 						]}
 					>
 						{filter.name}
