@@ -368,6 +368,7 @@
 		> input {
 			position: absolute;
 			opacity: 0;
+			pointer-events: none;
 		}
 		> label {
 			color: #6e6d7a;
