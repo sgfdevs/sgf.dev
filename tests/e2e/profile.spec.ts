@@ -4,6 +4,15 @@ const navy = 'rgb(21, 53, 87)';
 const skyOnLight = 'rgb(53, 118, 170)';
 const white = 'rgb(255, 255, 255)';
 
+function backdrop(element: Element) {
+	const transparent = 'rgba(0, 0, 0, 0)';
+	let layer = element;
+	while (layer.parentElement && getComputedStyle(layer).backgroundColor === transparent) {
+		layer = layer.parentElement;
+	}
+	return getComputedStyle(layer).backgroundColor;
+}
+
 test.beforeEach(async ({ page, context, app }) => {
 	await context.addCookies([
 		{ name: '.AspNetCore.Identity.Application', value: 'member', url: app.origin }
@@ -24,15 +33,7 @@ test('Tab crosses the formatting tools and About Text without changing the biogr
 
 	async function expectToolbar(opacity: string, buttonFill: string) {
 		await expect(toolbar).toHaveCSS('opacity', opacity);
-		const backdrop = await toolbar.evaluate((bar) => {
-			const transparent = 'rgba(0, 0, 0, 0)';
-			let layer: Element = bar;
-			while (layer.parentElement && getComputedStyle(layer).backgroundColor === transparent) {
-				layer = layer.parentElement;
-			}
-			return getComputedStyle(layer).backgroundColor;
-		});
-		expect(backdrop).toBe(white);
+		expect(await toolbar.evaluate(backdrop)).toBe(white);
 		await expect(bold).toHaveCSS('background-color', buttonFill);
 		await expect(bold.locator('i')).toHaveCSS('color', 'rgb(44, 62, 80)');
 	}
@@ -98,12 +99,16 @@ test('Tab skips the covered editor and empty image links in preview', async ({ p
 	await expect(toolbar.getByRole('button', { name: 'Bold' })).toBeDisabled();
 
 	const club = page.getByRole('main').getByRole('link', { name: 'Go Club' });
+	const previewPaper = 'rgb(250, 250, 250)';
 	await expect(club).toHaveAttribute('href', '/clubs/go/');
 	await expect(club).toHaveCSS('color', skyOnLight);
+	expect(await club.evaluate(backdrop)).toBe(previewPaper);
 	await expect(club).toHaveCSS('background-image', /linear-gradient.*radial-gradient/);
 	await expect(club).toHaveCSS('background-size', '0% 2px, 4px 2px');
 	await club.hover();
 	await expect(club).toHaveCSS('background-size', '100% 2px, 4px 2px');
+	await expect(club).toHaveCSS('color', skyOnLight);
+	expect(await club.evaluate(backdrop)).toBe(previewPaper);
 	await page.mouse.move(0, 0);
 	await toolbar.getByRole('button', { name: 'Markdown Guide' }).press('Tab');
 	await expect(club).toBeFocused();
