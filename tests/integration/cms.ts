@@ -55,6 +55,7 @@ const handbook = {
 					content: {
 						markup:
 							'<p>Meet our <a href="/team/">members</a>.</p>' +
+							'<a href="/join/"><h3>How to join the River City Coders community</h3></a>' +
 							'<a href="/"><img src="/media/badge.svg" alt="Club badge"></a>',
 						blocks: []
 					}
@@ -196,6 +197,50 @@ const pages = [
 	handbook,
 	company,
 	job,
+	{
+		...contentDefaults,
+		id: crypto.randomUUID(),
+		contentType: 'company',
+		name: 'Pied Piper',
+		route: { path: '/piper/', startItem },
+		properties: {
+			headline: 'Pied Piper',
+			websiteUrl: 'https://piper.example.test/',
+			image: [
+				{
+					id: crypto.randomUUID(),
+					mediaType: 'umbracoMediaVectorGraphics',
+					name: 'Pied Piper',
+					url: '/media/badge.svg',
+					properties: {}
+				}
+			]
+		}
+	},
+	{
+		...contentDefaults,
+		id: crypto.randomUUID(),
+		contentType: 'about',
+		name: 'About',
+		route: { path: '/about/', startItem },
+		properties: {
+			blocks: {
+				items: [
+					block('hero', {
+						heading: 'Come to a River City Coders workshop',
+						introduction: 'Bring a project and meet other local developers.',
+						button: [
+							{
+								linkType: 'Content',
+								title: 'Read our community handbook for new members',
+								route: handbook.route
+							}
+						]
+					})
+				]
+			}
+		}
+	},
 	...accountPages,
 	groups,
 	group,
@@ -334,7 +379,9 @@ export async function cmsReply(request: IncomingMessage) {
 			facebookUrl: null,
 			instagramUrl: null,
 			youTubeUrl: null,
-			aboutText: '<p>I lead the <a href="/clubs/go/">Go Club</a>.</p>',
+			aboutText:
+				'<p>I lead the <a href="/clubs/go/">Go Club</a>. Visit ' +
+				'<a href="https://springfielddevelopers.example.test/">https://springfielddevelopers.example.test</a>.</p>',
 			skills: []
 		});
 	}

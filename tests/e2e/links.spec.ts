@@ -36,6 +36,15 @@ function edges(locator: Locator) {
 	});
 }
 
+function textBounds(locator: Locator) {
+	return locator.evaluate((element) => {
+		const range = document.createRange();
+		range.selectNodeContents(element);
+		const { top, bottom, left, right } = range.getBoundingClientRect();
+		return { top, bottom, left, right, lines: range.getClientRects().length };
+	});
+}
+
 async function keyboardFocus(link: Locator, color = navy, label?: Locator) {
 	await link.page().mouse.move(0, 0);
 	await link.press('Tab');
@@ -160,6 +169,22 @@ test('rich text, Markdown lists and linked images retain their cues', async ({ p
 	await expect(image).toHaveCSS('outline', `2px solid ${navy}`);
 });
 
+test('a linked block underlines each line and outlines the wrapped heading on focus', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 700 });
+	await page.goto('/handbook/');
+	const link = page.getByRole('link', { name: /How to join/ });
+	const heading = link.getByRole('heading');
+	expect((await textBounds(heading)).lines).toBeGreaterThan(1);
+	await expect(link).toHaveCSS('text-decoration-line', 'underline');
+	await expect(link).toHaveCSS('text-decoration-style', 'dotted');
+	await heading.hover();
+	await expect(link).toHaveCSS('text-decoration-style', 'solid');
+	await keyboardFocus(link);
+	await expect(heading).toHaveCSS('outline', `2px solid ${navy}`);
+});
+
 test('inline links stay identifiable with reduced motion and forced colors', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto('/handbook/');
@@ -238,6 +263,17 @@ for (const [path, label, destination] of [
 		await expect(bio.locator('..')).toHaveCSS('color', 'rgb(37, 65, 81)');
 	});
 }
+
+test('a long public URL in a member biography fits the narrow viewport', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 700 });
+	await page.goto('/community/people/Robin7');
+	await page.evaluate(() => document.fonts.ready);
+	const link = page.getByRole('link', { name: 'https://springfielddevelopers.example.test' });
+	const text = await textBounds(link);
+	expect.soft(text.left).toBeGreaterThanOrEqual(0);
+	expect.soft(text.right).toBeLessThanOrEqual(320);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
 
 test('forced colors keep keyboard-selected tabs and hovered buttons visible without motion', async ({
 	page
@@ -323,6 +359,58 @@ test('company header text and controls stay clear of the navy decoration on mobi
 		expect((await edges(team)).bottom).toBeLessThanOrEqual((await edges(visit)).top);
 	}
 	await expectSweep(team, biographyLink);
+});
+
+test('company artwork stops before the heading and Visit Site link', async ({ page }) => {
+	await page.goto('/piper/');
+	const header = page.getByRole('main').locator('header');
+	const logo = header.getByRole('img', { name: 'Pied Piper' });
+	await logo.evaluate((img: HTMLImageElement) => img.decode());
+	for (const width of [320, 769]) {
+		await page.setViewportSize({ width, height: 800 });
+		const art = await header.evaluate((element) => {
+			const panel = getComputedStyle(element, '::after');
+			const rowTop =
+				element.getBoundingClientRect().top + parseFloat(getComputedStyle(element).paddingTop);
+			return {
+				color: panel.backgroundColor,
+				bottom: rowTop + parseFloat(panel.top) + parseFloat(panel.height)
+			};
+		});
+		const image = await edges(logo);
+		expect(image.left).toBeGreaterThanOrEqual(0);
+		expect(image.right).toBeLessThanOrEqual(width);
+		expect(art.color).toBe(navy);
+		expect(art.bottom).toBeGreaterThan(image.top);
+		const title = await textBounds(header.getByRole('heading'));
+		const visit = await edges(header.getByRole('link', { name: 'Visit Site' }));
+		expect(art.bottom).toBeLessThanOrEqual(title.top);
+		expect(art.bottom).toBeLessThanOrEqual(visit.top);
+	}
+});
+
+test('the About hero keeps a wrapped label on its button and text clear of circuitry', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 700 });
+	await page.goto('/about/');
+	await page.evaluate(() => document.fonts.ready);
+	const hero = page.getByRole('main').locator('section');
+	const link = hero.getByRole('link');
+	const label = await textBounds(link);
+	const button = await edges(link);
+	expect(label.lines).toBeGreaterThan(1);
+	expect(label.top).toBeGreaterThanOrEqual(button.top);
+	expect(label.bottom).toBeLessThanOrEqual(button.bottom);
+	expect(label.left).toBeGreaterThanOrEqual(button.left);
+	expect(label.right).toBeLessThanOrEqual(button.right);
+
+	await page.setViewportSize({ width: 768, height: 900 });
+	const artLeft = await hero.evaluate((element) =>
+		parseFloat(getComputedStyle(element).backgroundPositionX)
+	);
+	expect((await textBounds(hero.getByRole('heading'))).right).toBeLessThanOrEqual(artLeft);
+	expect((await edges(link)).right).toBeLessThanOrEqual(artLeft);
 });
 
 test('hovering a job cell highlights the row and its position link', async ({ page }) => {
