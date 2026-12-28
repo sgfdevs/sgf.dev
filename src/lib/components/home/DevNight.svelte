@@ -159,7 +159,7 @@
 		inset: auto 0 100%;
 		margin: auto;
 		width: 100%;
-		height: 52px;
+		height: 71px;
 		background-image: var(--line), var(--line);
 		background-size: 2px;
 		background-repeat: repeat-y;
