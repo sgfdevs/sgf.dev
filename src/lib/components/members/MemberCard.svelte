@@ -8,7 +8,10 @@
 </script>
 
 {#if member.href}
-	<a href={member.href} class="member-card relative block rounded-card focus-visible:outline-none">
+	<a
+		href={member.href}
+		class="member-card relative isolate block rounded-card focus-visible:outline-none [&_figure]:-z-1"
+	>
 		{@render card()}
 	</a>
 {:else}
