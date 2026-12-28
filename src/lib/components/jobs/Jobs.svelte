@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Table from '#lib/components/ui/table/index.ts';
 	import type { JobsData } from '#lib/server/pages/jobs.ts';
 
 	let {
@@ -21,12 +23,13 @@
 				<strong class="font-bold">{jobs.length}</strong> Jobs
 			</span>
 			{#if sponsorshipUrl}
-				<a
+				<Button
 					href={sponsorshipUrl}
-					class="inline-flex h-10 items-center rounded-button border border-sky-blue px-6 text-[14px] font-semibold focus-visible:outline-none"
+					variant="outline"
+					class="text-white focus-visible:outline-none"
 				>
 					Post a Job
-				</a>
+				</Button>
 			{/if}
 		</section>
 	</header>
@@ -46,32 +49,30 @@
 </div>
 
 <div class="my-[75px] px-[30px] lg:px-[50px]">
-	<table class="w-full text-left text-[#212529]">
-		<thead>
-			<tr class="*:border-t *:border-b-2 *:border-y-[#dee2e6] *:p-3 *:align-bottom">
-				<th scope="col">Position</th>
-				<th scope="col">Company</th>
-				<th scope="col">Location</th>
-				<th scope="col">Employment Type</th>
-				<th scope="col">Posted</th>
-				<th scope="col">Compensation</th>
-			</tr>
-		</thead>
-		<tbody>
+	<Table.Root containerLabel="Jobs">
+		<Table.Header>
+			<Table.Row>
+				<Table.Head scope="col">Position</Table.Head>
+				<Table.Head scope="col">Company</Table.Head>
+				<Table.Head scope="col">Location</Table.Head>
+				<Table.Head scope="col">Employment Type</Table.Head>
+				<Table.Head scope="col">Posted</Table.Head>
+				<Table.Head scope="col">Compensation</Table.Head>
+			</Table.Row>
+		</Table.Header>
+		<Table.Body>
 			{#each jobs as job}
-				<tr
-					class="relative cursor-pointer *:border-t *:border-t-[#dee2e6] *:p-3 *:align-top hover:bg-black/[0.075]"
-				>
-					<th scope="row">
+				<Table.Row class="relative cursor-pointer hover:bg-black/[0.075]">
+					<Table.Head scope="row">
 						<a href={job.href} class="after:absolute after:inset-0">{job.name}</a>
-					</th>
-					<td>{job.company}</td>
-					<td>{job.location}</td>
-					<td>{job.employmentType}</td>
-					<td>{job.posted}</td>
-					<td>{job.compensation}</td>
-				</tr>
+					</Table.Head>
+					<Table.Cell>{job.company}</Table.Cell>
+					<Table.Cell>{job.location}</Table.Cell>
+					<Table.Cell>{job.employmentType}</Table.Cell>
+					<Table.Cell>{job.posted}</Table.Cell>
+					<Table.Cell>{job.compensation}</Table.Cell>
+				</Table.Row>
 			{/each}
-		</tbody>
-	</table>
+		</Table.Body>
+	</Table.Root>
 </div>
