@@ -5,6 +5,7 @@
 	import NewsletterSignup from './NewsletterSignup.svelte';
 
 	const { Story } = defineMeta({
+		title: 'Site/Newsletter signup',
 		component: NewsletterSignup,
 		render: template,
 		parameters: {
@@ -38,7 +39,7 @@
 		const intercept = interceptSignup(submit);
 		try {
 			const button = canvas.getByRole('button', { name: 'Sign Up' });
-			await userEvent.type(canvas.getByRole('textbox', { name: 'Email' }), 'unfinished');
+			await userEvent.type(canvas.getByRole('textbox', { name: 'Email' }), 'richard@');
 			await userEvent.click(button);
 
 			const dialog = await within(document.body).findByRole('dialog', { name: 'Whoops' });
@@ -68,11 +69,11 @@
 			const email = canvas.getByRole('textbox', { name: 'Email' });
 			const form = email.closest('form');
 			const button = canvas.getByRole('button', { name: 'Sign Up' });
-			await userEvent.type(email, 'reader@example.test');
+			await userEvent.type(email, 'richard@example.test');
 			await userEvent.click(button);
 			await expect(form).toHaveAttribute('aria-busy', 'true');
 
-			const draft = 'draft@example.test';
+			const draft = 'dinesh@example.test';
 			await userEvent.clear(email);
 			await userEvent.type(email, draft);
 			await userEvent.click(button);

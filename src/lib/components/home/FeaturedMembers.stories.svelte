@@ -2,28 +2,17 @@
 	import { defineMeta } from '@storybook/sveltekit';
 	import { expect, waitFor } from 'storybook/test';
 	import type { FeaturedMembersData } from '#lib/server/pages/directory.ts';
+	import { members } from '../../../../tests/fixtures/storybook/members.ts';
 	import FeaturedMembers from './FeaturedMembers.svelte';
 
-	const members = [
-		{
-			name: 'Morgan Reed',
-			location: 'Nixa, MO',
-			image: '/images/pipey.jpg',
-			tags: ['Go'],
-			href: undefined
-		},
-		...['Avery', 'Blair', 'Cameron', 'Drew', 'Ellis', 'Finley', 'Gray', 'Harper'].map((name) => ({
-			name,
-			location: 'Springfield, MO',
-			image: '/images/members/blank.svg',
-			tags: ['TypeScript', 'Svelte'],
-			href: `/profiles/${name.toLowerCase()}/`
-		}))
-	];
-
-	const featured: FeaturedMembersData = { members, total: members.length, directoryUrl: '/team/' };
+	const featured: FeaturedMembersData = {
+		members,
+		total: members.length,
+		directoryUrl: '#directory'
+	};
 
 	const { Story } = defineMeta({
+		title: 'Site/Featured members',
 		component: FeaturedMembers,
 		args: { featured }
 	});
