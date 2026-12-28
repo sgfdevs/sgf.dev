@@ -40,7 +40,7 @@
 	{href}
 	class={cn(
 		badgeVariants({ variant }),
-		href && 'action-pill -outline-offset-4 hover:border-navy hover:bg-navy hover:text-white',
+		href && 'action-pill pill-fill -outline-offset-4',
 		className
 	)}
 	{...restProps}

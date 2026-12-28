@@ -4,16 +4,16 @@
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
 	export const buttonVariants = tv({
-		base: 'action-pill inline-flex items-center text-[14px] font-semibold aria-disabled:pointer-events-none',
+		base: 'action-pill inline-flex items-center border text-[14px] font-semibold aria-disabled:pointer-events-none',
 		variants: {
 			variant: {
-				default: 'bg-sky-blue text-white not-disabled:hover:bg-[#2e6b9a] disabled:bg-[#e0e0e0]',
-				outline: 'outline-button border border-sky-blue text-navy',
-				'outline-light':
-					'border border-sky-blue text-white outline-white not-disabled:hover:border-white not-disabled:hover:bg-white not-disabled:hover:text-navy',
-				inverse: 'bg-navy text-white',
-				'outline-black':
-					'border border-black text-black not-disabled:hover:border-navy not-disabled:hover:bg-navy not-disabled:hover:text-white'
+				default:
+					'border-sky-blue bg-sky-blue text-white not-disabled:hover:bg-transparent not-disabled:hover:text-inherit disabled:border-transparent disabled:bg-[#e0e0e0]',
+				outline: 'pill-fill border-sky-blue text-navy',
+				'outline-light': 'pill-fill border-sky-blue text-white outline-white',
+				inverse:
+					'border-navy bg-navy text-white not-disabled:hover:bg-transparent not-disabled:hover:text-black',
+				'outline-black': 'pill-fill border-black text-black'
 			},
 			size: {
 				default: 'h-10 rounded-button px-6',

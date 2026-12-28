@@ -104,7 +104,8 @@
 			input.form?.addEventListener('formdata', omitUnprocessedFile, { signal });
 			const pond = FilePond.create(input, {
 				name: 'ImageToken',
-				labelIdle: 'Drag & Drop your picture or <span class="filepond--label-action">Browse</span>',
+				labelIdle:
+					'Drag & Drop your picture or <span class="filepond--label-action control-link">Browse</span>',
 				imagePreviewHeight: 300,
 				imageCropAspectRatio: '1:1',
 				stylePanelLayout: 'compact',
@@ -155,17 +156,12 @@
 		transition: none;
 	}
 
-	@media (prefers-reduced-motion: no-preference) {
-		.avatar-upload :global(.filepond--label-action) {
-			text-decoration-thickness: 1px;
-			text-underline-offset: 2px;
-			transition:
-				text-decoration-color 175ms ease-out,
-				text-decoration-thickness 175ms ease-out,
-				text-underline-offset 175ms ease-out;
+	@media (forced-colors: none) {
+		.avatar-upload :global(.filepond--root:not([data-disabled]) .filepond--label-action) {
+			text-decoration: none;
 		}
 
-		@media (forced-colors: none) {
+		@media (prefers-reduced-motion: no-preference) {
 			.avatar-upload :global(.filepond--file-action-button:enabled:not(:focus-visible)) {
 				outline: 1px solid transparent;
 				outline-offset: -1px;
@@ -174,13 +170,11 @@
 		}
 	}
 
-	@media (hover: hover) {
-		.avatar-upload :global(.filepond--root:not([data-disabled]) .filepond--label-action:hover) {
-			text-decoration-color: currentColor;
-			text-decoration-thickness: 2px;
-			text-underline-offset: 4px;
-		}
+	.avatar-upload :global(.filepond--root[data-disabled] .filepond--label-action) {
+		background: none;
+	}
 
+	@media (hover: hover) {
 		.avatar-upload :global(.filepond--file-action-button:enabled:hover:not(:focus-visible)) {
 			outline: 1px solid white;
 			outline-offset: -1px;

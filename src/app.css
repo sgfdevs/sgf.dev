@@ -56,6 +56,7 @@
 	--color-body: #254151;
 	--color-navy: #153557;
 	--color-sky-blue: #619ece;
+	--color-link-blue: #2e6b9a;
 }
 
 @theme inline {
@@ -166,28 +167,47 @@
 	}
 }
 
-@utility control-underline {
-	@media (forced-colors: none) {
-		@apply underline decoration-transparent;
-	}
+@utility action-pill {
+	@apply no-underline;
 
 	@media (prefers-reduced-motion: no-preference) {
 		transition:
 			background-color 175ms ease-out,
 			border-color 175ms ease-out,
-			color 175ms ease-out,
-			text-decoration-color 175ms ease-out;
+			color 175ms ease-out;
+	}
+
+	@media (forced-colors: active) and (hover: hover) {
+		&:is(:enabled, :any-link):not([aria-disabled='true']):hover,
+		.member-card:hover & {
+			border-style: dashed;
+		}
 	}
 }
 
 @layer components {
-	.action-pill {
-		@apply control-underline underline-offset-3;
+	.control-link {
+		background:
+			linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat,
+			linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
 
-		@variant hover {
-			&:is(:enabled, :any-link):not([aria-disabled='true']) {
-				@apply underline decoration-current;
-			}
+		@media (prefers-reduced-motion: no-preference) {
+			transition: background-size 175ms ease-out;
+		}
+
+		&:not(:disabled):hover,
+		&:focus-visible {
+			background-size:
+				100% 2px,
+				100% 1px;
+		}
+
+		&:focus-visible {
+			transition: none;
+		}
+
+		@media (forced-colors: active) {
+			@apply underline hover:decoration-2;
 		}
 	}
 
@@ -279,12 +299,12 @@
 				width: 100%;
 			}
 		}
-		> label span {
+		> label span span {
 			font-weight: normal;
 			margin-left: 0.2rem;
 		}
 		> input:enabled + label {
-			@apply cursor-pointer control-underline decoration-2 underline-offset-4 hover:underline hover:decoration-current;
+			@apply cursor-pointer;
 		}
 		> input:focus-visible + label {
 			@apply z-1 outline-2 -outline-offset-4 outline-navy;
@@ -307,11 +327,11 @@
 	}
 }
 
-@utility outline-button {
+@utility pill-fill {
 	@media (hover: hover) {
-		&:not(:disabled):hover,
+		&:is(:enabled, :any-link):not([aria-disabled='true']):hover,
 		.member-card:hover & {
-			@apply border-navy bg-navy text-white underline decoration-current;
+			@apply border-sky-blue bg-sky-blue text-black;
 		}
 	}
 }
