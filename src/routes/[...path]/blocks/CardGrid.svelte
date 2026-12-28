@@ -11,11 +11,11 @@
 	{#each cards as card}
 		<article
 			class={[
-				'flex min-h-[284px] flex-col rounded-card border border-[#f5f7f7] px-[23px] py-7',
-				card.featured ? 'bg-card text-[27px] text-navy' : 'bg-sky-blue text-[14px] text-white'
+				'flex min-h-[284px] flex-col rounded-card border border-[#f5f7f7] px-[23px] py-7 text-navy',
+				card.featured ? 'bg-card text-[27px]' : 'bg-sky-on-dark text-[14px]'
 			]}
 		>
-			<dl class="m-0 text-navy">
+			<dl class="m-0">
 				<dt
 					class={[
 						'mb-[15px] pb-4 text-[14px] leading-[1.5em]',
@@ -28,7 +28,7 @@
 					<dd
 						class={[
 							'ml-0 text-[27px] font-bold tracking-[-0.32px]',
-							card.featured ? 'leading-[35px] text-black' : 'leading-[34px] text-white'
+							card.featured ? 'leading-[35px] text-black' : 'leading-[34px]'
 						]}
 					>
 						{card.description}

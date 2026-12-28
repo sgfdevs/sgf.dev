@@ -11,7 +11,7 @@
 <div>
 	<header class="detail-header">
 		<div class="order-2 w-full flex-auto lg:order-none lg:w-[33%]">
-			<p class="my-[1em] text-sky-blue uppercase">Group</p>
+			<p class="my-[1em] text-sky-on-light uppercase">Group</p>
 			<h1 class="mx-auto my-8 pr-4 text-[4rem] leading-none">{name}</h1>
 			{#if group.website}
 				<Button href={group.website} data-sveltekit-reload>Visit Site</Button>
@@ -81,7 +81,7 @@
 								>
 									<i
 										class={[
-											'mr-2 inline-block align-middle text-[1.8rem]/[1.4] not-italic text-sky-blue',
+											'mr-2 inline-block align-middle text-[1.8rem]/[1.4] not-italic text-sky-on-light',
 											social.brand ? 'font-brand font-normal' : 'font-icon font-black'
 										]}
 										aria-hidden="true"
@@ -174,7 +174,7 @@
 			color: inherit;
 		}
 		&:hover {
-			color: var(--color-sky-blue);
+			color: var(--color-sky-on-light);
 		}
 	}
 </style>

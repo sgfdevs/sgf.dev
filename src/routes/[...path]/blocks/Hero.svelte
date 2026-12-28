@@ -28,8 +28,8 @@
 <style>
 	.hero {
 		padding-block: 102px;
-		background: #153558 url('/images/circuitry/circuit_graphic.svg') 52vw center / 700px 450px
-			no-repeat;
+		background: #153558 url('/images/circuitry/circuit_graphic.svg#on-navy') 52vw center / 700px
+			450px no-repeat;
 
 		.content {
 			max-width: 49%;
@@ -39,7 +39,7 @@
 	@media (max-width: 1400px) {
 		.hero {
 			padding-block: 50px 96px;
-			background-position: 57vw center;
+			background-position: max(57vw, calc(58ch + 60px)) center;
 
 			.content {
 				max-width: 58ch;
@@ -52,10 +52,6 @@
 			padding-block: 130px 70px;
 			background-position: 65vw 80%;
 			background-size: 568px 257px;
-
-			.content {
-				max-width: 795px;
-			}
 		}
 
 		.hero p {
@@ -75,7 +71,8 @@
 				left: 0;
 				width: 100%;
 				height: 180px;
-				background: url('/images/circuitry/circuit_graphic.svg') right bottom / 120% no-repeat;
+				background: url('/images/circuitry/circuit_graphic.svg#on-navy') right bottom / 120%
+					no-repeat;
 			}
 		}
 

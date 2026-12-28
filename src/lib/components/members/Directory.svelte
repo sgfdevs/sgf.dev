@@ -23,7 +23,11 @@
 		class="buttons-on-navy mb-[14px] flex flex-col justify-between gap-y-[14px] text-white sm:flex-row"
 	>
 		<section>
-			<img class="inline align-baseline" src="/images/headlines/directory.svg" alt="Directory" />
+			<img
+				class="inline align-baseline"
+				src="/images/headlines/directory.svg#on-navy"
+				alt="Directory"
+			/>
 			<span class="max-sm:block">Find the Best Agencies and Professionals</span>
 		</section>
 		<section
@@ -48,7 +52,7 @@
 				Skills
 				{#if skills.length}
 					<span
-						class="flex size-[18px] translate-x-[6px] -translate-y-0.5 items-center justify-center rounded-full bg-link-blue text-[12px] font-bold text-white"
+						class="flex size-[18px] translate-x-[6px] -translate-y-0.5 items-center justify-center rounded-full bg-sky-on-light text-[12px] font-bold text-white"
 					>
 						{skills.length}
 					</span>
@@ -65,7 +69,7 @@
 						data-selected={filter.active || undefined}
 						href={filter.href}
 						aria-label={filter.active ? `Remove ${filter.name}` : undefined}
-						class="skill-link min-h-[30px] px-5 max-sm:h-auto max-sm:leading-5 max-sm:wrap-anywhere"
+						class="h-auto min-h-[30px] px-5 leading-normal max-sm:leading-5"
 					>
 						{filter.name}
 						{#if filter.active}

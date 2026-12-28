@@ -4,16 +4,16 @@
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
 	export const buttonVariants = tv({
-		base: 'inline-flex items-center text-[14px] font-semibold aria-disabled:pointer-events-none',
+		base: 'inline-flex items-center text-[14px] font-semibold wrap-anywhere aria-disabled:pointer-events-none',
 		variants: {
 			variant: {
 				solid: 'button-solid',
 				outline: 'button-outline'
 			},
 			size: {
-				default: 'h-10 rounded-button px-6',
+				default: 'min-h-10 rounded-button px-6',
 				sm: 'h-[30px] rounded-button px-[14px]',
-				wide: 'h-10 rounded-button px-9 [@media(max-width:767px)]:px-6'
+				wide: 'min-h-10 rounded-button px-9 [@media(max-width:767px)]:px-6'
 			}
 		},
 		defaultVariants: {

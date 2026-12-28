@@ -52,7 +52,7 @@
 		{#if showCloseButton}
 			<SheetClose
 				type="button"
-				class="absolute top-3 right-3 grid size-9 place-items-center enabled:hover:text-sky-blue motion-safe:transition-[color] motion-safe:duration-175 motion-safe:ease-[ease-out]"
+				class="absolute top-3 right-3 grid size-9 place-items-center enabled:hover:text-sky-on-light motion-safe:transition-[color] motion-safe:duration-175 motion-safe:ease-[ease-out]"
 			>
 				<span aria-hidden="true" class="font-icon font-black">&#xf00d;</span>
 				<span class="sr-only">Close</span>

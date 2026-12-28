@@ -269,7 +269,7 @@
 						</FieldError>
 					</FormField>
 				{/each}
-				<footer class="flex">
+				<footer class="flex items-start">
 					<Button type="submit" disabled={!requestToken || account.disabled || !!pending}>
 						{submitLabels[kind]}
 					</Button>

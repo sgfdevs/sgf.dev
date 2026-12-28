@@ -41,7 +41,7 @@
 				<figcaption class="absolute right-0 bottom-[30px]">
 					{#each profile.tags as tag}
 						<div
-							class="mb-2 bg-[#6f9dca] pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,7px_50%)]"
+							class="mb-2 bg-sky-on-light pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,7px_50%)]"
 						>
 							{tag}
 						</div>
@@ -96,7 +96,7 @@
 								<li class="my-2">
 									<a href={profile.website.href} target="_blank" rel="noopener">
 										<i
-											class="mr-2 inline-block align-middle font-icon text-[1.8rem]/[1.4] font-black text-sky-blue not-italic"
+											class="mr-2 inline-block align-middle font-icon text-[1.8rem]/[1.4] font-black text-sky-on-light not-italic"
 											aria-hidden="true"
 										>
 											&#xf0ac;
@@ -109,7 +109,7 @@
 								<li class="my-2">
 									<a href={social.href} target="_blank" rel="noopener">
 										<i
-											class="mr-2 inline-block align-middle font-brand text-[1.8rem]/[1.4] font-normal text-sky-blue not-italic"
+											class="mr-2 inline-block align-middle font-brand text-[1.8rem]/[1.4] font-normal text-sky-on-light not-italic"
 											aria-hidden="true"
 										>
 											{social.icon}
@@ -152,7 +152,7 @@
 			color: inherit;
 		}
 		&:hover {
-			color: var(--color-sky-blue);
+			color: var(--color-sky-on-light);
 		}
 	}
 </style>

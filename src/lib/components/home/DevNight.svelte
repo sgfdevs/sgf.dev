@@ -9,7 +9,7 @@
 	class="relative z-10 overflow-hidden rounded-card bg-navy pb-36 text-center text-white [&_a:focus-visible]:outline-white"
 >
 	<time class="block text-[20px] font-bold" datetime={event.datetime}>
-		<span class="inline-block w-[270px] border-x-2 border-sky-blue py-[14px]">{event.date}</span>
+		<span class="inline-block w-[270px] border-x-2 border-sky-on-dark py-[14px]">{event.date}</span>
 	</time>
 	<div
 		class="headline relative mb-[60px] inline-block -translate-y-1 px-[50px] pt-[30px] pb-[22px]"
@@ -27,21 +27,21 @@
 		{#each event.talks as talk}
 			<li
 				class={[
-					'relative flex flex-col items-center border-2 border-sky-blue bg-navy p-[33px]',
+					'relative flex flex-col items-center border-2 border-sky-on-dark bg-navy p-[33px]',
 					'only:mx-auto only:max-w-[575px] [@media(max-width:768px)]:not-first:mt-[24px]'
 				]}
 			>
 				<div
 					class={[
 						'absolute -top-10 flex',
-						'*:block *:size-[80px] *:overflow-hidden *:rounded-[50%] *:border-2 *:border-sky-blue *:bg-navy',
+						'*:block *:size-[80px] *:overflow-hidden *:rounded-[50%] *:border-2 *:border-sky-on-dark *:bg-navy',
 						'*:not-first:-ml-[10px] *:not-first:-rotate-y-1'
 					]}
 				>
 					{#each talk.people as person}
 						{#if person.href}
 							<a
-								class="shrink-0 text-sky-blue"
+								class="shrink-0 text-sky-on-dark"
 								href={person.href}
 								onmouseenter={() => (hoveredPresenter = person)}
 								onmouseleave={() => (hoveredPresenter = undefined)}
@@ -95,7 +95,7 @@
 							{#if person.href}
 								<a
 									class={[
-										'link-sweep text-sky-blue focus-visible:outline-offset-1',
+										'link-sweep text-sky-on-dark focus-visible:outline-offset-1',
 										hoveredPresenter === person && 'linked-hover'
 									]}
 									href={person.href}
@@ -113,7 +113,7 @@
 						<dt class="inline-block tracking-[0.7px] uppercase">From</dt>
 						<dd class="inline-block tracking-[0.7px] uppercase">
 							<a
-								class="link-sweep text-sky-blue focus-visible:outline-offset-1"
+								class="link-sweep text-sky-on-dark focus-visible:outline-offset-1"
 								href={talk.group.href}
 							>
 								{talk.group.name}
@@ -137,7 +137,7 @@
 		transition-property: background-size, color;
 
 		&:is(:hover, :focus-visible, .linked-hover) {
-			color: color-mix(in srgb, var(--color-sky-blue) 75%, white);
+			color: var(--color-white);
 		}
 	}
 	.headline {

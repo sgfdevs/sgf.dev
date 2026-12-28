@@ -8,7 +8,7 @@
 	let { links, accountNavigation }: { links: MenuItem[]; accountNavigation: Snippet } = $props();
 
 	const headerHover =
-		'transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-blue motion-reduce:transition-none';
+		'transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-on-light motion-reduce:transition-none';
 	const navItem = [
 		headerHover,
 		'block pb-[7px] text-left text-[15px] leading-[30px] font-bold tracking-[0.5px]'
@@ -78,7 +78,7 @@
 	>
 		<span
 			aria-hidden="true"
-			class="grid size-5 auto-rows-[3px] grid-cols-2 gap-y-1 [&>span]:bg-navy [&>span]:transition-all [&>span]:duration-250 [&>span]:ease-in-out motion-reduce:[&>span]:transition-none"
+			class="grid size-5 auto-rows-[3px] grid-cols-2 gap-y-1 [&>span]:bg-navy [&>span]:transition-all [&>span]:duration-250 [&>span]:ease-in-out motion-reduce:[&>span]:transition-none forced-colors:[&>span]:bg-[ButtonText]"
 		>
 			<span
 				class="group-aria-expanded:translate-x-0.5 group-aria-expanded:translate-y-[3px] group-aria-expanded:rotate-45"

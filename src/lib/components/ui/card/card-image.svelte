@@ -3,7 +3,7 @@
 	import type { HTMLImgAttributes } from 'svelte/elements';
 
 	const ribbon =
-		'bg-[#6f9dca] pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,7px_50%)]';
+		'bg-sky-on-light pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,7px_50%)]';
 
 	let {
 		ref = $bindable(null),

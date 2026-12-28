@@ -77,7 +77,7 @@
 		line-height: 30px;
 		letter-spacing: 1.78px;
 		text-transform: uppercase;
-		color: var(--color-sky-blue);
+		color: var(--color-sky-on-light);
 	}
 
 	.editorial :global(h2) {
