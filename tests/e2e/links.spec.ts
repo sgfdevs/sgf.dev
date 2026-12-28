@@ -177,9 +177,13 @@ test('a linked block underlines each line and outlines the wrapped heading on fo
 	const link = page.getByRole('link', { name: /How to join/ });
 	const heading = link.getByRole('heading');
 	expect((await textBounds(heading)).lines).toBeGreaterThan(1);
+	await expect(heading).toHaveCSS('color', skyOnLight);
+	expect(await backgroundOf(heading)).toBe(white);
 	await expect(link).toHaveCSS('text-decoration-line', 'underline');
 	await expect(link).toHaveCSS('text-decoration-style', 'dotted');
 	await heading.hover();
+	await expect(heading).toHaveCSS('color', skyOnLight);
+	expect(await backgroundOf(heading)).toBe(white);
 	await expect(link).toHaveCSS('text-decoration-style', 'solid');
 	await keyboardFocus(link);
 	await expect(heading).toHaveCSS('outline', `2px solid ${navy}`);
@@ -191,6 +195,14 @@ test('inline links stay identifiable with reduced motion and forced colors', asy
 	const members = page.getByRole('link', { name: 'members' });
 	await expect(members).toHaveCSS('transition-duration', '0s');
 	await page.emulateMedia({ forcedColors: 'active' });
+	for (const region of [page.getByRole('banner'), page.getByRole('contentinfo')]) {
+		const logo = region.getByRole('img', { name: 'River City Coders' });
+		const backing = await logo.evaluate((img) =>
+			decodeURIComponent(getComputedStyle(img).backgroundImage)
+		);
+		expect(backing).toMatch(/background:\s*(white|#fff)\b/i);
+	}
+
 	await expect(members).toHaveCSS('text-decoration-line', 'underline');
 	await members.hover();
 	await expect(members).toHaveCSS('text-decoration-style', 'double');
@@ -312,7 +324,11 @@ test('forced colors keep keyboard-selected tabs and hovered buttons visible with
 		const radio = main.getByRole('radio', { name });
 		await expect(radio).toBeFocused();
 		await expect(radio).toBeChecked();
-		const indicator = main.locator('label').getByText(name, { exact: true });
+		const label = main.locator('label').filter({ hasText: name });
+		await expect(label).toBeInViewport({ ratio: 1 });
+		await expect(label).toHaveCSS('outline-style', 'solid');
+		await expect(label).toHaveCSS('outline-width', '2px');
+		const indicator = label.getByText(name, { exact: true });
 		await expect(indicator).toHaveCSS('text-decoration-style', 'double');
 		await expect.soft(indicator).toBeInViewport({ ratio: 1 });
 	}
@@ -405,12 +421,14 @@ test('the About hero keeps a wrapped label on its button and text clear of circu
 	expect(label.left).toBeGreaterThanOrEqual(button.left);
 	expect(label.right).toBeLessThanOrEqual(button.right);
 
-	await page.setViewportSize({ width: 768, height: 900 });
-	const artLeft = await hero.evaluate((element) =>
-		parseFloat(getComputedStyle(element).backgroundPositionX)
-	);
-	expect((await textBounds(hero.getByRole('heading'))).right).toBeLessThanOrEqual(artLeft);
-	expect((await edges(link)).right).toBeLessThanOrEqual(artLeft);
+	for (const width of [768, 769]) {
+		await page.setViewportSize({ width, height: 900 });
+		const artLeft = await hero.evaluate((element) =>
+			parseFloat(getComputedStyle(element).backgroundPositionX)
+		);
+		expect((await textBounds(hero.getByRole('heading'))).right).toBeLessThanOrEqual(artLeft);
+		expect((await edges(link)).right).toBeLessThanOrEqual(artLeft);
+	}
 });
 
 test('hovering a job cell highlights the row and its position link', async ({ page }) => {
