@@ -65,13 +65,17 @@ npm test
 `npm test` runs the unit and component tests, builds SvelteKit once, then runs both Playwright suites.
 
 - `npm run test:unit` runs logic tests in Node.js without a browser.
-- `npm run test:component` runs Storybook interactions and accessibility checks in Vitest Browser Mode. The newsletter stories skip axe's color contrast rule because of the existing button colors.
+- `npm run test:component` runs Storybook interactions and accessibility checks in Vitest Browser Mode.
 - `npm run test:integration` checks HTTP responses without launching a browser.
 - `npm run test:e2e` runs browser workflows in Chromium.
 
 Run `npm run build` before running either Playwright suite independently. One worker starts SvelteKit and a fake CMS on separate loopback ports and reuses both servers across tests. Each test gets a fresh request or browser context. The app cache persists, so use distinct cache keys for different CMS responses.
 
 ### Storybook
+
+Browse shared components under UI and their use on the site under Site. Stories use fictional Silicon Valley data and local copies of the seeder artwork. They don't need a running CMS.
+
+Every story runs in Chromium. Add a `play` function for interactions worth checking, such as keyboard navigation or the values a form submits. The newsletter stories skip axe's contrast rule. Other contrast exceptions apply only to the blue call to action, card ribbons and sponsor link that retain the original site colors.
 
 - `npm run storybook` serves the stories at [127.0.0.1:6006](http://127.0.0.1:6006). To include accessibility checks in a manual run, select Accessibility in the Component tests panel.
 - `npm run build-storybook` writes the static site to `storybook-static/`.
