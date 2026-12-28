@@ -22,14 +22,17 @@
 	>
 		{#each members.officers as officer}
 			<li>
-				<Card.Image square class="rounded-card grayscale" src={officer.image} alt={officer.name} />
-				<h2 class="text-4xl leading-10 text-[#153558]">
-					{#if officer.href}
-						<a class="link-sweep" href={officer.href}>{officer.name}</a>
-					{:else}
-						{officer.name}
-					{/if}
-				</h2>
+				<svelte:element this={officer.href ? 'a' : 'div'} class="block" href={officer.href}>
+					<Card.Image
+						square
+						class="rounded-card grayscale"
+						src={officer.image}
+						alt={officer.href ? '' : officer.name}
+					/>
+					<h2 class="text-4xl leading-10 text-[#153558]">
+						<span class={{ 'link-sweep': officer.href }}>{officer.name}</span>
+					</h2>
+				</svelte:element>
 				<h3 class="text-base leading-[30px] font-normal tracking-[1.78px] text-sky-blue uppercase">
 					{officer.title}
 				</h3>
