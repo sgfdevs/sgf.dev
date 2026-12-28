@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getAccount } from '#lib/account.ts';
 	import Leadership from '#lib/components/editorial/Leadership.svelte';
@@ -25,18 +24,6 @@
 		const { profile, requestToken } = account.current ?? {};
 		if (profile && requestToken) {
 			return { profile, requestToken };
-		}
-	});
-
-	$effect(() => {
-		const login = data.accountLinks.login;
-		if (!data.profileEditor || account.current?.name !== null || !login) {
-			return;
-		}
-
-		const loginPath = new URL(login, page.url.origin).pathname;
-		if (loginPath !== page.url.pathname && `${loginPath}/` !== page.url.pathname) {
-			void goto(login, { replace: true });
 		}
 	});
 
