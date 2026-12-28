@@ -95,7 +95,7 @@
 							{#if person.href}
 								<a
 									class={[
-										'link-sweep text-sky-on-dark focus-visible:outline-offset-1',
+										'inline-link text-sky-on-dark focus-visible:outline-offset-1',
 										hoveredPresenter === person && 'linked-hover'
 									]}
 									href={person.href}
@@ -113,7 +113,7 @@
 						<dt class="inline-block tracking-[0.7px] uppercase">From</dt>
 						<dd class="inline-block tracking-[0.7px] uppercase">
 							<a
-								class="link-sweep text-sky-on-dark focus-visible:outline-offset-1"
+								class="inline-link text-sky-on-dark focus-visible:outline-offset-1"
 								href={talk.group.href}
 							>
 								{talk.group.name}
@@ -133,12 +133,8 @@
 	h3 .link-sweep {
 		background-position: left bottom 0.17em;
 	}
-	dd .link-sweep {
-		transition-property: background-size, color;
-
-		&:is(:hover, :focus-visible, .linked-hover) {
-			color: var(--color-white);
-		}
+	dd a:is(:hover, :focus-visible, .linked-hover) {
+		color: var(--color-white);
 	}
 	.headline {
 		--oval: url('/images/circuit_oval.svg');

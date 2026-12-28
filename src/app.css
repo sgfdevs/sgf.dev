@@ -123,10 +123,9 @@
 		}
 		a {
 			color: var(--color-sky-on-light);
-
-			&[href]:not([data-slot]) {
-				@apply decoration-2;
-			}
+		}
+		a[href]:empty {
+			visibility: hidden;
 		}
 		p,
 		pre,
@@ -280,17 +279,51 @@
 		}
 	}
 
-	.editorial a[href]:not([data-slot]) {
+	.social-link {
 		@apply link-sweep;
 		transition-property: background-size, color;
 	}
 
-	.editorial.underlined-links p a[href] {
-		@apply underline decoration-1 underline-offset-1;
-		background-position: left bottom 0.17em;
+	.inline-link,
+	.account-form p a[href],
+	.editorial a[href]:not([data-slot], .social-link) {
+		overflow-wrap: anywhere;
+		background:
+			linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat,
+			radial-gradient(circle closest-side, currentColor 99%, transparent) left bottom / 4px 2px
+				repeat-x;
+		box-decoration-break: clone;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition:
+				background-size 175ms ease-out,
+				color 175ms ease-out;
+		}
+
+		&:is(:hover, :focus-visible, .linked-hover) {
+			background-size:
+				100% 2px,
+				4px 2px;
+		}
+
+		&:focus-visible {
+			transition: none;
+		}
+
+		&:where(:has(:not(strong, em, b, i, span, code, br))) {
+			background-image: none;
+			text-decoration: underline dotted 2px;
+			text-underline-offset: 0.25em;
+
+			&:is(:hover, :focus-visible) {
+				text-decoration-style: solid;
+			}
+		}
 
 		@media (forced-colors: active) {
-			&:is(:hover, :focus-visible) {
+			text-decoration: underline;
+
+			&:is(:hover, :focus-visible, .linked-hover) {
 				text-decoration-style: double;
 			}
 		}
@@ -308,8 +341,13 @@
 		}
 	}
 
-	.editorial a[href]:not([data-slot]):focus-visible img {
-		@apply outline-2 outline-offset-4 outline-navy;
+	.editorial a[href]:not([data-slot]):focus-visible {
+		img,
+		> :where(p, pre, blockquote, div, h1, h2, h3, h4, h5, h6, hgroup):not(:has(img)),
+		> :where(figure, figcaption, ul, ol, li, menu, dl, dt, dd, table, hr):not(:has(img)),
+		> :where(article, section, aside, main, header, footer, nav, address):not(:has(img)) {
+			@apply outline-2 outline-offset-4 outline-navy;
+		}
 	}
 
 	.detail-header {
@@ -335,12 +373,14 @@
 		}
 	}
 
+	.tab-count {
+		font-weight: normal;
+		word-spacing: 0.2rem;
+	}
+
 	.detail-tabs {
-		> input {
-			position: absolute;
-			opacity: 0;
-		}
 		> label {
+			position: relative;
 			color: #6e6d7a;
 			font-weight: bold;
 			padding: 20px 30px;
@@ -349,21 +389,26 @@
 				width: 100%;
 			}
 		}
-		> label span span {
-			font-weight: normal;
-			margin-left: 0.2rem;
+		> label > input {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			opacity: 0;
+			pointer-events: none;
 		}
-		> input:enabled + label {
+		> label:has(> input:enabled) {
 			@apply cursor-pointer;
 		}
-		> input:focus-visible + label {
+		> label:has(> input:focus-visible) {
 			@apply z-1 outline-2 -outline-offset-4 outline-navy;
 		}
-		> input:checked + label {
+		> label:has(> input:checked) {
 			color: inherit;
-		}
-		> input:checked + label + .panel {
-			display: flex;
+
+			& + .panel {
+				display: flex;
+			}
 		}
 		> .panel {
 			display: none;
@@ -394,13 +439,26 @@
 		transition: none;
 	}
 
-	&:is(:hover, :focus-visible, .linked-hover),
+	&:is(:hover, :focus-visible),
 	.group:is(:hover, :focus-visible) > &,
 	a[href]:is(:hover, :focus-visible) & {
 		background-size: 100% 2px;
 
 		@media (forced-colors: active) {
 			text-decoration: underline;
+		}
+	}
+}
+
+@layer utilities {
+	[data-slot='tabs-trigger'][data-state='active'] > .link-sweep,
+	.detail-tabs > label > input:checked + .link-sweep {
+		text-decoration: underline 3px;
+		text-underline-offset: 4px;
+		text-decoration-skip-ink: none;
+
+		@media (forced-colors: active) {
+			text-decoration-style: double;
 		}
 	}
 }

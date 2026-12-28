@@ -71,11 +71,12 @@ export function companyFeature(company: CompanyContentModelOutput['properties'])
 			}
 		},
 		exclusiveFilter(frame) {
-			if (content.exclusiveFilter(frame)) {
-				return true;
-			}
 			if (frame.tag === 'iframe' && !isVideoPlayer(frame.attribs['src'])) {
 				return true;
+			}
+			const exclusion = content.exclusiveFilter(frame);
+			if (exclusion) {
+				return exclusion;
 			}
 			if (frame.tag === 'iframe' || frame.tag === 'img') {
 				hasContent = true;

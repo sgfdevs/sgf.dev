@@ -171,6 +171,11 @@
 			opacity: 1;
 		}
 
+		.editorial pre:has(a[href]),
+		.editorial a[href] pre {
+			background-color: var(--color-card);
+		}
+
 		.editor-toolbar:not(.fullscreen) {
 			border-color: #bbb;
 			opacity: 0.6;

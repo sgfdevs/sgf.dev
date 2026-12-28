@@ -36,8 +36,10 @@
 	</header>
 
 	<section class="detail-tabs mx-detail flex flex-wrap justify-center lg:justify-start">
-		<input name="tabs" type="radio" id="tab-1" checked />
-		<label for="tab-1" class="group"><span class="link-sweep">About</span></label>
+		<label for="tab-1" class="group">
+			<input name="tabs" type="radio" id="tab-1" checked />
+			<span class="link-sweep">About</span>
+		</label>
 		<div class="panel flex-col lg:flex-row">
 			<div class="flex w-full flex-wrap lg:order-2 lg:w-[33%] lg:flex-col">
 				<div class="h-40 w-full rounded-4xl bg-divider p-8 md:max-lg:order-2">
@@ -74,11 +76,7 @@
 					<ul class="flex w-full flex-wrap justify-between">
 						{#each group.socials as social}
 							<li class="my-2 w-2/5">
-								<a
-									href={social.href}
-									class="link-sweep motion-safe:[transition-property:background-size,color]"
-									data-sveltekit-reload
-								>
+								<a href={social.href} class="social-link" data-sveltekit-reload>
 									<i
 										class={[
 											'mr-2 inline-block align-middle text-[1.8rem]/[1.4] not-italic text-sky-on-light',
@@ -113,9 +111,11 @@
 		</div>
 
 		{#if group.presentations.length}
-			<input name="tabs" type="radio" id="tab-2" />
 			<label for="tab-2" class="group">
-				<span class="link-sweep">Upcoming Events <span>{group.presentations.length}</span></span>
+				<input name="tabs" type="radio" id="tab-2" />
+				<span class="link-sweep">
+					Upcoming Events<span class="tab-count">{' '}{group.presentations.length}</span>
+				</span>
 			</label>
 			<div class="panel flex-col">
 				<h3 class="my-[1em] text-[1.17em]">Events</h3>
@@ -149,9 +149,11 @@
 		{/if}
 
 		{#if group.leaders.length}
-			<input name="tabs" type="radio" id="tab-3" />
 			<label for="tab-3" class="group">
-				<span class="link-sweep">Leaders <span>{group.leaders.length}</span></span>
+				<input name="tabs" type="radio" id="tab-3" />
+				<span class="link-sweep">
+					Leaders<span class="tab-count">{' '}{group.leaders.length}</span>
+				</span>
 			</label>
 			<div class="panel flex-col">
 				<h3 class="my-[1em] text-[1.17em]">Leaders</h3>
