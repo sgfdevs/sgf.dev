@@ -6,7 +6,7 @@ function hasLabel(element: HTMLElement) {
 	return hasText(element.ariaLabel) || hasText(element.getAttribute('aria-labelledby'));
 }
 
-export function labelImageLinks(content: ParentNode) {
+function labelImageLinks(content: ParentNode) {
 	for (const link of content.querySelectorAll<HTMLAnchorElement>('a[href]:has(img)')) {
 		if (hasText(link.textContent) || hasText(link.title) || hasLabel(link)) {
 			continue;

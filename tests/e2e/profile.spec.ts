@@ -80,7 +80,7 @@ test('Tab crosses the formatting tools and About Text without changing the biogr
 	await expect(skill).toBeInViewport();
 });
 
-test('Tab skips the covered editor and empty image links in preview', async ({ page, app }) => {
+test('Tab skips the covered editor and empty image links in preview', async ({ page }) => {
 	const toolbar = page.getByRole('toolbar');
 	const preview = toolbar.getByRole('button', { name: 'Toggle Preview' });
 	await expect(preview).toBeVisible();
@@ -92,8 +92,6 @@ test('Tab skips the covered editor and empty image links in preview', async ({ p
 	await page.keyboard.type(
 		'[![Missing](/fictional.png)](/missing/) [**![Missing](/fictional.png)**](/nested/ "Nested") '
 	);
-	await page.keyboard.press('Control+End');
-	await page.keyboard.insertText(` [![](${app.cmsOrigin}/media/badge.svg)](/club/)`);
 	await preview.press('Enter');
 	await expect(preview).toHaveAttribute('aria-pressed', 'true');
 	await expect(preview).toHaveCSS('background-color', navy);
@@ -115,8 +113,6 @@ test('Tab skips the covered editor and empty image links in preview', async ({ p
 	await toolbar.getByRole('button', { name: 'Markdown Guide' }).press('Tab');
 	await expect(club).toBeFocused();
 	await expect(club).toHaveCSS('outline', `2px solid ${navy}`);
-	await page.keyboard.press('Tab');
-	await expect(page.getByRole('link', { name: '/club/' })).toBeFocused();
 });
 
 test('Tab follows links as the side preview scrolls and Escape returns to the editor', async ({

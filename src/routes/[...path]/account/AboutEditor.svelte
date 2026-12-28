@@ -2,7 +2,6 @@
 	import type { Config } from 'dompurify';
 	import type EasyMDE from 'easymde';
 	import { getAbortSignal } from 'svelte';
-	import { labelImageLinks } from '#lib/markdown-links.ts';
 
 	let { value }: { value: string } = $props();
 
@@ -204,7 +203,6 @@
 					const html = marked.parse(markdown, { async: false, breaks: true });
 					const content = DOMPurify.sanitize(html, sanitizer) ?? document.createDocumentFragment();
 					filterPreviewUrls(content);
-					labelImageLinks(content);
 					preview.replaceChildren(content);
 					rendered = { preview, markdown };
 					return null;
