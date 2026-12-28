@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
-	import { expect, fn, spyOn } from 'storybook/test';
+	import { expect, fn, spyOn, waitFor, within } from 'storybook/test';
 	import { signupError } from '#lib/newsletter.ts';
 	import NewsletterSignup from './NewsletterSignup.svelte';
 
@@ -41,16 +41,16 @@
 			await userEvent.type(canvas.getByRole('textbox', { name: 'Email' }), 'unfinished');
 			await userEvent.click(button);
 
-			const dialog = await canvas.findByRole('dialog', { name: 'Whoops' });
+			const dialog = await within(document.body).findByRole('dialog', { name: 'Whoops' });
 			await expect(dialog).toHaveAccessibleDescription(signupError);
 			await expect(submit).not.toHaveBeenCalled();
 
-			const ok = canvas.getByRole('button', { name: 'OK' });
-			await expect(ok).toHaveFocus();
+			const ok = within(dialog).getByRole('button', { name: 'OK' });
+			await waitFor(() => expect(ok).toHaveFocus());
 			await userEvent.tab();
 			await expect(ok).toHaveFocus();
 			await userEvent.keyboard('{Enter}');
-			await expect(dialog).not.toBeVisible();
+			await waitFor(() => expect(dialog).not.toBeVisible());
 			await expect(button).toHaveFocus();
 		} finally {
 			intercept.mockRestore();
@@ -79,7 +79,7 @@
 			await expect(submit).toHaveBeenCalledTimes(1);
 
 			response.resolve(new Response(null, { headers: { 'X-Newsletter-Accepted': 'true' } }));
-			await canvas.findByRole('dialog', { name: 'Check your email' });
+			await within(document.body).findByRole('dialog', { name: 'Check your email' });
 			await expect(form).toHaveAttribute('aria-busy', 'false');
 			await expect(email).toHaveValue(draft);
 		} finally {
