@@ -117,17 +117,28 @@
 		}
 
 		// EasyMDE reports both shortcut and pointer changes through toolbar classes.
-		const toggles = bar.querySelectorAll<HTMLButtonElement>('button:not(.guide)');
+		const formatting = bar.querySelectorAll<HTMLButtonElement>('button:not(.no-disable)');
+		const toggles = bar.querySelectorAll<HTMLButtonElement>('button:not(.guide, .heading)');
 		const syncToolbar = () => {
 			const previewing = bar.classList.contains('disabled-for-preview');
 			if (previewing && document.activeElement === input) {
 				preview.focus();
 			}
-			input.inert = previewing;
+			if (input.inert !== previewing) {
+				input.inert = previewing;
+			}
+
+			for (const button of formatting) {
+				if (button.disabled !== previewing) {
+					button.disabled = previewing;
+				}
+			}
 
 			for (const button of toggles) {
-				button.disabled = previewing && !button.classList.contains('no-disable');
-				button.ariaPressed = String(button.classList.contains('active'));
+				const pressed = String(button.classList.contains('active'));
+				if (button.ariaPressed !== pressed) {
+					button.ariaPressed = pressed;
+				}
 			}
 		};
 
@@ -304,7 +315,7 @@
 				outline-offset: -1px;
 			}
 
-			.editor-toolbar button:enabled[aria-pressed='true']:hover:not(:focus-visible) {
+			.editor-toolbar button:enabled.active:hover:not(:focus-visible) {
 				outline-color: white;
 				outline-offset: -3px;
 			}
@@ -314,13 +325,13 @@
 			outline-offset: -2px;
 		}
 
-		.editor-toolbar button:enabled[aria-pressed='true'] {
+		.editor-toolbar button:enabled.active {
 			background: var(--color-navy);
 			color: white;
 			border-color: var(--color-navy);
 		}
 
-		.editor-toolbar button:enabled[aria-pressed='true']:focus-visible {
+		.editor-toolbar button:enabled.active:focus-visible {
 			outline-color: white;
 			outline-offset: -4px;
 		}
@@ -331,7 +342,7 @@
 				opacity: 1;
 			}
 
-			.editor-toolbar button:enabled[aria-pressed='true'] {
+			.editor-toolbar button:enabled.active {
 				border-bottom: 4px solid ButtonText;
 			}
 
