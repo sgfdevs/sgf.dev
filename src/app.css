@@ -47,6 +47,9 @@
 	--font-icon: 'Font Awesome 5 Pro';
 	--font-brand: 'Font Awesome 5 Brands';
 	--font-control: sans-serif;
+	--container-site: 1600px;
+	--spacing-site-edge: max(0px, (100% - var(--container-site)) / 2);
+	--spacing-detail: calc(var(--spacing-site-edge) + min(5vmax, var(--container-site) * 0.05));
 	--radius-card: 27px;
 	--radius-button: 25.5px;
 	--color-divider: #e6e6e6;
@@ -160,6 +163,29 @@
 }
 
 @layer components {
+	.detail-header {
+		@apply flex flex-col flex-wrap items-center px-detail py-8 text-center text-black lg:flex-row lg:flex-nowrap lg:pt-16 lg:text-left;
+		background: url('/images/circuitry/circuit_graphic.svg') var(--spacing-detail) -30% no-repeat;
+
+		@media (width >= 64rem) {
+			background-position: 60% -35%;
+		}
+
+		&::after {
+			@apply absolute top-[125px] right-0 -z-10 h-[200px] w-[300px] bg-navy;
+			content: '';
+
+			@media (width >= 767px) {
+				height: 340px;
+				width: 440px;
+			}
+
+			@media (width >= 64rem) {
+				width: max(30%, 50% - var(--container-site) * 0.2);
+			}
+		}
+	}
+
 	.detail-tabs {
 		> input {
 			position: absolute;
@@ -208,5 +234,5 @@
 }
 
 @utility site-container {
-	@apply mx-auto w-full px-7.5 lg:px-12.5;
+	@apply mx-auto w-full max-w-site px-7.5 lg:px-12.5;
 }

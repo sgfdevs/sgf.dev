@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import type { CompanyData } from '#lib/server/pages/details.ts';
 
 	let { company, name }: { company: CompanyData; name: string } = $props();
@@ -12,9 +13,7 @@
 	]);
 </script>
 
-<header
-	class="flex flex-col flex-wrap items-center bg-[url('/images/circuitry/circuit_graphic.svg')] bg-position-[0%_-30%] bg-no-repeat py-8 text-center text-black lg:flex-row lg:flex-nowrap lg:bg-position-[60%_-35%] lg:pt-16 lg:text-left"
->
+<header class="detail-header">
 	<div class="order-2 w-full flex-auto lg:order-none lg:w-[33%]">
 		{#if company.logo}
 			<div><img {...company.logo} alt={name} class="inline max-w-[275px] align-baseline" /></div>
@@ -23,23 +22,10 @@
 			<h1>{company.headline}</h1>
 		{/if}
 		{#if company.website}
-			<a
-				href={company.website}
-				target="_blank"
-				rel="noopener"
-				class="inline-flex h-10 items-center rounded-full bg-sky-blue px-6 text-[14px] font-semibold text-white"
-			>
-				Visit Site
-			</a>
+			<Button href={company.website} target="_blank" rel="noopener">Visit Site</Button>
 		{/if}
 	</div>
-	<div
-		class={[
-			'image w-3/4 flex-auto',
-			'after:absolute after:top-[125px] after:right-0 after:-z-10 after:h-[200px] after:w-[300px] after:bg-navy',
-			'min-[767px]:after:h-[340px] min-[767px]:after:w-[440px] min-[1024px]:after:w-[30%] lg:w-2/5'
-		]}
-	>
+	<div class="image w-3/4 flex-auto lg:w-2/5">
 		{#if company.embed}
 			{@html company.embed}
 		{:else if company.featuredImage}
@@ -48,7 +34,7 @@
 	</div>
 </header>
 
-<section class="detail-tabs flex flex-wrap justify-center lg:justify-start">
+<section class="detail-tabs mx-detail flex flex-wrap justify-center lg:justify-start">
 	<input name="tabs" type="radio" id="tab-1" checked />
 	<label for="tab-1">About</label>
 	<div class="panel flex-col lg:flex-row">
@@ -58,7 +44,7 @@
 			<div class="h-40 w-full rounded-4xl bg-divider p-8 md:order-2 lg:order-none">
 				{#if company.foundingSponsor}
 					<div
-						class="absolute right-[5vmax] my-2 bg-sky-blue pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,7px_50%)] lg:right-[6vmax]"
+						class="absolute right-detail my-2 bg-sky-blue pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,7px_50%)] lg:right-[calc(var(--spacing-site-edge)+min(6vmax,var(--container-site)*0.06))]"
 					>
 						Founding Sponsor
 					</div>

@@ -11,14 +11,18 @@
 		{#each blocks as block}
 			{#if block.contentType === 'hero'}
 				<Hero hero={block} />
-			{:else if block.contentType === 'cardGrid'}
-				<CardGrid cards={block.cards} />
-			{:else if block.contentType === 'richTextEditor'}
-				<section class="rich-text mx-auto max-w-[90ch]">
-					{@html block.html}
-				</section>
-			{:else if block.contentType === 'markdown'}
-				{@html block.html}
+			{:else}
+				<div class="mx-site-edge">
+					{#if block.contentType === 'cardGrid'}
+						<CardGrid cards={block.cards} />
+					{:else if block.contentType === 'richTextEditor'}
+						<section class="rich-text mx-auto max-w-[90ch]">
+							{@html block.html}
+						</section>
+					{:else if block.contentType === 'markdown'}
+						{@html block.html}
+					{/if}
+				</div>
 			{/if}
 		{/each}
 	</div>

@@ -18,7 +18,7 @@
 	<ul
 		data-count={event.talks.length}
 		class={[
-			'grid grid-cols-[repeat(3,1fr)] gap-[50px] px-[43px]',
+			'grid grid-cols-[repeat(3,1fr)] gap-[50px] px-[calc(var(--spacing-site-edge)+43px)]',
 			'data-[count=1]:grid-cols-[1fr] data-[count=2]:grid-cols-[repeat(2,1fr)]',
 			'[@media(max-width:768px)]:block'
 		]}

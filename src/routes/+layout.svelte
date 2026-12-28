@@ -66,7 +66,7 @@
 	{/if}
 </svelte:head>
 
-<div class="flex min-h-screen flex-col">
+<div class="relative flex min-h-screen flex-col">
 	<SiteHeader
 		homeUrl={data.homeUrl}
 		siteName={data.siteName}

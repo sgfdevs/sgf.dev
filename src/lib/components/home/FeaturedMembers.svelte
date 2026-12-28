@@ -11,8 +11,8 @@
 
 <section
 	class={[
-		'relative pt-[43px] pb-[122px]',
-		'before:absolute before:-top-[30px] before:z-1 before:h-[30px] before:w-full before:rounded-t-card before:bg-white'
+		'relative px-site-edge pt-[43px] pb-[122px]',
+		'before:absolute before:inset-x-0 before:-top-[30px] before:z-1 before:h-[30px] before:rounded-t-card before:bg-white'
 	]}
 >
 	<header class="mb-[46px] flex justify-between px-[50px] [@media(max-width:1024px)]:flex-wrap">

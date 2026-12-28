@@ -7,10 +7,8 @@
 	let { name, group }: { name: string; group: GroupData } = $props();
 </script>
 
-<div class="mx-[5vmax]">
-	<header
-		class="flex flex-col flex-wrap items-center bg-[url('/images/circuitry/circuit_graphic.svg')] bg-[position:0%_-30%] bg-no-repeat py-8 text-center text-black lg:flex-row lg:flex-nowrap lg:bg-[position:60%_-35%] lg:pt-16 lg:text-left"
-	>
+<div>
+	<header class="detail-header">
 		<div class="order-2 w-full flex-auto lg:order-none lg:w-[33%]">
 			<p class="my-[1em] text-sky-blue uppercase">Group</p>
 			<h1 class="mx-auto my-8 pr-4 text-[4rem] leading-none">{name}</h1>
@@ -18,9 +16,7 @@
 				<Button href={group.website} data-sveltekit-reload>Visit Site</Button>
 			{/if}
 		</div>
-		<div
-			class="w-3/4 flex-auto after:absolute after:top-[125px] after:right-0 after:-z-10 after:h-[200px] after:w-[300px] after:bg-navy min-[767px]:after:h-[340px] min-[767px]:after:w-[440px] lg:w-2/5 lg:after:w-[30%]"
-		>
+		<div class="w-3/4 flex-auto lg:w-2/5">
 			<iframe
 				title={name}
 				class="h-[440px] w-full rounded-4xl align-baseline"
@@ -38,7 +34,7 @@
 		</div>
 	</header>
 
-	<section class="detail-tabs flex flex-wrap justify-center lg:justify-start">
+	<section class="detail-tabs mx-detail flex flex-wrap justify-center lg:justify-start">
 		<input name="tabs" type="radio" id="tab-1" checked />
 		<label for="tab-1">About</label>
 		<div class="panel flex-col lg:flex-row">

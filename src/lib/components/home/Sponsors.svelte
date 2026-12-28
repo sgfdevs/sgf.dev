@@ -12,8 +12,10 @@
 	} = $props();
 </script>
 
-<section class="overflow-hidden bg-navy px-[50px] py-[43px] text-white">
-	<header class="mb-[46px] flex justify-between [@media(max-width:1024px)]:flex-wrap">
+<section class="overflow-hidden bg-navy py-[43px] text-white">
+	<header
+		class="mb-[46px] flex justify-between pr-[50px] pl-[calc(var(--spacing-site-edge)+50px)] [@media(max-width:1024px)]:flex-wrap"
+	>
 		<div class="z-500 mr-[30px]">
 			<img class="mr-2 inline align-baseline" src="/images/headlines/sponsor.svg" alt="Sponsors" />
 			<span class="[@media(max-width:1024px)]:mb-[1em] [@media(max-width:1024px)]:block">
@@ -23,7 +25,7 @@
 		<div class="circuit relative -top-[30px] h-[58px] w-full flex-1"></div>
 	</header>
 
-	<div class="card-grid">
+	<div class="mx-[calc(var(--spacing-site-edge)+50px)] card-grid">
 		<div
 			class="flex max-w-full flex-col rounded-card bg-[#f5f7f7] px-[23px] py-7 text-[14px] text-navy"
 		>

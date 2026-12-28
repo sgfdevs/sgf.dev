@@ -6,7 +6,7 @@
 	class={[
 		'relative min-h-[353px] overflow-hidden px-[30px]',
 		'before:absolute before:inset-x-0 before:top-0 before:z-10 before:h-[30px] before:rounded-b-card before:bg-navy',
-		'lg:px-[50px] [&_a:focus-visible]:outline-none'
+		'lg:px-[calc(var(--spacing-site-edge)+50px)] [&_a:focus-visible]:outline-none'
 	]}
 >
 	<div
