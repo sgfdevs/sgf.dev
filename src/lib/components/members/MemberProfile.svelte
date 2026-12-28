@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { snapshot } from '$app/navigation';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import type { MemberProfileData } from '#lib/server/pages/profile.ts';
 
 	let { profile }: { profile: MemberProfileData } = $props();
@@ -133,12 +134,7 @@
 					<div class="w-full">
 						<h3>Skills</h3>
 						{#each profile.skills as skill}
-							<a
-								class="button inline-flex h-[40px] items-center rounded-button border border-divider px-[24px] text-[14px] font-semibold text-black"
-								href={skill.href}
-							>
-								{skill.label}
-							</a>{' '}
+							<Badge href={skill.href}>{skill.label}</Badge>{' '}
 						{/each}
 					</div>
 				{/if}
@@ -155,7 +151,7 @@
 </article>
 
 <style>
-	section :global(a:not(.button)) {
+	section :global(a:not([data-slot='badge'])) {
 		color: var(--color-navy);
 		font-weight: 500;
 		&:visited {

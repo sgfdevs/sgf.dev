@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import type { GroupsData } from '#lib/server/pages/groups.ts';
 
 	let { groups }: { groups: GroupsData } = $props();
@@ -28,12 +29,7 @@
 				<div class="editorial [&_p]:text-black [&_p_a]:text-black [&_p_a]:underline">
 					{@html group.about}
 				</div>
-				<a
-					href={group.href}
-					class="inline-flex h-10 items-center rounded-button bg-sky-blue px-6 text-[14px] font-semibold text-white"
-				>
-					Group Details
-				</a>
+				<Button href={group.href}>Group Details</Button>
 				{#if group.leaders}
 					<dl class="mt-[14px] flex flex-wrap">
 						<dt class="w-full shrink-0">Group Leaders</dt>
