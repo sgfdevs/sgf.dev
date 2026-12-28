@@ -25,6 +25,10 @@
 	async function loadAccount() {
 		const form: PageData['account'] = page.data['account'];
 		const profileEditor = page.data['profileEditor'];
+		if (!profileEditor) {
+			attemptedLoginRedirect = false;
+		}
+
 		let endpoint = '/api/account';
 		if (profileEditor) {
 			endpoint = '/api/account?profile';
@@ -45,13 +49,13 @@
 			}
 			account.current = current;
 
-			if (!profileEditor || current.name !== null) {
+			if (current.name !== null) {
 				attemptedLoginRedirect = false;
 				return;
 			}
 
 			const login = data.accountLinks.login;
-			if (!login || navigating.to || attemptedLoginRedirect) {
+			if (!profileEditor || !login || navigating.to || attemptedLoginRedirect) {
 				return;
 			}
 
