@@ -5,6 +5,11 @@
 	import { tick } from 'svelte';
 	import { getAccount } from '#lib/account.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
+	import { Field, FieldError } from '#lib/components/ui/field/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import type { SubmitFunction } from '../$types';
 	import type {
 		AccountProfileOutput,
@@ -94,18 +99,16 @@
 
 {#snippet validation(field: string)}
 	{#if errors[field]?.length}
-		<span id="{field}-error" class="field-validation-error" role="alert">
-			{errors[field].join(' ')}
-		</span>
+		<FieldError id="{field}-error">{errors[field].join(' ')}</FieldError>
 	{/if}
 {/snippet}
 
 {#snippet textField(field: string, label: string, value: string | null | undefined)}
 	{const id = $derived(field === 'Email' ? 'member.Email' : `member_${field}`)}
 	{const invalid = $derived(Boolean(errors[field]?.length))}
-	<div class="field">
-		<label for={id}>{label}</label>
-		<input
+	<Field data-invalid={invalid}>
+		<Label for={id}>{label}</Label>
+		<Input
 			type="text"
 			{id}
 			name={field === 'Email' ? 'email' : field}
@@ -115,7 +118,7 @@
 			aria-describedby={invalid ? `${field}-error` : undefined}
 		/>
 		{@render validation(field)}
-	</div>
+	</Field>
 {/snippet}
 
 {#snippet choices(field: string, name: string, options: ProfileOptionOutput[], selected: string[])}
@@ -124,18 +127,13 @@
 			<div class="label" id={field}>{field}</div>
 			<ul class="mt-[10px] grid grid-cols-[repeat(3,1fr)] gap-[18px]">
 				{#each options as option (option.key)}
-					<li>
-						<label class="cursor-pointer items-center selection:bg-transparent">
-							<input
-								type="checkbox"
-								class={[
-									'mr-[10px] size-[27px] shrink-0 cursor-pointer appearance-none self-start',
-									"bg-[url('/images/checkbox_unchecked.svg')] checked:bg-[url('/images/checkbox_checked.svg')]"
-								]}
-								{name}
-								value={option.key}
-								checked={selected.includes(option.key)}
-							/>
+					{const id = $derived(`${name}-${option.key}`)}
+					<li class="flex items-start">
+						<Checkbox {id} {name} value={option.key} checked={selected.includes(option.key)} />
+						<label
+							for={id}
+							class="flex-1 cursor-pointer items-center pl-[10px] selection:bg-transparent"
+						>
 							{option.label}
 						</label>
 					</li>
@@ -151,16 +149,15 @@
 
 {#snippet toggle(name: string, label: string, checked: boolean | undefined)}
 	<div class="field">
-		<div class="label" aria-hidden="true">{label}</div>
-		<div class="sgf_toggle input">
-			<input class="sr-only" type="checkbox" {name} id={name} value="true" {checked} />
-			<label
-				for={name}
-				class="relative mt-[5px] h-[32px] w-[64px] cursor-pointer rounded-[32px] bg-[#f0f0f0] -indent-[9999px]"
-			>
-				{label}
-			</label>
-		</div>
+		<div class="label" id="{name}-label">{label}</div>
+		<Switch
+			class="input mt-[5px] mb-[3px]"
+			id={name}
+			{name}
+			value="true"
+			{checked}
+			aria-labelledby="{name}-label"
+		/>
 		{@render validation(name)}
 	</div>
 {/snippet}
@@ -206,7 +203,7 @@
 		</div>
 
 		<div class="field" style:display="block">
-			<label for="AboutText">About Text</label>
+			<Label for="AboutText">About Text</Label>
 			<div class="mt-[0.5em]">
 				<AboutEditor value={profile.aboutText ?? ''} />
 			</div>
@@ -243,38 +240,5 @@
 	.checkbox_list label {
 		display: flex;
 		font-weight: 400;
-	}
-
-	.sgf_toggle {
-		label {
-			transition: background-color 0.3s;
-		}
-
-		input:focus-visible + label {
-			outline: 2px solid var(--color-navy);
-			outline-offset: 4px;
-		}
-
-		label::after {
-			position: absolute;
-			top: 3px;
-			left: 4px;
-			height: calc(100% - 6px);
-			width: calc(50% - 6px);
-			background: white;
-			border-radius: 50%;
-			z-index: 100;
-			content: '';
-			transition: 0.3s;
-		}
-
-		input:checked + label {
-			background: var(--color-sky-blue);
-		}
-
-		input:checked + label::after {
-			left: calc(100% - 4px);
-			transform: translateX(-100%);
-		}
 	}
 </style>

@@ -41,14 +41,6 @@
 		font-weight: 300;
 	}
 
-	.field-validation-error {
-		grid-area: message;
-		text-align: right;
-		font-size: 18px;
-		letter-spacing: 0.5px;
-		color: #d23634;
-	}
-
 	input,
 	textarea,
 	button[type='submit'] {
@@ -56,9 +48,6 @@
 		line-height: normal;
 	}
 
-	input[type='text'],
-	input[type='password'],
-	input[type='email'],
 	textarea {
 		width: 100%;
 		height: 64px;
