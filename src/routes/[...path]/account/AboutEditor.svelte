@@ -192,6 +192,24 @@
 			letter-spacing: normal;
 		}
 
+		@media (prefers-reduced-motion: no-preference) {
+			.editor-toolbar:not(.fullscreen) {
+				transition: opacity 175ms ease-out;
+			}
+
+			.editor-toolbar button:enabled:not(:focus-visible) {
+				transition:
+					background-color 175ms ease-out,
+					border-color 175ms ease-out,
+					outline-color 175ms ease-out;
+
+				@media (forced-colors: none) {
+					outline: 1px solid transparent;
+					outline-offset: -1px;
+				}
+			}
+		}
+
 		@media (hover: hover) {
 			.editor-toolbar button:enabled:hover:not(:focus-visible) {
 				outline: 1px solid var(--color-navy);

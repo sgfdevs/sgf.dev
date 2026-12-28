@@ -24,14 +24,14 @@
 			<li>
 				<Card.Image square class="rounded-card grayscale" src={officer.image} alt={officer.name} />
 				<h2 class="text-4xl leading-10 text-[#153558]">
-					<a class="underline-offset-4 hover:underline focus-visible:underline" href={officer.href}>
+					<a class="link-underline" href={officer.href}>
 						{officer.name}
 					</a>
 				</h2>
 				<h3 class="text-base leading-[30px] font-normal tracking-[1.78px] text-sky-blue uppercase">
 					{officer.title}
 				</h3>
-				<div class="bio editorial my-4 text-base text-black [&_p_a]:text-black [&_p_a]:underline">
+				<div class="bio editorial underlined-links my-4 text-base text-black [&_p_a]:text-black">
 					{@html officer.bio}
 				</div>
 			</li>
@@ -74,11 +74,9 @@
 	>
 		{#each list as member}
 			<li>
-				<a class="group block text-sky-blue" href={member.href}>
+				<a class="block text-sky-blue" href={member.href}>
 					<Card.Image square class="rounded-card grayscale" src={member.image} alt={member.name} />
-					<h4
-						class="leading-10 text-[#153558] underline-offset-4 group-hover:underline group-focus-visible:underline"
-					>
+					<h4 class="link-underline leading-10 text-[#153558]">
 						{member.name}
 					</h4>
 					{#if 'title' in member}

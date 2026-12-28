@@ -62,12 +62,11 @@
 		</Table.Header>
 		<Table.Body>
 			{#each jobs as job}
-				<Table.Row class="relative cursor-pointer hover:bg-black/[0.075]">
+				<Table.Row
+					class="relative cursor-pointer hover:bg-black/[0.075] motion-safe:[transition:background-color_175ms_ease-out]"
+				>
 					<Table.Head scope="row">
-						<a
-							href={job.href}
-							class="underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:underline"
-						>
+						<a href={job.href} class="link-underline after:absolute after:inset-0">
 							{job.name}
 						</a>
 					</Table.Head>

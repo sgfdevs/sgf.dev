@@ -5,7 +5,10 @@
 
 <Dialog.Root>
 	<Dialog.Trigger
-		class="font-light underline underline-offset-2 hover:decoration-2 focus-visible:decoration-2"
+		class={[
+			'font-light underline decoration-1 underline-offset-2 enabled:hover:decoration-2 focus-visible:decoration-2',
+			'focus-visible:transition-none motion-safe:transition-[text-decoration-thickness] motion-safe:duration-175 motion-safe:ease-[ease-out]'
+		]}
 	>
 		Need Help?
 	</Dialog.Trigger>
