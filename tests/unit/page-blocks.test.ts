@@ -4,7 +4,7 @@ import type {
 	ApiLinkModelOutput,
 	IApiElementModelOutput
 } from '#lib/server/api/generated/delivery.schemas.ts';
-import { sanitizeContent } from '#lib/server/content-html.ts';
+import { renderMarkdown, sanitizeContent } from '#lib/server/content-html.ts';
 import { renderPageBlocks } from '../../src/routes/[...path]/blocks/page-blocks.server.ts';
 
 vi.mock('$app/env/private', () => ({ CMS_URL: 'http://127.0.0.1:15084' }));
@@ -81,6 +81,53 @@ test('resolves relative media against the CMS and preserves signed CDN URLs', ()
 	);
 	assert.equal(html.match(/<img /g)?.length, 2);
 	assert.doesNotMatch(html, /onerror|unsafe/);
+});
+
+test('unwraps empty Markdown links without losing spacing, nested images or text', () => {
+	const markdown = [
+		'[**![Logo](/media/logo.png)**](/club/)',
+		'[**![Missing](/fictional.png)**](/missing/)',
+		'Before[ ](/there)after',
+		'[**Details**](#details)'
+	].join('\n\n');
+
+	assert.equal(
+		renderMarkdown(markdown).trim(),
+		[
+			'<p><a href="/club/" data-sveltekit-reload="true"><strong><img src="http://127.0.0.1:15084/media/logo.png" alt="Logo" loading="lazy" /></strong></a></p>',
+			'<p><strong></strong></p>',
+			'<p>Before after</p>',
+			'<p><a href="#details" data-sveltekit-reload="true"><strong>Details</strong></a></p>'
+		].join('\n')
+	);
+});
+
+test('unwraps zero-width labels without changing the text of meaningful links', () => {
+	const html = '<a href="/empty/"> &#8203; </a><a href="/read/">Read\u200bmore</a>';
+	assert.equal(
+		sanitizeContent(html),
+		' \u200b <a href="/read/" data-sveltekit-reload="true">Read\u200bmore</a>'
+	);
+});
+
+test('a nested empty anchor does not hide media from the enclosing link', () => {
+	const markup = '<a href="/outer/"><strong><hr><a href="/inner/"></a></strong></a>';
+	assert.equal(
+		sanitizeContent(markup),
+		'<a href="/outer/" data-sveltekit-reload="true"><strong><hr /></strong></a>'
+	);
+});
+
+test('preserves named targets and linked rules without retaining unrelated empty links', () => {
+	const markup =
+		'<a name="details"></a><a name="top" href="#details"></a><a href="/rule/"><hr></a>';
+	assert.equal(
+		sanitizeContent(markup),
+		'<a name="details" data-sveltekit-reload="true"></a>' +
+			'<a name="top" href="#details" data-sveltekit-reload="true"></a>' +
+			'<a href="/rule/" data-sveltekit-reload="true"><hr /></a>'
+	);
+	assert.equal(sanitizeContent('<a href="/empty/"><em> </em></a>'), '<em> </em>');
 });
 
 function item(content: IApiElementModelOutput) {

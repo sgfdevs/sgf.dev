@@ -18,9 +18,7 @@
 			<Tabs.Root value="about" {orientation}>
 				<Tabs.List aria-label="Member profile">
 					<Tabs.Trigger value="about">About</Tabs.Trigger>
-					<Tabs.Trigger value="archive">
-						Archive <span class="ml-[0.2rem] font-normal">0</span>
-					</Tabs.Trigger>
+					<Tabs.Trigger value="archive">Archive<span class="tab-count">{' '}0</span></Tabs.Trigger>
 				</Tabs.List>
 				<Tabs.Content value="about" class="flex-col">
 					<h3>Biography</h3>

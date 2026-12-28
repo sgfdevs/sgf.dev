@@ -47,7 +47,7 @@
 			<div class="mt-[1em]"></div>
 		{/if}
 	{/if}
-	<div class="account-form mx-auto max-w-[675px] [&_p_a]:link-sweep">
+	<div class="account-form mx-auto max-w-[675px]">
 		{#if kind === 'register'}
 			<header class="mb-[1.5em]">
 				<h1 class="mt-[0.67em] text-[2em]">Get started with your account</h1>

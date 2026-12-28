@@ -26,7 +26,7 @@
 			<div class="max-md:px-[30px]">
 				<h2 class="mt-[0.83em] text-[36px] leading-10 text-[#153558]">{group.name}</h2>
 				<h3 class="my-4">What we're about</h3>
-				<div class="editorial underlined-links [&_p]:text-black [&_p_a]:text-black">
+				<div class="editorial [&_p]:text-black [&_p_a]:text-black">
 					{@html group.about}
 				</div>
 				<Button href={group.href}>Group Details</Button>
