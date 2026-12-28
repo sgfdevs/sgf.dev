@@ -58,8 +58,9 @@
 					<a
 						class={[
 							'my-[1em] text-[24px]/[28px] underline decoration-2 underline-offset-2',
-							'hover:decoration-3 hover:underline-offset-4 focus-visible:decoration-3 focus-visible:underline-offset-4',
-							'motion-safe:transition-[text-decoration-thickness,text-underline-offset] motion-safe:duration-175 motion-safe:ease-out'
+							'hover:text-sky-100 hover:decoration-3 hover:underline-offset-4',
+							'focus-visible:text-sky-100 focus-visible:decoration-3 focus-visible:underline-offset-4',
+							'motion-safe:transition-[color,text-decoration-thickness,text-underline-offset] motion-safe:duration-175 motion-safe:ease-out'
 						]}
 						href={talk.meetup}
 						target="_blank"
@@ -112,6 +113,13 @@
 <style>
 	section {
 		--line: url('/images/circuit_line.svg');
+	}
+	.link-sweep {
+		transition-property: background-size, color;
+
+		&:is(:hover, :focus-visible) {
+			color: color-mix(in srgb, var(--color-sky-blue) 75%, white);
+		}
 	}
 	.headline {
 		--oval: url('/images/circuit_oval.svg');

@@ -54,7 +54,7 @@
 						tags={sponsor.founding ? 'Founding Sponsor' : undefined}
 					/>
 					<span
-						class="block px-4 pt-3 pb-2.5 text-lg leading-normal font-semibold underline-offset-4 group-hover:underline group-focus-visible:underline"
+						class="sponsor-label block px-4 pt-3 pb-2.5 text-lg leading-normal font-semibold underline-offset-4 group-hover:underline group-focus-visible:underline"
 					>
 						{sponsor.name}
 					</span>
@@ -66,7 +66,9 @@
 						rel="noopener"
 						class="group flex items-center justify-between gap-3 rounded-b-card border-t border-[#d8e5ef] bg-[#f3f8fc] pt-2.5 pr-4.5 pb-3 pl-4 text-[15px] leading-normal font-medium text-[#2e6b9a] hover:bg-[#e6f0f8] focus-visible:-outline-offset-4"
 					>
-						<span class="underline-offset-4 group-hover:underline group-focus-visible:underline">
+						<span
+							class="sponsor-label underline-offset-4 group-hover:underline group-focus-visible:underline"
+						>
 							{sponsor.website.label}
 						</span>
 						<span class="sr-only">opens in a new tab</span>
@@ -81,6 +83,22 @@
 </section>
 
 <style>
+	@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+		a {
+			transition:
+				color 175ms ease-out,
+				background-color 175ms ease-out;
+		}
+
+		.sponsor-label {
+			transition: text-decoration-color 175ms ease-out;
+		}
+
+		a:not(:hover, :focus-visible) .sponsor-label {
+			text-decoration: underline transparent;
+		}
+	}
+
 	.circuit::before,
 	.circuit::after {
 		position: absolute;

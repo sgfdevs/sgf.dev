@@ -155,6 +155,25 @@
 		transition: none;
 	}
 
+	@media (prefers-reduced-motion: no-preference) {
+		.avatar-upload :global(.filepond--label-action) {
+			text-decoration-thickness: 1px;
+			text-underline-offset: 2px;
+			transition:
+				text-decoration-color 175ms ease-out,
+				text-decoration-thickness 175ms ease-out,
+				text-underline-offset 175ms ease-out;
+		}
+
+		@media (forced-colors: none) {
+			.avatar-upload :global(.filepond--file-action-button:enabled:not(:focus-visible)) {
+				outline: 1px solid transparent;
+				outline-offset: -1px;
+				transition: outline-color 175ms ease-out;
+			}
+		}
+	}
+
 	@media (hover: hover) {
 		.avatar-upload :global(.filepond--root:not([data-disabled]) .filepond--label-action:hover) {
 			text-decoration-color: currentColor;

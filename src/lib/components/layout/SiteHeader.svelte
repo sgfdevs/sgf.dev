@@ -68,7 +68,7 @@
 <header
 	class="site-container flex items-center justify-between gap-6 pt-7 pb-10 [&_:focus-visible]:outline-offset-3"
 >
-	<a href={homeUrl} class="w-fit shrink-0 link-sweep text-[15px] hover:text-sky-blue">
+	<a href={homeUrl} class="w-fit shrink-0 text-[15px]">
 		<img
 			class="inline align-baseline"
 			src="/images/logo.svg"

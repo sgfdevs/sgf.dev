@@ -62,11 +62,15 @@
 						aria-label={filter.active ? `Remove ${filter.name}` : undefined}
 						class={[
 							'group flex min-h-[30px] items-center rounded-button border border-[#d8d8d8] px-5 text-[14px] font-semibold max-sm:leading-5 max-sm:wrap-anywhere sm:h-[30px]',
-							'hover:border-navy hover:bg-navy hover:text-white motion-safe:transition-colors motion-safe:duration-175 motion-safe:ease-out',
+							'hover:border-navy hover:bg-navy hover:text-white motion-safe:transition-[color,background-color,border-color] motion-safe:duration-175 motion-safe:ease-[ease-out]',
 							filter.active ? 'bg-sky-blue text-white' : 'text-black'
 						]}
 					>
-						<span class="underline-offset-3 group-hover:underline">{filter.name}</span>
+						<span
+							class="control-underline underline-offset-3 group-hover:underline group-hover:decoration-current"
+						>
+							{filter.name}
+						</span>
 						{#if filter.active}
 							<span class="translate-x-[9px] font-icon" aria-hidden="true">&#xf00d;</span>
 						{/if}
