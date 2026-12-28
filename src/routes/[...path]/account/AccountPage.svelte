@@ -96,7 +96,9 @@
 					<AccountForm {account} {links} {errors} {summary} {backToLogin} />
 				{/if}
 			{:catch}
-				<p role="alert">Accounts are temporarily unavailable</p>
+				{#if context.current}
+					<p role="alert">Accounts are temporarily unavailable</p>
+				{/if}
 			{/await}
 		{/if}
 	</div>
