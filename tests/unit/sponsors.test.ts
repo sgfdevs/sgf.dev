@@ -59,8 +59,15 @@ test('labels sponsor websites by hostname and keeps only safe links', () => {
 		company('raviga', { isSponsor: true })
 	]);
 
-	assert.deepEqual(piedPiper.website, { href, label: 'www.jobs.piedpiper.example.test' });
+	assert.deepEqual(piedPiper.website, { href, label: 'jobs.piedpiper.example.test' });
 	assert.deepEqual(aviato.website, { href: '/aviato/', label: '/aviato/' });
 	assert.equal(hooli.website, null);
 	assert.equal(raviga.website, null);
+});
+
+test('keeps an embedded www subdomain in the sponsor website label', () => {
+	const href = 'https://jobs.www.piedpiper.example.test/';
+	const [card] = sponsorCards([company('pied-piper', { isSponsor: true, websiteUrl: href })]);
+
+	assert.deepEqual(card.website, { href, label: 'jobs.www.piedpiper.example.test' });
 });

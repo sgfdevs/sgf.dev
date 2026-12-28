@@ -28,7 +28,7 @@ export function sponsorCards(items: IApiContentModelOutput[]) {
 				website && validLink(website)
 					? {
 							href: website,
-							label: URL.parse(website)?.hostname || website
+							label: URL.parse(website)?.hostname.replace(/^www\./, '') || website
 						}
 					: null
 		});
