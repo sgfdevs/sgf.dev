@@ -32,7 +32,7 @@ export function selectPageLoader(
 			}
 			return () => loadAccountPage(page, layout, url);
 		case 'groups':
-			return async () => ({ contentType, name, groups: await groupListing(page.id, hostGroupId) });
+			return async () => ({ contentType, name, groups: await groupListing(page, hostGroupId) });
 		case 'group':
 			return async () => ({ contentType, name, group: await groupDetails(page) });
 		case 'company':

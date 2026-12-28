@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MemberCard from '#lib/components/members/MemberCard.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
@@ -119,7 +120,26 @@
 				<div class="card-grid">
 					{#each group.presentations as talk}
 						{#if talk.primary}
-							{@render card(talk.primary, talk.title, [...talk.names, talk.event], 'Details')}
+							<Card.Root>
+								<Card.Image
+									square
+									src={talk.primary.image ?? '/images/pipey.jpg'}
+									alt={talk.primary.name}
+									tags={talk.primary.tags}
+								/>
+								<Card.Content>
+									<Card.Header>
+										<Card.Title>{talk.title}</Card.Title>
+										{#each talk.names as presenter}
+											<Card.Description>{presenter}</Card.Description>
+										{/each}
+										<Card.Description>{talk.event}</Card.Description>
+									</Card.Header>
+									<Card.Footer>
+										<Button href="#" variant="outline" size="sm">Details</Button>
+									</Card.Footer>
+								</Card.Content>
+							</Card.Root>
 						{/if}
 					{/each}
 				</div>
@@ -133,40 +153,13 @@
 				<h3 class="my-[1em] text-[1.17em]">Leaders</h3>
 				<div class="card-grid">
 					{#each group.leaders as leader}
-						{@render card(leader, leader.name, [leader.location], 'Profile')}
+						<MemberCard member={leader} />
 					{/each}
 				</div>
 			</div>
 		{/if}
 	</section>
 </div>
-
-{#snippet card(
-	person: { name: string; image?: string; tags: string[] },
-	title: string | null | undefined,
-	lines: (string | null | undefined)[],
-	action: string
-)}
-	<Card.Root>
-		<Card.Image
-			square
-			src={person.image ?? '/images/pipey.jpg'}
-			alt={person.name}
-			tags={person.tags}
-		/>
-		<Card.Content>
-			<Card.Header>
-				<Card.Title>{title}</Card.Title>
-				{#each lines as line}
-					<Card.Description>{line}</Card.Description>
-				{/each}
-			</Card.Header>
-			<Card.Footer>
-				<Button href="#" variant="outline" size="sm">{action}</Button>
-			</Card.Footer>
-		</Card.Content>
-	</Card.Root>
-{/snippet}
 
 <style>
 	.bio :global(a),

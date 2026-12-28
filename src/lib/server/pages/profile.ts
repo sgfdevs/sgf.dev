@@ -1,6 +1,11 @@
 import { error } from '@sveltejs/kit';
 import { members } from '#lib/server/api/client.ts';
-import { getCollection, getPageByPath, handleContentError } from '#lib/server/api/content.ts';
+import {
+	getCollection,
+	getContent,
+	getPageByPath,
+	handleContentError
+} from '#lib/server/api/content.ts';
 import { sanitizeContent } from '#lib/server/content-html.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
@@ -10,6 +15,20 @@ import { skillHref } from './skills.ts';
 export type MemberProfileData = NonNullable<
 	Awaited<ReturnType<typeof loadMemberProfile>>
 >['profile'];
+
+export async function loadProfileRoot(homeId: string) {
+	const profiles = await getContent({
+		fetch: `descendants:${homeId}`,
+		filter: ['contentType:memberProfile'],
+		sort: ['sortOrder:asc'],
+		fields: 'route',
+		take: 1
+	}).catch(handleContentError);
+	if (profiles.status !== 200) {
+		error(503, 'Content is temporarily unavailable');
+	}
+	return profiles.data.items[0]?.route;
+}
 
 export async function loadMemberProfile(homeId: string, path: string) {
 	const route = profileRoute(path);

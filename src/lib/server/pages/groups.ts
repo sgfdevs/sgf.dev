@@ -2,45 +2,52 @@ import { error } from '@sveltejs/kit';
 import { getCollection, groupPresentationBatchQuery } from '#lib/server/api/content.ts';
 import type {
 	GroupContentResponseModelOutput,
+	GroupsContentResponseModelOutput,
 	PresentationContentResponseModelOutput
 } from '#lib/server/api/generated/delivery.schemas.ts';
 import { renderMarkdown } from '#lib/server/content-html.ts';
 import { imageSource, mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
+import { loadProfileRoot } from './profile.ts';
+import { profileHref } from './profile-links.ts';
 import { skills } from './skills.ts';
 import { presenters, upcomingEvents } from './events.ts';
 
 export type GroupsData = Awaited<ReturnType<typeof groupListing>>;
 
-export async function groupListing(id: string, hostGroupId?: string) {
+export async function groupListing(page: GroupsContentResponseModelOutput, hostGroupId?: string) {
 	const items = await getCollection({
-		fetch: `children:${id}`,
+		fetch: `children:${page.id}`,
 		filter: ['contentType:group'],
 		fields: 'properties[aboutText,groupImage,leaders]'
 	});
-	const groups = [];
-	for (const group of items) {
-		if (group.contentType !== 'group' || group.id === hostGroupId) {
-			continue;
-		}
+	const groups = items
+		.filter((item) => item.contentType === 'group')
+		.filter((group) => group.id !== hostGroupId);
+	const hasProfiles = groups.some((group) =>
+		group.properties.leaders?.some((leader) => leader.username)
+	);
+	const profile = hasProfiles ? await loadProfileRoot(page.route.startItem.id) : undefined;
+
+	return groups.map((group) => {
 		const path = group.route.path;
 		if (!group.name || !path || !validLink(path)) {
 			error(502, 'Invalid CMS response');
 		}
 		const props = group.properties;
-		groups.push({
+		return {
 			name: group.name,
 			href: path + (group.route.queryString ?? ''),
 			image: imageSource(props?.groupImage?.[0])?.src,
 			about: renderMarkdown(props?.aboutText),
-			leaders: props?.leaders?.map(({ name, imageUrl, firstName, lastName }) => ({
+			leaders: props?.leaders?.map(({ name, imageUrl, firstName, lastName, username }) => ({
 				name,
+				href: profileHref(profile, username),
 				image: mediaUrl(imageUrl),
 				label: `${firstName ?? ''} ${lastName?.trim() ? lastName[0] + '.' : ''}`
 			}))
-		});
-	}
-	return groups;
+		};
+	});
 }
 
 const eventBatchSize = 40;
@@ -93,13 +100,14 @@ export type GroupData = Awaited<ReturnType<typeof groupDetails>>;
 export async function groupDetails(group: GroupContentResponseModelOutput) {
 	const items = await getCollection({
 		fetch: `descendants:${group.route.startItem.id}`,
-		filter: ['contentType:event,directory'],
+		filter: ['contentType:event,directory,memberProfile'],
 		fields: 'properties[date]',
 		cache: 'no-store'
 	});
 	const presentations = await groupPresentations(upcomingEvents(items), group.id);
 	const props = group.properties;
 	const directory = items.find((item) => item.contentType === 'directory')?.route;
+	const profile = items.find((item) => item.contentType === 'memberProfile')?.route;
 	const website = props?.websiteUrl && validLink(props.websiteUrl) ? props.websiteUrl : null;
 	const socials = [
 		{ href: website, label: website, brand: false, icon: '\uf0ac' },
@@ -119,9 +127,10 @@ export async function groupDetails(group: GroupContentResponseModelOutput) {
 		socials,
 		skills: skills(props?.skillTags, directory) ?? [],
 		presentations,
-		leaders: (props?.leaders ?? []).map(({ name, city, state, imageUrl, tags }) => ({
+		leaders: (props?.leaders ?? []).map(({ name, city, state, imageUrl, tags, username }) => ({
 			name,
-			image: mediaUrl(imageUrl),
+			href: profileHref(profile, username),
+			image: mediaUrl(imageUrl) ?? '/images/pipey.jpg',
 			location: `${city ?? ''}, ${state ?? ''}`,
 			tags
 		}))
