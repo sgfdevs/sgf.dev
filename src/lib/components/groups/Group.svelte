@@ -113,7 +113,9 @@
 		{#if group.presentations.length}
 			<label for="tab-2" class="group">
 				<input name="tabs" type="radio" id="tab-2" />
-				<span class="link-sweep">Upcoming Events <span>{group.presentations.length}</span></span>
+				<span class="link-sweep">
+					Upcoming Events<span class="tab-count">{' '}{group.presentations.length}</span>
+				</span>
 			</label>
 			<div class="panel flex-col">
 				<h3 class="my-[1em] text-[1.17em]">Events</h3>
@@ -149,7 +151,9 @@
 		{#if group.leaders.length}
 			<label for="tab-3" class="group">
 				<input name="tabs" type="radio" id="tab-3" />
-				<span class="link-sweep">Leaders <span>{group.leaders.length}</span></span>
+				<span class="link-sweep">
+					Leaders<span class="tab-count">{' '}{group.leaders.length}</span>
+				</span>
 			</label>
 			<div class="panel flex-col">
 				<h3 class="my-[1em] text-[1.17em]">Leaders</h3>

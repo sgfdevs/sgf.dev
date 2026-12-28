@@ -60,7 +60,7 @@
 					value="archive"
 					class="max-[600px]:data-[state=inactive]:order-last"
 				>
-					Archive <span class="ml-[0.2rem] font-normal">0</span>
+					Archive<span class="tab-count">{' '}0</span>
 				</Tabs.Trigger>
 			</Tabs.List>
 			<Tabs.Content value="about" class="flex-col lg:flex-row">

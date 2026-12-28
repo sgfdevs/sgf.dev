@@ -373,6 +373,11 @@
 		}
 	}
 
+	.tab-count {
+		font-weight: normal;
+		word-spacing: 0.2rem;
+	}
+
 	.detail-tabs {
 		> label {
 			position: relative;
@@ -391,10 +396,6 @@
 			height: 100%;
 			opacity: 0;
 			pointer-events: none;
-		}
-		> label span span {
-			font-weight: normal;
-			margin-left: 0.2rem;
 		}
 		> label:has(> input:enabled) {
 			@apply cursor-pointer;
