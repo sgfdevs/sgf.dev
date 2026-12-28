@@ -183,55 +183,79 @@
 		--button-accent: var(--color-navy);
 	}
 
+	.button-solid {
+		--button-ink: var(--button-paper);
+		--button-fill: var(--button-accent);
+		--button-hover-ink: var(--button-accent);
+		--button-hover-fill: var(--button-outline-bg);
+	}
+
+	.button-outline {
+		--button-ink: var(--button-accent);
+		--button-fill: var(--button-outline-bg);
+		--button-hover-ink: var(--button-paper);
+		--button-hover-fill: var(--button-accent);
+	}
+
 	.button-solid,
 	.button-outline {
 		border: 1px solid var(--button-accent);
 		outline-color: var(--button-focus, var(--color-navy));
 		text-decoration: none;
-
-		@media (prefers-reduced-motion: no-preference) {
-			transition-property: background-color, color;
-			transition-duration: 175ms;
-			transition-timing-function: steps(2, jump-none);
-		}
+		background-color: var(--button-fill);
+		background-position: right;
+		color: var(--button-ink);
 
 		&:is(:disabled, [aria-disabled='true']) {
 			@apply border-transparent bg-[#e0e0e0] text-white;
 		}
 
-		@media (forced-colors: active) and (hover: hover) {
+		@media (hover: hover) {
 			&:is(:enabled, :any-link):hover,
 			.member-card:hover & {
-				border-style: dashed;
+				background-color: var(--button-hover-fill);
+				background-position: left;
+				color: var(--button-hover-ink);
+
+				@media (forced-colors: active) {
+					border-style: dashed;
+				}
 			}
 		}
 	}
 
-	.button-solid {
-		background-color: var(--button-accent);
-		color: var(--button-paper);
+	.button-solid[data-selected]:is(:active, :focus-visible) {
+		background-color: var(--button-hover-fill);
+		color: var(--button-hover-ink);
 	}
 
-	.button-outline,
-	.button-solid[data-selected]:is(:active, :focus-visible) {
-		background-color: var(--button-outline-bg);
-		color: var(--button-accent);
+	.button-solid[data-selected]:active {
+		background-position: left;
 	}
 
 	.button-solid[data-selected]:focus-visible {
-		@apply outline-offset-3 outline-sky-on-light transition-none;
+		@apply outline-offset-3 outline-sky-on-light;
 	}
 
-	@media (hover: hover) {
-		.button-solid:is(:enabled, :any-link):hover {
-			background-color: var(--button-outline-bg);
-			color: var(--button-accent);
-		}
-
-		.button-outline:is(:enabled, :any-link):hover,
-		.member-card:hover .button-outline {
-			background-color: var(--button-accent);
-			color: var(--button-paper);
+	@media screen and (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+		@supports (background-clip: text, border-box) {
+			:is(.button-solid, .button-outline):not(
+				:disabled,
+				[aria-disabled='true'],
+				:focus-visible,
+				.member-card:focus-visible *
+			) {
+				background-image:
+					linear-gradient(90deg, var(--button-hover-ink) 50%, var(--button-ink) 50%),
+					linear-gradient(90deg, var(--button-hover-fill) 50%, var(--button-fill) 50%);
+				background-origin: border-box;
+				background-clip: text, border-box;
+				background-repeat: no-repeat;
+				background-size: 200% 100%;
+				background-color: transparent;
+				color: transparent;
+				transition: background-position 175ms ease-out;
+			}
 		}
 	}
 

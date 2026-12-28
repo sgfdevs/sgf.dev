@@ -73,7 +73,7 @@
 					>
 						{filter.name}
 						{#if filter.active}
-							<span class="translate-x-[9px] font-icon" aria-hidden="true">&#xf00d;</span>
+							<span class="-mr-[9px] ml-[9px] font-icon" aria-hidden="true">&#xf00d;</span>
 						{/if}
 					</Button>
 				</li>
