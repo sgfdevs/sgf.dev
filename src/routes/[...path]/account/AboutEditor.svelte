@@ -136,6 +136,19 @@
 				button.removeAttribute('tabindex');
 			}
 
+			function exitFullscreenOnOutsideFocus(event: FocusEvent) {
+				const target = event.target;
+				if (!editor.isFullscreenActive() || !(target instanceof Element)) {
+					return;
+				}
+
+				if (!textarea.parentElement?.contains(target)) {
+					EasyMDE.toggleFullScreen(editor);
+					target.scrollIntoView({ block: 'nearest' });
+				}
+			}
+			document.addEventListener('focusin', exitFullscreenOnOutsideFocus, { signal });
+
 			signal.addEventListener('abort', () => {
 				if (editor.isFullscreenActive()) {
 					EasyMDE.toggleFullScreen(editor);
