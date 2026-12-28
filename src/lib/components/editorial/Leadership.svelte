@@ -95,6 +95,14 @@
 {/snippet}
 
 <style>
+	h2 .link-sweep {
+		background-position: left bottom 0.25em;
+		text-shadow:
+			-2px 0 var(--color-white),
+			2px 0 var(--color-white),
+			0 2px var(--color-white);
+	}
+
 	.bio :global(h2) {
 		margin: 0;
 		font-size: 36px;
