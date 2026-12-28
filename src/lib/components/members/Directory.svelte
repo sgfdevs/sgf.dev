@@ -23,7 +23,11 @@
 		class="buttons-on-navy mb-[14px] flex flex-col justify-between gap-y-[14px] text-white sm:flex-row"
 	>
 		<section>
-			<img class="inline align-baseline" src="/images/headlines/directory.svg" alt="Directory" />
+			<img
+				class="inline align-baseline"
+				src="/images/headlines/directory.svg#on-navy"
+				alt="Directory"
+			/>
 			<span class="max-sm:block">Find the Best Agencies and Professionals</span>
 		</section>
 		<section
