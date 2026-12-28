@@ -13,7 +13,7 @@
 	const navy = 'rgb(21, 53, 87)';
 
 	async function checkArrow(button: HTMLElement, icon: HTMLElement, angle: number) {
-		const gradient = `linear-gradient(${angle}deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 70%, rgba(255, 255, 255, 0.4) 100%)`;
+		const gradient = `linear-gradient(${angle}deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 70%, rgba(255, 255, 255, 0.5) 100%)`;
 		await checkHover(button, async (hovered) => {
 			await expect(getComputedStyle(button).backgroundImage).toBe(gradient);
 			await expect(icon).toHaveStyle({ color: navy });
