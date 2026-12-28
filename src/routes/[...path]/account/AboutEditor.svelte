@@ -67,9 +67,8 @@
 			}
 		}
 
-		for (const link of content.querySelectorAll<HTMLAnchorElement>('a[href]')) {
-			const empty =
-				!link.textContent?.trim() && !link.title.trim() && !link.querySelector('img, hr');
+		for (const link of content.querySelectorAll('a[href]')) {
+			const empty = !link.textContent?.trim() && !link.querySelector('img, hr');
 			if (empty || !allowedUrl(link.getAttribute('href') ?? '', 'link')) {
 				link.removeAttribute('href');
 			}
