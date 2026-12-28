@@ -33,6 +33,7 @@
 	} = $props();
 
 	const account = getAccount();
+	const profileUrlHint = 'Paste your profile URL';
 	let errors = $derived(initialErrors);
 	let pending = $state<AbortController>();
 	let avatarField: HTMLDivElement;
@@ -103,7 +104,12 @@
 	{/if}
 {/snippet}
 
-{#snippet textField(field: string, label: string, value: string | null | undefined)}
+{#snippet textField(
+	field: string,
+	label: string,
+	value: string | null | undefined,
+	placeholder: string
+)}
 	{const id = $derived(field === 'Email' ? 'member.Email' : `member_${field}`)}
 	{const invalid = $derived(Boolean(errors[field]?.length))}
 	<Field data-invalid={invalid}>
@@ -113,6 +119,7 @@
 			{id}
 			name={field === 'Email' ? 'email' : field}
 			class="form-control"
+			{placeholder}
 			value={value ?? ''}
 			aria-invalid={invalid}
 			aria-describedby={invalid ? `${field}-error` : undefined}
@@ -187,10 +194,10 @@
 			</div>
 		{/if}
 
-		{@render textField('Email', 'Email', profile.email)}
-		{@render textField('FirstName', 'First Name', profile.firstName)}
-		{@render textField('LastName', 'Last Name', profile.lastName)}
-		{@render textField('JobTitle', 'Job Title', profile.jobTitle)}
+		{@render textField('Email', 'Email', profile.email, 'you@example.com')}
+		{@render textField('FirstName', 'First Name', profile.firstName, 'Your first name')}
+		{@render textField('LastName', 'Last Name', profile.lastName, 'Your last name')}
+		{@render textField('JobTitle', 'Job Title', profile.jobTitle, 'Software developer')}
 
 		<div class="profile_image_upload" bind:this={avatarField}>
 			<div class="field" role="group" aria-labelledby="profile-image-label">
@@ -212,22 +219,22 @@
 
 		{@render choices('Skills', 'skill', profile.skillOptions, profile.skills)}
 		{@render choices('Groups', 'group', profile.groupOptions, profile.groups)}
-		{@render textField('City', 'City', profile.city)}
-		{@render textField('State', 'State', profile.state)}
+		{@render textField('City', 'City', profile.city, 'Springfield')}
+		{@render textField('State', 'State', profile.state, 'Missouri')}
 		{@render toggle('AvailableForHire', 'Available For Hire', profile.availableForHire)}
 		{@render toggle(
 			'AvailableForContractWork',
 			'Available For Contract Work',
 			profile.availableForContractWork
 		)}
-		{@render textField('TwitterUrl', 'Twitter URL', profile.twitterUrl)}
-		{@render textField('TwitchUrl', 'Twitch URL', profile.twitchUrl)}
-		{@render textField('FacebookUrl', 'Facebook URL', profile.facebookUrl)}
-		{@render textField('InstagramUrl', 'Instagram URL', profile.instagramUrl)}
-		{@render textField('LinkedInUrl', 'LinkedIn URL', profile.linkedInUrl)}
-		{@render textField('MeetupUrl', 'Meetup URL', profile.meetupUrl)}
-		{@render textField('WebsiteUrl', 'Website URL', profile.websiteUrl)}
-		{@render textField('YouTubeUrl', 'YouTube URL', profile.youTubeUrl)}
+		{@render textField('TwitterUrl', 'Twitter URL', profile.twitterUrl, profileUrlHint)}
+		{@render textField('TwitchUrl', 'Twitch URL', profile.twitchUrl, profileUrlHint)}
+		{@render textField('FacebookUrl', 'Facebook URL', profile.facebookUrl, profileUrlHint)}
+		{@render textField('InstagramUrl', 'Instagram URL', profile.instagramUrl, profileUrlHint)}
+		{@render textField('LinkedInUrl', 'LinkedIn URL', profile.linkedInUrl, profileUrlHint)}
+		{@render textField('MeetupUrl', 'Meetup URL', profile.meetupUrl, profileUrlHint)}
+		{@render textField('WebsiteUrl', 'Website URL', profile.websiteUrl, 'https://example.com')}
+		{@render textField('YouTubeUrl', 'YouTube URL', profile.youTubeUrl, profileUrlHint)}
 
 		<footer class="flex">
 			<Button type="submit" size="lg" disabled={!!pending}>Save</Button>

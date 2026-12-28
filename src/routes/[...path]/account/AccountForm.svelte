@@ -34,15 +34,27 @@
 		Password: 'password',
 		ConfirmPassword: 'password'
 	};
-	const loginPlaceholders: Partial<Record<Field, string>> = {
-		Username: 'Username',
-		Password: 'Enter your email...'
-	};
 
 	const context = getAccount();
 	const requestToken = $derived(context.current?.requestToken);
 	const message = $derived(context.current?.message);
 	const kind = $derived(account.kind);
+	const hints = $derived({
+		FirstName: { placeholder: 'Your first name', autocomplete: 'given-name' },
+		LastName: { placeholder: 'Your last name', autocomplete: 'family-name' },
+		Email: { placeholder: 'you@example.com', autocomplete: 'email' },
+		Username: {
+			placeholder: kind === 'login' ? 'Your username' : 'Letters and numbers only',
+			autocomplete: 'username'
+		},
+		Password: {
+			placeholder: kind === 'login' ? 'Your password' : 'Choose a new password',
+			autocomplete: kind === 'login' ? 'off' : 'new-password'
+		},
+		ConfirmPassword: { placeholder: 'Repeat your password', autocomplete: 'new-password' },
+		ChallengeQuestion: { placeholder: 'Three-letter airport code', autocomplete: 'off' }
+	} as const);
+
 	const errors = $derived(attempt?.errors);
 	const summaryErrors = $derived(
 		account.invalidLink && errors ? Object.values(errors).flat() : errors?.['']
@@ -244,9 +256,8 @@
 							{id}
 							{name}
 							{type}
-							placeholder={kind === 'login' ? loginPlaceholders[name] : undefined}
+							{...hints[name]}
 							maxlength={kind === 'login' && type === 'password' ? 256 : undefined}
-							autocomplete={kind === 'login' && type === 'password' ? 'off' : undefined}
 							required
 							aria-invalid={!!messages[name]}
 							aria-describedby="{id}-error"

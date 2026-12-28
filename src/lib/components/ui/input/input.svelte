@@ -23,7 +23,7 @@
 	const classes = $derived(
 		cn(
 			'h-[64px] w-full rounded-[3px] border border-[#c1c1c1] px-[16px] py-0',
-			'font-control leading-[normal] text-black outline-none placeholder:[color:revert]',
+			'font-control leading-[normal] text-black placeholder:text-muted-foreground focus:field-outline',
 			'aria-invalid:border-[#d23634] [&.input-validation-error]:border-[#d23634]',
 			className
 		)

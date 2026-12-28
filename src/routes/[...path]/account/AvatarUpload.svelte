@@ -135,8 +135,14 @@
 	}
 </script>
 
-<div class="avatar-upload">
-	<input type="file" accept="image/png, image/jpeg, image/gif" {@attach attachPond} />
+<div class="avatar-upload [&_.filepond--root:has(.filepond--browser:focus)]:field-outline">
+	<input
+		type="file"
+		accept="image/png, image/jpeg, image/gif"
+		aria-labelledby="profile-image-label"
+		class="focus:field-outline"
+		{@attach attachPond}
+	/>
 </div>
 
 <style>
