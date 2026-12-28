@@ -257,7 +257,7 @@
 					var(--button-hover-fill) 50%,
 					var(--button-fill) 50%
 				);
-				background-repeat: no-repeat;
+				background-repeat: repeat-y;
 				background-size: 200% 100%;
 				background-color: transparent;
 				transition: background-position 175ms ease-out;
