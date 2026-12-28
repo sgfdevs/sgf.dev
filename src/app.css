@@ -331,6 +331,15 @@
 	}
 }
 
+@utility outline-button {
+	@media (hover: hover) {
+		&:not(:disabled):hover,
+		.member-card:hover & {
+			@apply border-navy bg-navy text-white underline decoration-current;
+		}
+	}
+}
+
 @utility link-sweep {
 	background-image: linear-gradient(currentColor, currentColor);
 	background-position: left bottom;
