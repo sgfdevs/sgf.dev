@@ -175,12 +175,14 @@
 				if (signal.aborted) {
 					return;
 				}
-				if (document.activeElement === document.body) {
+				const focused = document.activeElement;
+				if (focused === document.body || focused?.closest('.editor-preview-side')) {
 					editor.codemirror.focus();
 				}
 				document.activeElement?.scrollIntoView({ block: 'nearest' });
 			}
 
+			let rendered: { preview: HTMLElement; markdown: string } | undefined;
 			const editor = new EasyMDE({
 				element: textarea,
 				forceSync: true,
@@ -189,10 +191,20 @@
 				nativeSpellcheck: false,
 				previewClass: ['editor-preview', 'editorial'],
 				previewRender(markdown, preview) {
+					// EasyMDE also renders on scroll. Keep focused links in the document.
+					if (
+						rendered?.preview === preview &&
+						rendered.markdown === markdown &&
+						preview.hasChildNodes()
+					) {
+						return null;
+					}
+
 					const html = marked.parse(markdown, { async: false, breaks: true });
 					const content = DOMPurify.sanitize(html, sanitizer) ?? document.createDocumentFragment();
 					filterPreviewUrls(content);
 					preview.replaceChildren(content);
+					rendered = { preview, markdown };
 					return null;
 				},
 				onToggleFullScreen(fullscreen) {
