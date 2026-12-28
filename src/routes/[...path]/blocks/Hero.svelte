@@ -52,10 +52,6 @@
 			padding-block: 130px 70px;
 			background-position: 65vw 80%;
 			background-size: 568px 257px;
-
-			.content {
-				max-width: 795px;
-			}
 		}
 
 		.hero p {
