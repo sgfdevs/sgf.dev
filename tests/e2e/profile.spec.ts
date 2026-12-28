@@ -110,6 +110,33 @@ test('Tab skips the covered editor and empty image links in preview', async ({ p
 	await expect(club).toHaveCSS('outline', `2px solid ${navy}`);
 });
 
+test('Tab follows links as the side preview scrolls and Escape returns to the editor', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 768, height: 950 });
+	const editor = page.getByRole('textbox', { name: 'About Text' });
+	const preview = page.locator('.editor-preview-side');
+	const names = Array.from({ length: 7 }, (_, i) => `Club ${i + 1}`);
+	const markdown = names.map((name) => `[${name}](/clubs/)`).join('\n' + 'Line\n'.repeat(12));
+
+	await expect(page.getByRole('toolbar')).toBeVisible();
+	await editor.press('Control+a');
+	await page.keyboard.insertText(markdown);
+	await page.keyboard.press('Control+Home');
+	await page.keyboard.press('F9');
+	await expect(preview).toBeVisible();
+	for (const name of names) {
+		await page.keyboard.press('Tab');
+		const link = preview.getByRole('link', { name });
+		await expect(link).toBeInViewport();
+		await expect(link).toBeFocused();
+	}
+
+	await page.keyboard.press('Escape');
+	await expect(preview).toBeHidden();
+	await expect(editor).toBeFocused();
+});
+
 test('Ctrl+P shows keyboard focus after pointer formatting', async ({ page }) => {
 	const toolbar = page.getByRole('toolbar');
 	await toolbar.getByRole('button', { name: 'Bold' }).click();
