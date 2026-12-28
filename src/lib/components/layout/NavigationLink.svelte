@@ -1,12 +1,17 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { ClassValue } from 'svelte/elements';
+	import type { HTMLAnchorAttributes } from 'svelte/elements';
 	import type { Link } from '#lib/server/navigation.ts';
 
-	let { link, class: classes = 'block' }: { link: Link; class?: ClassValue } = $props();
+	let {
+		link,
+		class: classes = 'block',
+		...props
+	}: { link: Link } & HTMLAnchorAttributes = $props();
 </script>
 
 <a
+	{...props}
 	href={link.href}
 	data-sveltekit-reload={link.external ? true : undefined}
 	target={link.newTab ? '_blank' : undefined}
