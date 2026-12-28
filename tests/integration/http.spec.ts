@@ -24,8 +24,37 @@ test('rejects unsupported content before redirecting', async ({ request }) => {
 	expect(response.status()).toBe(404);
 });
 
-test('forwards the raw shortcut path and query without credentials', async ({ request }) => {
-	const temporary = await request.get('/caf%C3%A9?ref=a%2Fb&ref=c%20d', {
+test('redirects the backoffice shortcuts to the configured public URL', async ({ request }) => {
+	for (const path of ['/cms', '/cms/', '/umbraco', '/umbraco/']) {
+		const response = await request.get(`${path}?token=fictional&next=https://other.test/`, {
+			headers: { 'x-forwarded-host': 'other.test', authorization: 'Bearer fictional' },
+			maxRedirects: 0
+		});
+		expect(response.status(), path).toBe(307);
+		expect(response.headers()['location'], path).toBe('https://editors.example.test/umbraco');
+		expect(response.headers()['cache-control'], path).toBe('private, no-store');
+		expect(response.headers()['referrer-policy'], path).toBe('no-referrer');
+	}
+
+	const head = await request.head('/umbraco/', { maxRedirects: 0 });
+	expect(head.status()).toBe(307);
+	expect(head.headers()['location']).toBe('https://editors.example.test/umbraco');
+
+	const post = await request.post('/cms/', { data: {}, maxRedirects: 0 });
+	expect(post.status()).toBe(405);
+});
+
+test('keeps encoded paths and Umbraco APIs out of backoffice redirects', async ({ request }) => {
+	for (const path of ['/%75mbraco', '/umbraco/openapi/delivery.json']) {
+		const response = await request.get(path, { maxRedirects: 0 });
+		expect(response.status(), path).toBe(404);
+	}
+});
+
+test('forwards raw /cms subpaths and queries to Skybrud without credentials', async ({
+	request
+}) => {
+	const temporary = await request.get('/cms/caf%C3%A9?ref=a%2Fb&ref=c%20d', {
 		headers: { cookie: 'visitor=fictional', authorization: 'Bearer fictional' },
 		maxRedirects: 0
 	});
@@ -33,7 +62,7 @@ test('forwards the raw shortcut path and query without credentials', async ({ re
 	expect(temporary.headers()['location']).toBe('https://example.test/meet?day=1#map');
 	expect(temporary.headers()['cache-control']).toBe('private, no-store');
 
-	const permanent = await request.head('/caf%C3%A9', { maxRedirects: 0 });
+	const permanent = await request.head('/cms/caf%C3%A9', { maxRedirects: 0 });
 	expect(permanent.status()).toBe(301);
 	expect(permanent.headers()['location']).toBe('/handbook/');
 	expect(permanent.headers()['cache-control']).toBe('private, no-store');
@@ -50,7 +79,9 @@ test('skips shortcut lookup for private queries', async ({ request }) => {
 		'X-Amz-Credential'
 	];
 	for (const key of keys) {
-		const response = await request.get(`/caf%C3%A9?ref=a&${key}=fictional`, { maxRedirects: 0 });
+		const response = await request.get(`/cms/caf%C3%A9?ref=a&${key}=fictional`, {
+			maxRedirects: 0
+		});
 		expect(response.status(), key).toBe(404);
 	}
 });

@@ -8,7 +8,22 @@ export function cmsOrigin(value = 'http://127.0.0.1:15084') {
 	return url.origin;
 }
 
+function backofficeUrl(value?: string) {
+	if (!value) {
+		return null;
+	}
+
+	const url = URL.parse(value);
+	if (url?.protocol !== 'https:') {
+		return null;
+	}
+
+	const destination = url.origin + '/umbraco';
+	return value === destination || value === destination + '/' ? destination : null;
+}
+
 export const variables = defineEnvVars({
 	CMS_URL: { schema: cmsOrigin },
+	CMS_BACKOFFICE_URL: { schema: backofficeUrl },
 	SEARCH_INDEXING_ENABLED: { schema: (value?: string) => value?.toLowerCase() === 'true' }
 });

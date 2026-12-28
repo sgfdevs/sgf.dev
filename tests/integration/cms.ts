@@ -147,10 +147,10 @@ export async function cmsReply(request: IncomingMessage) {
 		}
 
 		const body = await json(request);
-		if (isDeepStrictEqual(body, { path: '/caf%C3%A9', query: '?ref=a%2Fb&ref=c%20d' })) {
+		if (isDeepStrictEqual(body, { path: '/cms/caf%C3%A9', query: '?ref=a%2Fb&ref=c%20d' })) {
 			return Response.json({ location: 'https://example.test/meet?day=1#map', permanent: false });
 		}
-		if (isDeepStrictEqual(body, { path: '/caf%C3%A9', query: '' })) {
+		if (isDeepStrictEqual(body, { path: '/cms/caf%C3%A9', query: '' })) {
 			return Response.json({ location: '/handbook/', permanent: true });
 		}
 		if (isDeepStrictEqual(body, { path: '/absent/', query: '' })) {
@@ -256,10 +256,13 @@ export async function cmsReply(request: IncomingMessage) {
 
 	if (pathname.startsWith(itemPrefix) && request.headers['start-item'] === home.id) {
 		const path = pathname.slice(itemPrefix.length);
-		if (path === encodeURIComponent('/community/people/Robin7/')) {
-			return new Response(null, { status: 404 });
-		}
-		if (path === encodeURIComponent('/absent/') || path === encodeURIComponent('/caf%C3%A9/')) {
+		const missing = [
+			'/community/people/Robin7/',
+			'/absent/',
+			'/cms/caf%C3%A9/',
+			'/umbraco/openapi/delivery.json/'
+		];
+		if (missing.some((item) => encodeURIComponent(item) === path)) {
 			return new Response(null, { status: 404 });
 		}
 		if (path === encodeURIComponent('/unavailable/')) {
