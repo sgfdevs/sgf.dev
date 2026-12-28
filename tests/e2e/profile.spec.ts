@@ -21,14 +21,32 @@ test('Tab crosses the formatting tools and About Text without changing the biogr
 	const biography = page.locator('textarea[name="AboutText"]');
 	const original = await biography.inputValue();
 
-	await expect(bold.locator('i')).toHaveCSS('color', 'rgb(44, 62, 80)');
+	async function expectToolbar(opacity: string, buttonFill: string) {
+		await expect(toolbar).toHaveCSS('opacity', opacity);
+		const backdrop = await toolbar.evaluate((bar) => {
+			const transparent = 'rgba(0, 0, 0, 0)';
+			let layer: Element = bar;
+			while (layer.parentElement && getComputedStyle(layer).backgroundColor === transparent) {
+				layer = layer.parentElement;
+			}
+			return getComputedStyle(layer).backgroundColor;
+		});
+		expect(backdrop).toBe(white);
+		await expect(bold).toHaveCSS('background-color', buttonFill);
+		await expect(bold.locator('i')).toHaveCSS('color', 'rgb(44, 62, 80)');
+	}
+
+	await expectToolbar('0.6', 'rgba(0, 0, 0, 0)');
 	await bold.hover();
+	await expectToolbar('0.8', 'rgb(252, 252, 252)');
 	await expect(bold).toHaveCSS('outline', `1px solid ${navy}`);
 	await page.mouse.move(0, 0);
 	await page.getByRole('button', { name: 'Browse', exact: true }).press('Tab');
-	await expect(bold).toHaveCSS('outline', `2px solid ${navy}`);
+	await expect(toolbar).toHaveCSS('opacity', '1');
 	for (const tool of await toolbar.getByRole('button').all()) {
 		await expect(tool).toBeFocused();
+		await expect(tool).toBeInViewport({ ratio: 1 });
+		await expect(tool).toHaveCSS('outline', `2px solid ${navy}`);
 		await page.keyboard.press('Tab');
 	}
 	await expect(editor).toBeFocused();
@@ -122,4 +140,29 @@ test('a white avatar keeps the keyboard controls visible', async ({ page }) => {
 	await page.keyboard.press('Enter');
 	await expect(remove).toHaveCount(0);
 	await expect(browse).toBeVisible();
+});
+
+test('invalid image instructions fit beside Remove on a narrow screen', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 740 });
+	const avatar = page.getByRole('group', { name: 'Update Profile Image' });
+	const browse = avatar.getByRole('button', { name: 'Browse', exact: true });
+	await browse.hover({ trial: true });
+	const [chooser] = await Promise.all([page.waitForEvent('filechooser'), browse.press('Space')]);
+	await chooser.setFiles({
+		name: 'notes.txt',
+		mimeType: 'text/plain',
+		buffer: Buffer.from('Notes')
+	});
+
+	const status = avatar.locator('.filepond--file-status');
+	const remove = avatar.getByRole('button', { name: 'Remove' });
+	await expect(status).toContainText('File is of invalid type');
+	await expect(status).toHaveCSS('opacity', '1');
+	await expect(remove).toHaveCSS('opacity', '1');
+	await expect(status.getByText(/Expects image/)).toBeInViewport({ ratio: 1 });
+	await expect(status).toBeInViewport({ ratio: 1 });
+	await expect(remove).toBeInViewport({ ratio: 1 });
+	const buttonRight = await remove.evaluate((button) => button.getBoundingClientRect().right);
+	const messageLeft = await status.evaluate((message) => message.getBoundingClientRect().left);
+	expect(messageLeft).toBeGreaterThan(buttonRight);
 });
