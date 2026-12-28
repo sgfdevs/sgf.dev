@@ -78,9 +78,14 @@ test('Tab crosses the formatting tools and About Text without changing the biogr
 	await expect(skill).toBeInViewport();
 });
 
-test('preview links are reachable without tabbing into the covered editor', async ({ page }) => {
+test('Tab skips the covered editor and empty image links in preview', async ({ page }) => {
 	const toolbar = page.getByRole('toolbar');
 	const preview = toolbar.getByRole('button', { name: 'Toggle Preview' });
+	await expect(preview).toBeVisible();
+	await page.getByRole('textbox', { name: 'About Text' }).press('Control+Home');
+	await page.keyboard.type(
+		'[![Missing](/fictional.png)](/missing/) [**![Missing](/fictional.png)**](/nested/) '
+	);
 	await preview.press('Enter');
 	await expect(preview).toHaveAttribute('aria-pressed', 'true');
 	await expect(preview).toHaveCSS('background-color', navy);
