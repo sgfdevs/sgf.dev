@@ -35,12 +35,13 @@ test('keyboard users can browse for and remove a rejected avatar', async ({ page
 
 	// FilePond replaces the Browse label on its first render. Wait for a stable target.
 	await browse.click({ trial: true });
-	const chooserOpened = page.waitForEvent('filechooser');
 	await page.getByRole('textbox', { name: 'Job Title' }).press('Tab');
 	await expect(input).toBeFocused();
 	await page.keyboard.press('Tab');
 	await expect(browse).toBeFocused();
-	await page.keyboard.press('Enter');
+
+	const chooserOpened = page.waitForEvent('filechooser');
+	await browse.press('Enter');
 	const chooser = await chooserOpened;
 	await chooser.setFiles({
 		name: 'notes.txt',
