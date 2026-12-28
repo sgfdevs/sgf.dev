@@ -52,6 +52,7 @@
 	--spacing-detail: calc(var(--spacing-site-edge) + min(5vmax, var(--container-site) * 0.05));
 	--radius-card: 27px;
 	--radius-button: 25.5px;
+	--color-card: #f5f7f7;
 	--color-divider: #e6e6e6;
 	--color-body: #254151;
 	--color-navy: #153557;

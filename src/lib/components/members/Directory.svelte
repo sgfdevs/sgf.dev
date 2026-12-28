@@ -37,7 +37,7 @@
 			{/if}
 		</section>
 	</header>
-	<nav class="rounded-card bg-[#f4f4f4]" aria-label="Directory skills" data-sveltekit-reset="false">
+	<nav class="rounded-card bg-card" aria-label="Directory skills" data-sveltekit-reset="false">
 		<ul class="flex text-[14px] font-semibold tracking-[0.5px] text-navy uppercase">
 			<li class="flex items-center border-r border-divider py-5 pr-[22px] pl-8">
 				<span class="font-icon leading-none font-light" aria-hidden="true">&#xf0b0;</span>

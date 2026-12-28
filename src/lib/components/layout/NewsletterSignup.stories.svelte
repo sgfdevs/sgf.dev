@@ -24,7 +24,7 @@
 </script>
 
 {#snippet template()}
-	<div class="max-w-125 bg-[#f4f4f4] font-light text-body">
+	<div class="max-w-125 bg-card font-light text-body">
 		<NewsletterSignup />
 	</div>
 {/snippet}

@@ -37,7 +37,7 @@
 		<Carousel.Next aria-label="Scroll right" />
 		<Carousel.Content class="mx-[50px]">
 			<Carousel.Item
-				class="flex max-w-[316px] flex-col rounded-card border border-[#f5f7f7] bg-[#f5f7f7] px-[23px] py-7 text-[14px] text-navy"
+				class="flex max-w-[316px] flex-col rounded-card border border-[#f5f7f7] bg-card px-[23px] py-7 text-[14px] text-navy"
 			>
 				<dl>
 					<dt id={titleId} class="mb-[15px] leading-normal font-semibold text-black">

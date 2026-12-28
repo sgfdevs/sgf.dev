@@ -26,9 +26,7 @@
 	</header>
 
 	<div class="mx-[calc(var(--spacing-site-edge)+50px)] card-grid">
-		<div
-			class="flex max-w-full flex-col rounded-card bg-[#f5f7f7] px-[23px] py-7 text-[14px] text-navy"
-		>
+		<div class="flex max-w-full flex-col rounded-card bg-card px-[23px] py-7 text-[14px] text-navy">
 			<dl>
 				<dt class="mb-[15px] leading-normal font-semibold text-black">Sponsorship Opportunities</dt>
 				<dd class="text-2xl leading-8 font-bold tracking-[-0.32px]">

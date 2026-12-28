@@ -48,7 +48,7 @@
 		<Button href="#register" size="wide">Join Today</Button>
 	</div>
 	<div class="button-accent-navy">
-		<div class="bg-[#f5f7f7] p-6">
+		<div class="bg-card p-6">
 			<Button href="#sponsor" variant="outline">Become a Sponsor</Button>
 		</div>
 		<div class="bg-sky-blue p-6">
