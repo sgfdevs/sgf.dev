@@ -12,9 +12,6 @@
 <DialogPrimitive.Overlay
 	bind:ref
 	data-slot="dialog-overlay"
-	class={cn(
-		'fixed inset-0 z-10000 bg-black/40 transition-opacity duration-300 ease-[ease] data-[state=closed]:opacity-0 starting:opacity-0',
-		className
-	)}
+	class={cn('fixed inset-0 z-10000 bg-navy/50', className)}
 	{...restProps}
 />

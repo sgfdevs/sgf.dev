@@ -14,11 +14,11 @@
 			<Dialog.Trigger class={buttonVariants({ variant: 'outline' })}>
 				Check your email
 			</Dialog.Trigger>
-			<FeedbackDialog title="Check your email" success>{confirmation}</FeedbackDialog>
+			<FeedbackDialog title="Check your email">{confirmation}</FeedbackDialog>
 		</Dialog.Root>
 		<Dialog.Root>
 			<Dialog.Trigger class={buttonVariants({ variant: 'outline' })}>Whoops</Dialog.Trigger>
-			<FeedbackDialog title="Whoops" success={false}>{signupError}</FeedbackDialog>
+			<FeedbackDialog title="Whoops" error>{signupError}</FeedbackDialog>
 		</Dialog.Root>
 	</div>
 </Story>

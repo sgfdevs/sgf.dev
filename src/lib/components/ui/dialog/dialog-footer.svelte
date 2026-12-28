@@ -13,7 +13,7 @@
 <div
 	bind:this={ref}
 	data-slot="dialog-footer"
-	class={cn('mt-[13px] px-4 py-[13px] text-right', className)}
+	class={cn('sticky bottom-0 flex justify-end gap-2 bg-background py-6', className)}
 	{...restProps}
 >
 	{@render children?.()}
