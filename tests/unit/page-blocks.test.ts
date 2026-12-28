@@ -102,6 +102,14 @@ test('unwraps empty Markdown links without losing spacing, nested images or text
 	);
 });
 
+test('unwraps zero-width labels without changing the text of meaningful links', () => {
+	const html = '<a href="/empty/"> &#8203; </a><a href="/read/">Read\u200bmore</a>';
+	assert.equal(
+		sanitizeContent(html),
+		' \u200b <a href="/read/" data-sveltekit-reload="true">Read\u200bmore</a>'
+	);
+});
+
 test('a nested empty anchor does not hide media from the enclosing link', () => {
 	const markup = '<a href="/outer/"><strong><hr><a href="/inner/"></a></strong></a>';
 	assert.equal(

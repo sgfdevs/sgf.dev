@@ -53,7 +53,8 @@ export function contentOptions(richText = false) {
 				return 'excludeTag';
 			}
 
-			const empty = !text.trim() && mediaCount === mediaAtStart;
+			const hasText = /[^\s\u200B]/u.test(text);
+			const empty = !hasText && mediaCount === mediaAtStart;
 			if (empty && href !== undefined && !attribs['name']) {
 				return 'excludeTag';
 			}
