@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Config } from 'dompurify';
+	import type EasyMDE from 'easymde';
 	import { getAbortSignal } from 'svelte';
 
 	let { value }: { value: string } = $props();
@@ -99,6 +100,52 @@
 		}
 	] as const;
 
+	function connectToolbar(editor: EasyMDE, signal: AbortSignal) {
+		const cm = editor.codemirror;
+		const input = cm.getInputField();
+		input.setAttribute('aria-label', 'About Text');
+		cm.addKeyMap({ Tab: false, 'Shift-Tab': false });
+
+		const bar = cm.getWrapperElement().parentElement?.querySelector('.editor-toolbar');
+		const preview = bar?.querySelector<HTMLButtonElement>('button.preview');
+		if (!bar || !preview) {
+			return;
+		}
+
+		for (const button of bar.querySelectorAll('button')) {
+			button.tabIndex = 0;
+		}
+
+		// EasyMDE reports both shortcut and pointer changes through toolbar classes.
+		const toggles = bar.querySelectorAll<HTMLButtonElement>('button:not(.guide)');
+		const syncToolbar = () => {
+			const previewing = bar.classList.contains('disabled-for-preview');
+			if (previewing && document.activeElement === input) {
+				preview.focus();
+			}
+			input.inert = previewing;
+
+			for (const button of toggles) {
+				button.disabled = previewing && !button.classList.contains('no-disable');
+				button.ariaPressed = String(button.classList.contains('active'));
+			}
+		};
+
+		syncToolbar();
+		const observer = new MutationObserver(syncToolbar);
+		observer.observe(bar, { subtree: true, attributeFilter: ['class'] });
+		signal.addEventListener('abort', () => observer.disconnect());
+
+		const closePreview = (event: KeyboardEvent) => {
+			if (input.inert && (event.ctrlKey || event.metaKey) && event.key === 'p') {
+				event.preventDefault();
+				preview.click();
+				queueMicrotask(() => cm.focus());
+			}
+		};
+		preview.addEventListener('keydown', closePreview, { signal });
+	}
+
 	function attachEditor(textarea: HTMLTextAreaElement) {
 		const signal = getAbortSignal();
 		Promise.all([
@@ -109,6 +156,16 @@
 		]).then(([{ default: EasyMDE }, { marked }, { default: DOMPurify }]) => {
 			if (signal.aborted) {
 				return;
+			}
+
+			function restoreFocus() {
+				if (signal.aborted) {
+					return;
+				}
+				if (document.activeElement === document.body) {
+					editor.codemirror.focus();
+				}
+				document.activeElement?.scrollIntoView({ block: 'nearest' });
 			}
 
 			const editor = new EasyMDE({
@@ -125,15 +182,31 @@
 					preview.replaceChildren(content);
 					return null;
 				},
+				onToggleFullScreen(fullscreen) {
+					if (!fullscreen) {
+						requestAnimationFrame(restoreFocus);
+					}
+				},
 				toolbar
 			});
 
-			editor.codemirror.getInputField().setAttribute('aria-label', 'About Text');
+			connectToolbar(editor, signal);
 
-			signal.addEventListener('abort', () => {
+			function exitFullscreen() {
 				if (editor.isFullscreenActive()) {
 					EasyMDE.toggleFullScreen(editor);
 				}
+			}
+
+			function handleFocus(event: FocusEvent) {
+				if (event.target instanceof Node && !textarea.parentElement?.contains(event.target)) {
+					exitFullscreen();
+				}
+			}
+			document.addEventListener('focusin', handleFocus, { signal });
+
+			signal.addEventListener('abort', () => {
+				exitFullscreen();
 				editor.cleanup();
 				editor.toTextArea();
 			});
@@ -185,8 +258,17 @@
 			opacity: 0.8;
 		}
 
+		.editor-toolbar:not(.fullscreen):focus-within {
+			opacity: 1;
+		}
+
+		.editor-preview:focus-visible {
+			outline-offset: -3px;
+		}
+
 		.editor-toolbar.fullscreen {
 			overflow: auto hidden;
+			scroll-padding-inline: 30px;
 			white-space: nowrap;
 		}
 
@@ -204,7 +286,8 @@
 
 			.editor-toolbar button:enabled:not(:focus-visible) {
 				transition:
-					background-color 175ms ease-out,
+					background-color 175ms steps(2, jump-none),
+					color 175ms steps(2, jump-none),
 					border-color 175ms ease-out,
 					outline-color 175ms ease-out;
 
@@ -215,15 +298,46 @@
 			}
 		}
 
-		@media (hover: hover) {
+		@media (hover: hover) and (forced-colors: none) {
 			.editor-toolbar button:enabled:hover:not(:focus-visible) {
 				outline: 1px solid var(--color-navy);
 				outline-offset: -1px;
+			}
+
+			.editor-toolbar button:enabled[aria-pressed='true']:hover:not(:focus-visible) {
+				outline-color: white;
+				outline-offset: -3px;
 			}
 		}
 
 		.editor-toolbar button:focus-visible {
 			outline-offset: -2px;
+		}
+
+		.editor-toolbar button:enabled[aria-pressed='true'] {
+			background: var(--color-navy);
+			color: white;
+			border-color: var(--color-navy);
+		}
+
+		.editor-toolbar button:enabled[aria-pressed='true']:focus-visible {
+			outline-color: white;
+			outline-offset: -4px;
+		}
+
+		@media (forced-colors: active) {
+			.editor-toolbar:not(.fullscreen),
+			.editor-toolbar:not(.fullscreen):hover {
+				opacity: 1;
+			}
+
+			.editor-toolbar button:enabled[aria-pressed='true'] {
+				border-bottom: 4px solid ButtonText;
+			}
+
+			.editor-toolbar button:enabled:hover {
+				border-style: dashed;
+			}
 		}
 
 		.editor-toolbar.disabled-for-preview button:not(.no-disable) {
