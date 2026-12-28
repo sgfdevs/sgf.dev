@@ -39,16 +39,4 @@
 			backgroundSize: '100% 2px'
 		});
 	}}
-	parameters={{
-		a11y: {
-			config: {
-				rules: [
-					{
-						id: 'color-contrast',
-						selector: ':not(figcaption):not(dd > a[href="https://piedpiper.example.test/"])'
-					}
-				]
-			}
-		}
-	}}
 />
