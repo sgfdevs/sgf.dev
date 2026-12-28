@@ -38,7 +38,7 @@
 				>
 					{officer.title}
 				</h3>
-				<div class="bio editorial underlined-links my-4 text-base text-black [&_p_a]:text-black">
+				<div class="bio editorial my-4 text-base text-black [&_p_a]:text-black">
 					{@html officer.bio}
 				</div>
 			</li>

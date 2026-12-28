@@ -123,10 +123,6 @@
 		}
 		a {
 			color: var(--color-sky-on-light);
-
-			&[href]:not([data-slot]) {
-				@apply decoration-2;
-			}
 		}
 		p,
 		pre,
@@ -280,17 +276,50 @@
 		}
 	}
 
-	.editorial a[href]:not([data-slot]) {
+	.editorial a[href]:not([data-slot]):has(> i[aria-hidden]) {
 		@apply link-sweep;
 		transition-property: background-size, color;
 	}
 
-	.editorial.underlined-links p a[href] {
-		@apply underline decoration-1 underline-offset-1;
-		background-position: left bottom 0.17em;
+	.inline-link,
+	.account-form p a[href],
+	.editorial a[href]:not([data-slot], :has(> i[aria-hidden])) {
+		background:
+			linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat,
+			radial-gradient(circle closest-side, currentColor 99%, transparent) left bottom / 4px 2px
+				repeat-x;
+		box-decoration-break: clone;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition:
+				background-size 175ms ease-out,
+				color 175ms ease-out;
+		}
+
+		&:is(:hover, :focus-visible, .linked-hover) {
+			background-size:
+				100% 2px,
+				4px 2px;
+		}
+
+		&:focus-visible {
+			transition: none;
+		}
+
+		&:where(:has(:not(strong, em, b, i, span, code, br))) {
+			background-image: none;
+			text-decoration: underline dotted 2px;
+			text-underline-offset: 0.25em;
+
+			&:is(:hover, :focus-visible) {
+				text-decoration-style: solid;
+			}
+		}
 
 		@media (forced-colors: active) {
-			&:is(:hover, :focus-visible) {
+			text-decoration: underline;
+
+			&:is(:hover, :focus-visible, .linked-hover) {
 				text-decoration-style: double;
 			}
 		}
@@ -394,7 +423,7 @@
 		transition: none;
 	}
 
-	&:is(:hover, :focus-visible, .linked-hover),
+	&:is(:hover, :focus-visible),
 	.group:is(:hover, :focus-visible) > &,
 	a[href]:is(:hover, :focus-visible) & {
 		background-size: 100% 2px;
