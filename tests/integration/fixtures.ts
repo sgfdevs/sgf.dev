@@ -10,7 +10,7 @@ export { expect };
 
 const host = '127.0.0.1';
 
-type Application = { origin: string; unexpected: string[] };
+type Application = { origin: string; cmsOrigin: string; unexpected: string[] };
 
 async function listeningOrigin(stdout: Readable) {
 	const lines = createInterface({ input: stdout, signal: AbortSignal.timeout(10_000) });
@@ -50,9 +50,10 @@ export const test = base.extend<{}, { app: Application }>({
 				throw new Error('Expected the CMS to listen on a loopback port');
 			}
 
+			const cmsOrigin = `http://${host}:${address.port}`;
 			const app = spawn(process.execPath, ['--env-file=server-defaults.env', 'build'], {
 				env: {
-					CMS_URL: `http://${host}:${address.port}`,
+					CMS_URL: cmsOrigin,
 					CMS_BACKOFFICE_URL: 'https://editors.example.test/umbraco/',
 					HOST: host,
 					NODE_ENV: 'production',
@@ -65,7 +66,7 @@ export const test = base.extend<{}, { app: Application }>({
 			try {
 				const origin = await listeningOrigin(app.stdout);
 				app.stdout.resume();
-				await use({ origin, unexpected });
+				await use({ origin, cmsOrigin, unexpected });
 			} finally {
 				app.kill();
 				await closed;
@@ -77,10 +78,10 @@ export const test = base.extend<{}, { app: Application }>({
 		await use(app.origin);
 		expect(app.unexpected, 'Unexpected CMS requests').toEqual([]);
 	},
-	page: async ({ page, baseURL }, use) => {
+	page: async ({ page, baseURL, app }, use) => {
 		const blocked: string[] = [];
 		await page.context().route(
-			(url) => url.origin !== baseURL,
+			(url) => url.origin !== baseURL && url.href !== `${app.cmsOrigin}/media/badge.svg`,
 			async (route) => {
 				blocked.push(route.request().url());
 				await route.abort();
