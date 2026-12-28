@@ -337,8 +337,13 @@
 		}
 	}
 
-	.editorial a[href]:not([data-slot]):focus-visible img {
-		@apply outline-2 outline-offset-4 outline-navy;
+	.editorial a[href]:not([data-slot]):focus-visible {
+		img,
+		> :where(p, pre, blockquote, div, h1, h2, h3, h4, h5, h6, hgroup):not(:has(img)),
+		> :where(figure, figcaption, ul, ol, li, menu, dl, dt, dd, table, hr):not(:has(img)),
+		> :where(article, section, aside, main, header, footer, nav, address):not(:has(img)) {
+			@apply outline-2 outline-offset-4 outline-navy;
+		}
 	}
 
 	.detail-header {
