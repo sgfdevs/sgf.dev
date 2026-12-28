@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Config } from 'dompurify';
 	import { getAbortSignal } from 'svelte';
+	import { on } from 'svelte/events';
 
 	let { value }: { value: string } = $props();
 
@@ -147,7 +148,7 @@
 					target.scrollIntoView({ block: 'nearest' });
 				}
 			}
-			document.addEventListener('focusin', exitFullscreenOnOutsideFocus, { signal });
+			on(document, 'focusin', exitFullscreenOnOutsideFocus, { signal });
 
 			signal.addEventListener('abort', () => {
 				if (editor.isFullscreenActive()) {
