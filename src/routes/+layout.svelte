@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.css';
+	import { init, track } from '@plausible-analytics/tracker';
 	import { afterNavigate, goto, onNavigate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
 	import { setAccount, type AccountState } from '#lib/account.ts';
@@ -71,14 +72,66 @@
 		}
 	}
 
+	function externalReferrer() {
+		if (!document.referrer) {
+			return null;
+		}
+
+		let referrer: URL;
+		try {
+			referrer = new URL(document.referrer);
+		} catch {
+			return null;
+		}
+
+		const external =
+			['http:', 'https:'].includes(referrer.protocol) &&
+			!/(^|\.)sgf\.dev\.?$/.test(referrer.hostname);
+		return external ? referrer.origin : null;
+	}
+
+	let analyticsInitialized = false;
+
+	function visitPage(previousPath?: string) {
+		void loadAccount();
+		if (location.origin !== data.analyticsOrigin || previousPath === page.url.pathname) {
+			return;
+		}
+
+		if (!analyticsInitialized) {
+			const referrer = externalReferrer();
+
+			init({
+				domain: 'sgf.dev',
+				endpoint: 'https://plausible.sgf.dev/api/event',
+				autoCapturePageviews: false,
+				logging: false,
+				transformRequest(payload) {
+					if (payload.n !== 'pageview' || payload.p || payload.$) {
+						return null;
+					}
+					const accountPage = page.data['account'] || page.data['contentType'] === 'profile';
+					if (page.status !== 200 || accountPage || page.data['profile']) {
+						return null;
+					}
+					return { ...payload, u: data.pageUrl, r: referrer };
+				}
+			});
+			analyticsInitialized = true;
+		}
+
+		// Plausible ends engagement on the previous page even when transformRequest rejects this view.
+		track('pageview', {});
+	}
+
 	function restorePage(event: PageTransitionEvent) {
 		if (event.persisted) {
-			void loadAccount();
+			visitPage();
 		}
 	}
 
 	onNavigate(clearAccount);
-	afterNavigate(loadAccount);
+	afterNavigate(({ from }) => visitPage(from?.url.pathname));
 </script>
 
 <svelte:window onpagehide={clearAccount} onpageshow={restorePage} />

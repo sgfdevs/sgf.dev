@@ -47,6 +47,12 @@ Account controls require JavaScript. SvelteKit forwards form submissions to Umbr
 
 By default, `/robots.txt` disallows crawling and pages include `noindex, nofollow`. Set `SEARCH_INDEXING_ENABLED=true` in the server environment to allow crawling and omit the robots meta tag.
 
+### Analytics
+
+Plausible runs only when the server's `ORIGIN` and the browser origin both match `https://www.sgf.dev`. Development mode always disables it. Search indexing is independent.
+
+The site sends pageviews to `https://plausible.sgf.dev/api/event` after SvelteKit resolves each new path. Account pages, individual member profiles and errors are excluded. Page URLs omit queries and fragments. Only the origin of an external HTTP or HTTPS referrer is included.
+
 ### Updating the API clients
 
 - `npm run openapi:fetch` downloads the Delivery and default API specifications from the configured CMS.
