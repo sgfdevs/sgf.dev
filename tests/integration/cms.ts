@@ -35,6 +35,13 @@ const accountPages = [
 	{
 		...contentDefaults,
 		id: crypto.randomUUID(),
+		contentType: 'profile',
+		name: 'Edit profile',
+		route: { path: '/edit-profile/', startItem }
+	},
+	{
+		...contentDefaults,
+		id: crypto.randomUUID(),
 		contentType: 'login',
 		name: 'Sign in',
 		route: { path: '/sign-in/', startItem }
@@ -182,6 +189,21 @@ export async function cmsReply(request: IncomingMessage) {
 		request.headers.cookie === '.AspNetCore.Identity.Application=fictional'
 	) {
 		return new Response(null, { status: 503 });
+	}
+
+	if (request.headers.cookie === '.AspNetCore.Identity.Application=editor') {
+		if (request.url === '/api/account/session') {
+			return Response.json({ name: leader.name, requestToken });
+		}
+		if (request.url === '/api/account/profile') {
+			return Response.json({
+				email: 'robin@example.test',
+				skillOptions: [],
+				skills: [],
+				groupOptions: [],
+				groups: []
+			});
+		}
 	}
 
 	if (request.url === '/api/account/antiforgery') {

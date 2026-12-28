@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Config } from 'dompurify';
 	import { getAbortSignal } from 'svelte';
+	import { on } from 'svelte/events';
 
 	let { value }: { value: string } = $props();
 
@@ -129,6 +130,25 @@
 			});
 
 			editor.codemirror.getInputField().setAttribute('aria-label', 'About Text');
+			editor.codemirror.addKeyMap({ Tab: false, 'Shift-Tab': false });
+
+			const buttons = textarea.parentElement?.querySelectorAll('.editor-toolbar button');
+			for (const button of buttons ?? []) {
+				button.removeAttribute('tabindex');
+			}
+
+			function exitFullscreenOnOutsideFocus(event: FocusEvent) {
+				const target = event.target;
+				if (!editor.isFullscreenActive() || !(target instanceof Element)) {
+					return;
+				}
+
+				if (!textarea.parentElement?.contains(target)) {
+					EasyMDE.toggleFullScreen(editor);
+					target.scrollIntoView({ block: 'nearest' });
+				}
+			}
+			on(document, 'focusin', exitFullscreenOnOutsideFocus, { signal });
 
 			signal.addEventListener('abort', () => {
 				if (editor.isFullscreenActive()) {
@@ -187,6 +207,7 @@
 
 		.editor-toolbar.fullscreen {
 			overflow: auto hidden;
+			scroll-padding-inline: 30px;
 			white-space: nowrap;
 		}
 
