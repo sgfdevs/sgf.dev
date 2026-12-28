@@ -16,7 +16,7 @@
 </div>
 <div>
 	<a data-slot="button" href={job.applyUrl} target="_blank" rel="noopener" class={buttonVariants()}>
-		Apply Now
+		<span>Apply Now</span>
 	</a>
 </div>
 {#if job.skills}

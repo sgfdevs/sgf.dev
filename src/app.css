@@ -206,6 +206,13 @@
 		background-position: right;
 		color: var(--button-ink);
 
+		> span {
+			display: flex;
+			flex-grow: 1;
+			align-items: center;
+			justify-content: inherit;
+		}
+
 		&:is(:disabled, [aria-disabled='true']) {
 			@apply border-transparent bg-[#e0e0e0] text-white;
 		}
@@ -238,23 +245,35 @@
 	}
 
 	@media screen and (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-		@supports (background-clip: text, border-box) {
+		@supports (background-clip: text) {
 			:is(.button-solid, .button-outline):not(
 				:disabled,
 				[aria-disabled='true'],
 				:focus-visible,
 				.member-card:focus-visible *
 			) {
-				background-image:
-					linear-gradient(90deg, var(--button-hover-ink) 50%, var(--button-ink) 50%),
-					linear-gradient(90deg, var(--button-hover-fill) 50%, var(--button-fill) 50%);
-				background-origin: border-box;
-				background-clip: text, border-box;
+				background-image: linear-gradient(
+					90deg,
+					var(--button-hover-fill) 50%,
+					var(--button-fill) 50%
+				);
 				background-repeat: no-repeat;
 				background-size: 200% 100%;
 				background-color: transparent;
-				color: transparent;
 				transition: background-position 175ms ease-out;
+
+				> span {
+					background-image: linear-gradient(
+						90deg,
+						var(--button-hover-ink) 50%,
+						var(--button-ink) 50%
+					);
+					background-clip: text;
+					background-position: inherit;
+					background-size: inherit;
+					background-repeat: no-repeat;
+					color: transparent;
+				}
 			}
 		}
 	}

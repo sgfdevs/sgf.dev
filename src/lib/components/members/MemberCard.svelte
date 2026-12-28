@@ -37,7 +37,7 @@
 					<span
 						class={[buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full justify-center']}
 					>
-						Profile
+						<span>Profile</span>
 					</span>
 				</Card.Footer>
 			{/if}

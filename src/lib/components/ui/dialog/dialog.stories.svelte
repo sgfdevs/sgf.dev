@@ -12,12 +12,14 @@
 	<div class="flex flex-wrap gap-4 p-6">
 		<Dialog.Root>
 			<Dialog.Trigger class={buttonVariants({ variant: 'outline' })}>
-				Check your email
+				<span>Check your email</span>
 			</Dialog.Trigger>
 			<FeedbackDialog title="Check your email">{confirmation}</FeedbackDialog>
 		</Dialog.Root>
 		<Dialog.Root>
-			<Dialog.Trigger class={buttonVariants({ variant: 'outline' })}>Whoops</Dialog.Trigger>
+			<Dialog.Trigger class={buttonVariants({ variant: 'outline' })}>
+				<span>Whoops</span>
+			</Dialog.Trigger>
 			<FeedbackDialog title="Whoops" error>{signupError}</FeedbackDialog>
 		</Dialog.Root>
 	</div>
