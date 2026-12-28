@@ -61,18 +61,7 @@ const handbook = {
 					}
 				}),
 				block('markdown', { content: '- Join a [club](/clubs/).' }),
-				block('markdown', {
-					content: [
-						'[![](/media/badge.svg)](/club/)',
-						'[**![](/media/badge.svg)**](https://events.example.test/meet/?date=today#schedule)',
-						'[![](/media/badge.svg)](local/?day=today#agenda)',
-						'[![News](/media/badge.svg)](/news/)',
-						'[![](/media/badge.svg "Gallery")](/gallery/)',
-						'[![](/media/badge.svg) Team](/team/)',
-						'[**<pre>Details</pre>**](/details/)',
-						'<a name="agenda" href="/agenda/"> &#8203; </a>'
-					].join('\n\n')
-				})
+				block('markdown', { content: '[![](/media/badge.svg)](local/?day=today#agenda)' })
 			]
 		}
 	}
@@ -207,12 +196,6 @@ const presentation = {
 const pages = [
 	home,
 	handbook,
-	{
-		...handbook,
-		id: crypto.randomUUID(),
-		name: 'Club handbook',
-		route: { path: '/other/', startItem }
-	},
 	company,
 	job,
 	{

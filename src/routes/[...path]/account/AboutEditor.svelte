@@ -2,7 +2,7 @@
 	import type { Config } from 'dompurify';
 	import type EasyMDE from 'easymde';
 	import { getAbortSignal } from 'svelte';
-	import { prepareMarkdownLink } from '#lib/markdown-links.ts';
+	import { labelImageLinks } from '#lib/markdown-links.ts';
 
 	let { value }: { value: string } = $props();
 
@@ -68,12 +68,12 @@
 			}
 		}
 
-		for (const link of content.querySelectorAll<HTMLAnchorElement>('a[href]')) {
-			if (!allowedUrl(link.getAttribute('href') ?? '', 'link')) {
+		for (const link of content.querySelectorAll('a[href]')) {
+			const hasText = /[^\s\u200B]/u.test(link.textContent);
+			const empty = !hasText && !link.querySelector('img, hr');
+			if (empty || !allowedUrl(link.getAttribute('href') ?? '', 'link')) {
 				link.removeAttribute('href');
-				continue;
 			}
-			prepareMarkdownLink(link);
 		}
 	}
 
@@ -204,6 +204,7 @@
 					const html = marked.parse(markdown, { async: false, breaks: true });
 					const content = DOMPurify.sanitize(html, sanitizer) ?? document.createDocumentFragment();
 					filterPreviewUrls(content);
+					labelImageLinks(content);
 					preview.replaceChildren(content);
 					rendered = { preview, markdown };
 					return null;
