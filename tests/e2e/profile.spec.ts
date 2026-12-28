@@ -1,6 +1,7 @@
 import { expect, test } from '../integration/fixtures.ts';
 
 const navy = 'rgb(21, 53, 87)';
+const skyOnLight = 'rgb(53, 118, 170)';
 const white = 'rgb(255, 255, 255)';
 
 test.beforeEach(async ({ page, context, app }) => {
@@ -82,6 +83,10 @@ test('Tab skips the covered editor and empty image links in preview', async ({ p
 	const toolbar = page.getByRole('toolbar');
 	const preview = toolbar.getByRole('button', { name: 'Toggle Preview' });
 	await expect(preview).toBeVisible();
+	await expect(page.locator('.CodeMirror')).toHaveCSS('background-color', white);
+	await expect(page.locator('.cm-link', { hasText: 'Go Club' })).toHaveCSS('color', skyOnLight);
+	await expect(page.locator('.cm-url', { hasText: '/clubs/go/' })).toHaveCSS('color', navy);
+
 	await page.getByRole('textbox', { name: 'About Text' }).press('Control+Home');
 	await page.keyboard.type(
 		'[![Missing](/fictional.png)](/missing/) [**![Missing](/fictional.png)**](/nested/) '
@@ -94,7 +99,7 @@ test('Tab skips the covered editor and empty image links in preview', async ({ p
 
 	const club = page.getByRole('main').getByRole('link', { name: 'Go Club' });
 	await expect(club).toHaveAttribute('href', '/clubs/go/');
-	await expect(club).toHaveCSS('color', 'rgb(53, 118, 170)');
+	await expect(club).toHaveCSS('color', skyOnLight);
 	await expect(club).toHaveCSS('background-image', /linear-gradient.*radial-gradient/);
 	await expect(club).toHaveCSS('background-size', '0% 2px, 4px 2px');
 	await club.hover();
