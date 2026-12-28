@@ -8,8 +8,7 @@
 		variants: {
 			variant: {
 				default: 'bg-sky-blue text-white not-disabled:hover:bg-[#2e6b9a] disabled:bg-[#e0e0e0]',
-				outline:
-					'border border-sky-blue text-navy not-disabled:hover:border-navy not-disabled:hover:bg-navy not-disabled:hover:text-white',
+				outline: 'outline-button border border-sky-blue text-navy',
 				'outline-light':
 					'border border-sky-blue text-white outline-white not-disabled:hover:border-white not-disabled:hover:bg-white not-disabled:hover:text-navy',
 				inverse: 'bg-navy text-white',

@@ -9,19 +9,19 @@
 		ref = $bindable(null),
 		class: className,
 		alt,
-		href,
 		square = false,
 		tags,
 		...restProps
 	}: WithElementRef<HTMLImgAttributes, HTMLImageElement> & {
 		alt: string;
-		href?: string;
 		square?: boolean;
 		tags?: string | readonly string[];
 	} = $props();
 </script>
 
-{#snippet image()}
+<figure
+	class={['relative overflow-hidden rounded-t-card', square ? 'aspect-square w-full' : 'h-[228px]']}
+>
 	<img
 		bind:this={ref}
 		data-slot="card-image"
@@ -33,27 +33,12 @@
 		{alt}
 		{...restProps}
 	/>
-{/snippet}
-
-<figure
-	class={['relative overflow-hidden rounded-t-card', square ? 'aspect-square w-full' : 'h-[228px]']}
->
-	{#if href}
-		<a
-			class="block size-full rounded-t-card text-sky-blue -outline-offset-4 outline-navy hover:outline-2"
-			{href}
-		>
-			{@render image()}
-		</a>
-	{:else}
-		{@render image()}
-	{/if}
 	{#if typeof tags === 'string'}
-		<figcaption class={['absolute right-0 bottom-6', ribbon, href && 'pointer-events-none']}>
+		<figcaption class={['absolute right-0 bottom-6', ribbon]}>
 			{tags}
 		</figcaption>
 	{:else if tags}
-		<figcaption class={['absolute right-0 bottom-4', href && 'pointer-events-none']}>
+		<figcaption class="absolute right-0 bottom-4">
 			{#each tags as tag}
 				<div class={['mb-2', ribbon]}>{tag}</div>
 			{/each}
