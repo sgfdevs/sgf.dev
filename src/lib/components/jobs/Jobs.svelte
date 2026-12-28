@@ -12,14 +12,20 @@
 	} = $props();
 </script>
 
-<div class="rounded-card bg-navy px-[calc(var(--spacing-site-edge)+46px)] py-[30px]">
-	<header class="mb-[14px] flex justify-between text-white">
+<div
+	class="rounded-card bg-navy px-[calc(var(--spacing-site-edge)+46px)] py-[30px] max-[400px]:px-6"
+>
+	<header class="mb-[14px] flex flex-col justify-between gap-y-[14px] text-white sm:flex-row">
 		<section>
 			<img class="inline align-baseline" src="/images/headlines/jobs.svg" alt="Jobs" />
-			<span class="relative -top-0.5 left-[5px]">Filter features coming soon!</span>
+			<span class="max-sm:block sm:relative sm:-top-0.5 sm:left-[5px]">
+				Filter features coming soon!
+			</span>
 		</section>
-		<section class="flex items-end">
-			<span class="mr-[14px] -translate-y-[5px] font-light">
+		<section
+			class="flex shrink-0 flex-wrap items-center justify-between gap-y-2 whitespace-nowrap sm:items-end"
+		>
+			<span class="mr-[14px] font-light sm:-translate-y-[5px]">
 				<strong class="font-bold">{jobs.length}</strong> Jobs
 			</span>
 			{#if sponsorshipUrl}
