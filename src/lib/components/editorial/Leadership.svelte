@@ -33,7 +33,9 @@
 						<span class={{ 'link-sweep': officer.href }}>{officer.name}</span>
 					</h2>
 				</svelte:element>
-				<h3 class="text-base leading-[30px] font-normal tracking-[1.78px] text-sky-blue uppercase">
+				<h3
+					class="text-base leading-[30px] font-normal tracking-[1.78px] text-sky-on-light uppercase"
+				>
 					{officer.title}
 				</h3>
 				<div class="bio editorial underlined-links my-4 text-base text-black [&_p_a]:text-black">
@@ -44,7 +46,7 @@
 	</ul>
 
 	<header class="mb-[42px] text-center">
-		<h2 class="text-2xl leading-[43px] tracking-[2.4px] text-sky-blue uppercase">
+		<h2 class="text-2xl leading-[43px] tracking-[2.4px] text-sky-on-light uppercase">
 			Board Of Directors
 		</h2>
 	</header>
@@ -81,7 +83,7 @@
 			<li>
 				<svelte:element
 					this={member.href ? 'a' : 'div'}
-					class="block text-sky-blue"
+					class="block text-sky-on-light"
 					href={member.href}
 				>
 					<Card.Image square class="rounded-card grayscale" src={member.image} alt={member.name} />
@@ -119,7 +121,7 @@
 		line-height: 30px;
 		letter-spacing: 1.78px;
 		text-transform: uppercase;
-		color: var(--color-sky-blue);
+		color: var(--color-sky-on-light);
 	}
 	.bio :global(h4) {
 		margin: 0;

@@ -3,7 +3,7 @@
 	import { cn } from '#lib/utils.ts';
 
 	export const navigationMenuTriggerStyle = tv({
-		base: 'inline-block text-[15px] font-bold tracking-[0.5px] transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-blue motion-reduce:transition-none'
+		base: 'inline-block text-[15px] font-bold tracking-[0.5px] transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-on-light motion-reduce:transition-none'
 	});
 </script>
 

@@ -44,7 +44,7 @@
 			<Card.Root class="flex min-w-0 flex-col border-0 bg-white">
 				<a
 					href={sponsor.href}
-					class="grow rounded-t-card text-navy last:rounded-b-card hover:text-link-blue focus-visible:outline-sky-blue"
+					class="grow rounded-t-card text-navy last:rounded-b-card hover:text-sky-on-light focus-visible:outline-sky-on-dark"
 				>
 					<Card.Image
 						src={sponsor.image}
@@ -60,7 +60,7 @@
 						href={sponsor.website.href}
 						target="_blank"
 						rel="noopener"
-						class="flex items-center justify-between gap-3 rounded-b-card border-t border-[#d8e5ef] bg-[#f3f8fc] pt-2.5 pr-4.5 pb-3 pl-4 text-[15px] leading-normal font-medium text-link-blue hover:bg-[#e6f0f8] focus-visible:-outline-offset-4"
+						class="flex items-center justify-between gap-3 rounded-b-card border-t border-[#d8e5ef] bg-white pt-2.5 pr-4.5 pb-3 pl-4 text-[15px] leading-normal font-medium text-sky-on-light hover:bg-card focus-visible:-outline-offset-4"
 					>
 						<span><span class="link-sweep">{sponsor.website.label}</span></span>
 						<span class="sr-only">opens in a new tab</span>

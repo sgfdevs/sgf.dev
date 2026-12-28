@@ -51,7 +51,7 @@
 		<div class="bg-card p-6">
 			<Button href="#sponsor" variant="outline">Become a Sponsor</Button>
 		</div>
-		<div class="bg-sky-blue p-6">
+		<div class="bg-sky-on-dark p-6">
 			<Button href="#read">Read</Button>
 		</div>
 	</div>

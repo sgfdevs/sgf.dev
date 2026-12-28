@@ -6,7 +6,7 @@
 		variants: {
 			variant: {
 				default: 'border-divider text-black',
-				outline: 'border-sky-blue text-navy'
+				outline: 'border-sky-on-light text-sky-on-light'
 			}
 		},
 		defaultVariants: {
@@ -43,7 +43,7 @@
 		href
 			? [
 					buttonVariants({ variant: 'outline' }),
-					'skill-link -outline-offset-4 focus-visible:transition-none focus-visible:hover:outline-white'
+					'-outline-offset-4 focus-visible:transition-none focus-visible:hover:outline-white'
 				]
 			: badgeVariants({ variant }),
 		className

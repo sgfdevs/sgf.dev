@@ -44,8 +44,8 @@
 						Professional Directory
 					</dt>
 					<dd class="text-2xl leading-8 font-bold tracking-[-0.32px]">
-						Find the <strong class="font-bold text-sky-blue">best agencies</strong> and
-						<strong class="font-bold text-sky-blue">talented professionals</strong> in Southwest
+						Find the <strong class="font-bold text-sky-on-light">best agencies</strong> and
+						<strong class="font-bold text-sky-on-light">talented professionals</strong> in Southwest
 						Missouri
 					</dd>
 				</dl>

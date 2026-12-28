@@ -44,7 +44,7 @@
 			<div class="h-40 w-full rounded-4xl bg-divider p-8 md:order-2 lg:order-none">
 				{#if company.foundingSponsor}
 					<div
-						class="absolute right-detail my-2 bg-sky-blue pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,7px_50%)] lg:right-[calc(var(--spacing-site-edge)+min(6vmax,var(--container-site)*0.06))]"
+						class="absolute right-detail my-2 bg-sky-on-light pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,7px_50%)] lg:right-[calc(var(--spacing-site-edge)+min(6vmax,var(--container-site)*0.06))]"
 					>
 						Founding Sponsor
 					</div>
@@ -71,7 +71,7 @@
 										aria-hidden="true"
 										data-icon={social.icon}
 										class={[
-											'mr-2 inline-block align-middle text-[1.8rem]/[1.4] not-italic text-sky-blue before:content-[attr(data-icon)]',
+											'mr-2 inline-block align-middle text-[1.8rem]/[1.4] not-italic text-sky-on-light before:content-[attr(data-icon)]',
 											social.globe ? 'font-icon font-black' : 'font-brand font-normal'
 										]}
 									></i>
@@ -137,7 +137,7 @@
 			color: inherit;
 		}
 		&:hover {
-			color: var(--color-sky-blue);
+			color: var(--color-sky-on-light);
 		}
 	}
 </style>

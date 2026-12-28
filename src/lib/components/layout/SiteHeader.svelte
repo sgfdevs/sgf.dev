@@ -17,7 +17,7 @@
 	} = $props();
 
 	const navItem = [
-		'group transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-blue motion-reduce:transition-none',
+		'group transition-[color] duration-250 ease-[ease] [&:hover]:text-sky-on-light motion-reduce:transition-none',
 		'block text-[15px] font-bold tracking-[0.5px] lg:inline-block',
 		'max-lg:pb-[7px] max-lg:text-left max-lg:leading-[30px]'
 	];
