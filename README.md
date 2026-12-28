@@ -77,7 +77,7 @@ Run `npm run build` before running either Playwright suite independently. One wo
 
 Browse shared components under UI and their use on the site under Site. Stories use fictional Silicon Valley data and local copies of the seeder artwork. They don't need a running CMS.
 
-Every story runs in Chromium. Add a `play` function for interactions worth checking, such as keyboard navigation or the values a form submits. The newsletter stories skip axe's contrast rule. Other contrast exceptions apply only to the blue call to action, card ribbons and sponsor link that retain the original site colors.
+Every story runs in Chromium. Add a `play` function for interactions worth checking, such as keyboard navigation or the values a form submits. Storybook runs axe on every story. Use the helpers in `tests/storybook/hover-contrast.ts` to check rendered colors at rest and on hover. Vitest drives the browser pointer because synthetic events don't trigger CSS `:hover`.
 
 - `npm run storybook` serves the stories at [127.0.0.1:6006](http://127.0.0.1:6006). To include accessibility checks in a manual run, select Accessibility in the Component tests panel.
 - `npm run build-storybook` writes the static site to `storybook-static/`.

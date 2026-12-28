@@ -7,13 +7,7 @@
 	const { Story } = defineMeta({ title: 'UI/Carousel', component: Carousel.Root });
 </script>
 
-<Story
-	name="Directory cards"
-	asChild
-	parameters={{
-		a11y: { config: { rules: [{ id: 'color-contrast', selector: ':not(figcaption > div)' }] } }
-	}}
->
+<Story name="Directory cards" asChild>
 	<section class="max-w-4xl p-6">
 		<Carousel.Root
 			aria-label="Professional Directory"

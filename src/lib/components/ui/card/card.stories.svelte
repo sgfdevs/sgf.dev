@@ -7,13 +7,7 @@
 	const { Story } = defineMeta({ title: 'UI/Card', component: Card.Root });
 </script>
 
-<Story
-	name="Upcoming presentation"
-	asChild
-	parameters={{
-		a11y: { config: { rules: [{ id: 'color-contrast', selector: ':not(figcaption > div)' }] } }
-	}}
->
+<Story name="Upcoming presentation" asChild>
 	<section class="p-6">
 		<Card.Root class="max-w-[316px]">
 			<Card.Image square src={richard.image} alt={richard.name} tags={richard.tags} />

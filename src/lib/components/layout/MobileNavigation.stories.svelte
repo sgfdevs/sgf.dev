@@ -1,5 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
+	import { checkFocus, checkSweep } from '../../../../tests/storybook/hover-contrast.ts';
 	import { links } from '../../../../tests/fixtures/storybook/navigation.ts';
 	import { expect, waitFor } from 'storybook/test';
 	import MobileNavigation from './MobileNavigation.svelte';
@@ -19,11 +20,18 @@
 	name="Main and account links"
 	play={async ({ canvas, userEvent }) => {
 		const menu = await canvas.findByRole('button', { name: 'Menu' });
+		await checkSweep(menu, canvas.getByText('Menu'));
 		await userEvent.click(menu);
 		const about = await canvas.findByRole('button', { name: 'About' });
+		await checkSweep(about, canvas.getByText('About'), canvas.getByText('\uf078'));
+		await checkSweep(canvas.getByRole('link', { name: 'Groups' }), canvas.getByText('Groups'));
 		await userEvent.click(about);
 		await userEvent.tab();
-		await expect(canvas.getByRole('link', { name: 'Springfield Devs' })).toHaveFocus();
+		await checkFocus(canvas.getByRole('link', { name: 'Springfield Devs' }));
+		await checkSweep(
+			canvas.getByRole('link', { name: 'Leadership' }),
+			canvas.getByText('Leadership')
+		);
 
 		await userEvent.keyboard('{Escape}');
 		await expect(about).toHaveAttribute('aria-expanded', 'false');

@@ -3,7 +3,25 @@
 	import { expect, waitFor } from 'storybook/test';
 	import type { FeaturedMembersData } from '#lib/server/pages/directory.ts';
 	import { members } from '../../../../tests/fixtures/storybook/members.ts';
+	import {
+		checkContrast,
+		checkFocus,
+		checkHover
+	} from '../../../../tests/storybook/hover-contrast.ts';
 	import FeaturedMembers from './FeaturedMembers.svelte';
+
+	const navy = 'rgb(21, 53, 87)';
+
+	async function checkArrow(button: HTMLElement, icon: HTMLElement, angle: number) {
+		const gradient = `linear-gradient(${angle}deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 70%, rgba(255, 255, 255, 0.4) 100%)`;
+		await checkHover(button, async (hovered) => {
+			await expect(getComputedStyle(button).backgroundImage).toBe(gradient);
+			await expect(icon).toHaveStyle({ color: navy });
+			const ring = getComputedStyle(button, '::before');
+			await expect(ring.opacity).toBe(hovered ? '1' : '0');
+			await expect(ring.outline).toBe(`1px solid ${navy}`);
+		});
+	}
 
 	const featured: FeaturedMembersData = {
 		members,
@@ -45,6 +63,14 @@
 		await expect(left).toHaveAttribute('tabindex', '-1');
 		await expect(left).toHaveStyle({ pointerEvents: 'none' });
 
+		const explore = canvas.getByRole('link', { name: 'Explore' });
+		await checkHover(explore, async (hovered) => {
+			const style = getComputedStyle(explore);
+			await checkContrast(explore);
+			await expect(style.borderTopColor).toBe(hovered ? style.backgroundColor : style.color);
+		});
+		await checkArrow(right, canvas.getByText('\uf054'), 270);
+
 		await userEvent.click(right);
 		await waitFor(() => expect(firstMember.getBoundingClientRect().left).toBeCloseTo(initial, 0));
 		const moved = intro.getBoundingClientRect().left;
@@ -52,8 +78,11 @@
 		await expect(left).toHaveAttribute('aria-disabled', 'false');
 		await expect(location.href).toBe(start);
 
+		await checkArrow(left, canvas.getByText('\uf053'), 90);
 		await userEvent.tab({ shift: true });
 		await expect(left).toHaveFocus();
+		await expect(getComputedStyle(left).outline).toBe(`2px solid ${navy}`);
+		await expect(getComputedStyle(left).outlineOffset).toBe('-4px');
 		await userEvent.keyboard('{Enter}');
 		await waitFor(() => expect(intro.getBoundingClientRect().left).toBeCloseTo(initial, 0));
 		await expect(intro.getBoundingClientRect().left).toBeGreaterThan(moved);
@@ -81,7 +110,7 @@
 		await expect(left).toHaveAttribute('aria-disabled', 'false');
 
 		await userEvent.tab();
-		await expect(canvas.getByRole('link', { name: 'Explore' })).toHaveFocus();
+		await checkFocus(explore);
 		await waitFor(() => expect(intro.getBoundingClientRect().left).toBeCloseTo(initial, 0));
 		await expect(location.href).toBe(start);
 	}}

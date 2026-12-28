@@ -1,5 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
+	import { expect, within } from 'storybook/test';
+	import { checkFocus, checkSweep } from '../../../../../tests/storybook/hover-contrast.ts';
 	import * as Tabs from './index.ts';
 
 	const { Story } = defineMeta({
@@ -12,7 +14,34 @@
 	});
 </script>
 
-<Story name="Member profile">
+<Story
+	name="Member profile"
+	play={async ({ args, canvas, userEvent }) => {
+		const about = canvas.getByRole('tab', { name: 'About' });
+		const archive = canvas.getByRole('tab', { name: 'Archive 0' });
+		const aboutLabel = canvas.getByText('About');
+		const archiveLabel = within(archive).getByText('Archive');
+
+		const selected = {
+			textDecorationLine: 'underline',
+			textDecorationThickness: '3px',
+			textUnderlineOffset: '4px',
+			textDecorationSkipInk: 'none'
+		};
+		await expect(aboutLabel).toHaveStyle(selected);
+		await expect(archiveLabel).toHaveStyle({ textDecorationLine: 'none' });
+		await checkSweep(about, aboutLabel);
+		await checkSweep(archive, archiveLabel);
+
+		await userEvent.tab();
+		await checkFocus(about);
+		await userEvent.keyboard(args.orientation === 'vertical' ? '{ArrowDown}' : '{ArrowRight}');
+		await checkFocus(archive);
+		await expect(archive).toHaveAttribute('aria-selected', 'true');
+		await expect(archiveLabel).toHaveStyle(selected);
+		await expect(aboutLabel).toHaveStyle({ textDecorationLine: 'none' });
+	}}
+>
 	{#snippet template({ orientation })}
 		<div class="editorial p-6">
 			<Tabs.Root value="about" {orientation}>
