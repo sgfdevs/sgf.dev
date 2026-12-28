@@ -239,7 +239,7 @@ for (const [path, label, destination] of [
 	});
 }
 
-test('forced colors distinguish the selected tab and hovered button without motion', async ({
+test('forced colors keep keyboard-selected tabs and hovered buttons visible without motion', async ({
 	page
 }) => {
 	await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
@@ -260,6 +260,26 @@ test('forced colors distinguish the selected tab and hovered button without moti
 	await expect(visit).toHaveCSS('border-style', 'solid');
 	await visit.hover();
 	await expect(visit).toHaveCSS('border-style', 'dashed');
+
+	await page.route('https://www.youtube.com/**', (route) => route.abort());
+	for (const { path, height, steps, name } of [
+		{ path: '/tools/', height: 480, steps: 3, name: 'Jobs' },
+		{ path: '/clubs/go/', height: 896, steps: 1, name: 'Leaders 2' }
+	]) {
+		await page.setViewportSize({ width: 375, height });
+		await page.goto(path);
+		await main.getByRole('radio', { name: 'About' }).focus();
+		await selected.evaluate((text) => text.scrollIntoView({ block: 'end' }));
+		for (let step = 0; step < steps; step++) {
+			await page.keyboard.press('ArrowDown');
+		}
+		const radio = main.getByRole('radio', { name });
+		await expect(radio).toBeFocused();
+		await expect(radio).toBeChecked();
+		const indicator = main.locator('label').getByText(name, { exact: true });
+		await expect(indicator).toHaveCSS('text-decoration-style', 'double');
+		await expect.soft(indicator).toBeInViewport({ ratio: 1 });
+	}
 });
 
 for (const path of ['/clubs/go/', '/tools/']) {
