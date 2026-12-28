@@ -276,14 +276,14 @@
 		}
 	}
 
-	.editorial a[href]:not([data-slot]):has(> i[aria-hidden]) {
+	.social-link {
 		@apply link-sweep;
 		transition-property: background-size, color;
 	}
 
 	.inline-link,
 	.account-form p a[href],
-	.editorial a[href]:not([data-slot], :has(> i[aria-hidden])) {
+	.editorial a[href]:not([data-slot], .social-link) {
 		background:
 			linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat,
 			radial-gradient(circle closest-side, currentColor 99%, transparent) left bottom / 4px 2px

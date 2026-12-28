@@ -66,7 +66,7 @@
 					{#each socials as social}
 						{#if social.href}
 							<li class="my-2">
-								<a href={social.href} data-sveltekit-reload>
+								<a href={social.href} class="social-link" data-sveltekit-reload>
 									<i
 										aria-hidden="true"
 										data-icon={social.icon}

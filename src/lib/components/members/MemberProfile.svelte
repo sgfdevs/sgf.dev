@@ -94,7 +94,7 @@
 						<ul>
 							{#if profile.website}
 								<li class="my-2">
-									<a href={profile.website.href} target="_blank" rel="noopener">
+									<a href={profile.website.href} class="social-link" target="_blank" rel="noopener">
 										<i
 											class="mr-2 inline-block align-middle font-icon text-[1.8rem]/[1.4] font-black text-sky-on-light not-italic"
 											aria-hidden="true"
@@ -107,7 +107,7 @@
 							{/if}
 							{#each profile.socials as social}
 								<li class="my-2">
-									<a href={social.href} target="_blank" rel="noopener">
+									<a href={social.href} class="social-link" target="_blank" rel="noopener">
 										<i
 											class="mr-2 inline-block align-middle font-brand text-[1.8rem]/[1.4] font-normal text-sky-on-light not-italic"
 											aria-hidden="true"
