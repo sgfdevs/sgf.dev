@@ -19,7 +19,7 @@
 	});
 </script>
 
-<article class="editorial isolate [&_a]:outline-none">
+<article class="editorial isolate">
 	<header class="detail-header">
 		<div class="order-2 w-full flex-auto lg:order-none lg:w-[33%]">
 			<h1 id="member-name" class="text-[4rem] leading-none">{profile.name}</h1>

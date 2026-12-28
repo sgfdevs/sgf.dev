@@ -92,13 +92,13 @@
 		<MemberProfile profile={data.profile} />
 	{/key}
 {:else if data.contentType === 'company'}
-	<article class="editorial isolate [&_a]:outline-none">
+	<article class="editorial isolate">
 		{#key data.pageUrl}
 			<Company company={data.company} name={data.name} />
 		{/key}
 	</article>
 {:else if data.contentType === 'job'}
-	<article class="editorial site-container [&_a]:outline-none">
+	<article class="editorial site-container">
 		<Job job={data.job} />
 	</article>
 {:else if data.contentType === 'jobs'}

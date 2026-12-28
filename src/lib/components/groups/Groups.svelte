@@ -14,7 +14,7 @@
 </div>
 
 <div
-	class="listing mx-auto -mt-[200px] mb-[50px] grid w-full max-w-[1230px] gap-[60px] md:px-[30px] [&_a:focus-visible]:outline-none"
+	class="listing mx-auto -mt-[200px] mb-[50px] grid w-full max-w-[1230px] gap-[60px] md:px-[30px]"
 >
 	{#each groups as group}
 		<section>

@@ -5,7 +5,7 @@
 </script>
 
 <section
-	class="relative z-10 overflow-hidden rounded-card bg-navy pb-36 text-center text-white [&_a:focus-visible]:outline-none"
+	class="relative z-10 overflow-hidden rounded-card bg-navy pb-36 text-center text-white [&_a:focus-visible]:outline-white"
 >
 	<time class="block text-[20px] font-bold" datetime={event.datetime}>
 		<span class="inline-block w-[270px] border-x-2 border-sky-blue py-[14px]">{event.date}</span>
@@ -39,7 +39,10 @@
 				>
 					{#each talk.people as { name, image: src = '/images/pipey.jpg', href }}
 						{#if href}
-							<a class="shrink-0 text-sky-blue" {href}>
+							<a
+								class="shrink-0 text-sky-blue hover:outline-2 hover:outline-offset-4 hover:outline-white"
+								{href}
+							>
 								<img
 									class="inline size-full rounded-[50%] object-cover align-baseline grayscale"
 									{src}
@@ -53,13 +56,17 @@
 				</div>
 				{#if talk.meetup}
 					<a
-						class="underline"
+						class={[
+							'my-[1em] text-[24px]/[28px] underline decoration-2 underline-offset-2',
+							'hover:decoration-3 hover:underline-offset-4 focus-visible:decoration-3 focus-visible:underline-offset-4',
+							'motion-safe:transition-[text-decoration-thickness,text-underline-offset] motion-safe:duration-175 motion-safe:ease-out'
+						]}
 						href={talk.meetup}
 						target="_blank"
 						rel="noopener"
 						title="Meetup Link"
 					>
-						<h3 class="my-[1em] text-[24px]/[28px]">{talk.title}</h3>
+						<h3 class="-my-[1em] py-[1em]">{talk.title}</h3>
 					</a>
 				{:else}
 					<h3 class="my-[1em] text-[24px]/[28px]">{talk.title}</h3>
@@ -72,7 +79,12 @@
 							class="inline-block tracking-[0.7px] uppercase not-first-of-type:before:content-['_|_']"
 						>
 							{#if person.href}
-								<a class="text-sky-blue" href={person.href}>{person.name}</a>
+								<a
+									class="link-sweep text-sky-blue focus-visible:outline-offset-1"
+									href={person.href}
+								>
+									{person.name}
+								</a>
 							{:else}
 								{person.name}
 							{/if}
@@ -83,7 +95,12 @@
 					<dl>
 						<dt class="inline-block tracking-[0.7px] uppercase">From</dt>
 						<dd class="inline-block tracking-[0.7px] uppercase">
-							<a class="text-sky-blue" href={talk.group.href}>{talk.group.name}</a>
+							<a
+								class="link-sweep text-sky-blue focus-visible:outline-offset-1"
+								href={talk.group.href}
+							>
+								{talk.group.name}
+							</a>
 						</dd>
 					</dl>
 				{/if}
@@ -111,6 +128,7 @@
 	}
 	li::after {
 		position: absolute;
+		pointer-events: none;
 		inset: auto 0 100%;
 		margin: auto;
 		width: 100%;
