@@ -39,7 +39,7 @@
 	@media (max-width: 1400px) {
 		.hero {
 			padding-block: 50px 96px;
-			background-position: 57vw center;
+			background-position: max(57vw, calc(58ch + 60px)) center;
 
 			.content {
 				max-width: 58ch;
