@@ -105,7 +105,7 @@
 			const pond = FilePond.create(input, {
 				name: 'ImageToken',
 				labelIdle:
-					'Drag & Drop your picture or <span class="filepond--label-action control-link">Browse</span>',
+					'Drag & Drop your picture or <span role="button" class="filepond--label-action control-link">Browse</span>',
 				imagePreviewHeight: 300,
 				imageCropAspectRatio: '1:1',
 				stylePanelLayout: 'compact',
@@ -151,6 +151,21 @@
 		max-width: 300px;
 	}
 
+	.avatar-upload :global(.filepond--file-status),
+	.avatar-upload :global(.filepond--file-action-button:enabled) {
+		background-color: var(--color-navy);
+		color: white;
+	}
+
+	.avatar-upload :global(.filepond--file-status) {
+		border-radius: 4px;
+		padding: 4px 8px;
+	}
+
+	.avatar-upload :global(.filepond--root .filepond--file-status .filepond--file-status-sub) {
+		opacity: 1;
+	}
+
 	.avatar-upload :global(.filepond--file-action-button) {
 		box-shadow: none;
 		transition: none;
@@ -164,7 +179,6 @@
 		@media (prefers-reduced-motion: no-preference) {
 			.avatar-upload :global(.filepond--file-action-button:enabled:not(:focus-visible)) {
 				outline: 1px solid transparent;
-				outline-offset: -1px;
 				transition: outline-color 175ms ease-out;
 			}
 		}
@@ -177,13 +191,33 @@
 	@media (hover: hover) {
 		.avatar-upload :global(.filepond--file-action-button:enabled:hover:not(:focus-visible)) {
 			outline: 1px solid white;
-			outline-offset: -1px;
+			box-shadow: 0 0 0 2px var(--color-navy);
 		}
 	}
 
 	.avatar-upload :global(.filepond--file-action-button:focus-visible) {
 		outline: 2px solid white;
-		outline-offset: -2px;
+		outline-offset: 1px;
+		box-shadow: 0 0 0 5px var(--color-navy);
+	}
+
+	@media (forced-colors: active) {
+		.avatar-upload :global(.filepond--file-action-button:enabled:is(:hover, :focus-visible)) {
+			outline-color: ButtonText;
+		}
+
+		.avatar-upload
+			:global(.filepond--file-action-button:enabled:is(:hover, :focus-visible)::before) {
+			content: '';
+			position: absolute;
+			inset: -1px;
+			border-radius: inherit;
+			outline: 2px solid ButtonFace;
+		}
+
+		.avatar-upload :global(.filepond--file-action-button:enabled:focus-visible::before) {
+			inset: -3px;
+		}
 	}
 
 	.avatar-upload :global(.filepond--file-info) {
