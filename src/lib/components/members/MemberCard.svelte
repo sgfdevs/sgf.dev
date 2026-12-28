@@ -1,63 +1,35 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import type { MemberCardData } from '#lib/server/pages/directory.ts';
 
 	let { member, featured = false }: { member: MemberCardData; featured?: boolean } = $props();
 </script>
 
-<div
-	class={[
-		'rounded-card border border-[#f5f7f7] [&_a:focus-visible]:outline-none',
-		featured ? 'max-w-[316px] shrink-0 snap-end' : 'max-w-full'
-	]}
->
-	<figure class="relative h-[228px] overflow-hidden rounded-t-card">
-		{#snippet portrait()}
-			<img
-				class="inline size-full object-cover align-baseline"
-				src={member.image}
-				alt={featured ? member.name : `${member.name} Profile Image`}
-				loading={featured ? undefined : 'lazy'}
-			/>
-		{/snippet}
-		{#if member.href}
-			<a class="text-sky-blue" href={member.href}>{@render portrait()}</a>
-		{:else}
-			{@render portrait()}
-		{/if}
-		<figcaption class="absolute right-0 bottom-4">
-			{#each member.tags as tag}
-				<div class="mb-2 bg-[#6f9dca] pr-[5px] pl-[14px] text-[14px] leading-[23px] text-white">
-					{tag}
-				</div>
-			{/each}
-		</figcaption>
-	</figure>
-	<div class="rounded-b-card bg-white px-4 pt-[14px] pb-[13px] text-navy">
-		<dl class="text-center leading-normal">
-			<dt class="font-semibold">
+<Card.Root>
+	<Card.Image
+		square
+		src={member.image}
+		alt={featured ? member.name : `${member.name} Profile Image`}
+		href={member.href}
+		loading={featured ? undefined : 'lazy'}
+		tags={member.tags}
+	/>
+	<Card.Content>
+		<Card.Header>
+			<Card.Title>
 				{#if featured && member.href}
 					<a href={member.href}>{member.name}</a>
 				{:else}
 					{member.name}
 				{/if}
-			</dt>
-			<dd class="text-[15px]">{member.location}</dd>
-		</dl>
+			</Card.Title>
+			<Card.Description>{member.location}</Card.Description>
+		</Card.Header>
 		{#if member.href}
-			<footer class="mt-5 flex">
-				<a
-					href={member.href}
-					class="inline-flex h-[30px] items-center rounded-button border border-sky-blue px-[14px] text-[14px] font-semibold"
-				>
-					Profile
-				</a>
-			</footer>
+			<Card.Footer>
+				<Button href={member.href} variant="outline" size="sm">Profile</Button>
+			</Card.Footer>
 		{/if}
-	</div>
-</div>
-
-<style>
-	figcaption div {
-		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 7px 50%);
-	}
-</style>
+	</Card.Content>
+</Card.Root>

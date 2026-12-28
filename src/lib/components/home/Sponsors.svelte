@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import type { SponsorsData } from '#lib/server/pages/sponsors.ts';
 
 	let {
@@ -10,9 +12,7 @@
 	} = $props();
 </script>
 
-<section
-	class="overflow-hidden bg-navy px-[50px] py-[43px] text-white [&_a:focus-visible]:outline-none"
->
+<section class="overflow-hidden bg-navy px-[50px] py-[43px] text-white">
 	<header class="mb-[46px] flex justify-between [@media(max-width:1024px)]:flex-wrap">
 		<div class="z-500 mr-[30px]">
 			<img class="mr-2 inline align-baseline" src="/images/headlines/sponsor.svg" alt="Sponsors" />
@@ -23,7 +23,7 @@
 		<div class="circuit relative -top-[30px] h-[58px] w-full flex-1"></div>
 	</header>
 
-	<div class="grid grid-cols-[repeat(auto-fill,minmax(315px,1fr))] gap-x-[27px] gap-y-[25px]">
+	<div class="card-grid">
 		<div
 			class="flex max-w-full flex-col rounded-card bg-[#f5f7f7] px-[23px] py-7 text-[14px] text-navy"
 		>
@@ -35,54 +35,35 @@
 			</dl>
 			{#if sponsorshipUrl}
 				<footer class="mt-auto">
-					<a
-						href={sponsorshipUrl}
-						class="inline-flex h-10 items-center rounded-button border border-black px-6 font-semibold text-black"
-					>
-						Become a Sponsor
-					</a>
+					<Button href={sponsorshipUrl} variant="outline-black">Become a Sponsor</Button>
 				</footer>
 			{/if}
 		</div>
 
 		{#each sponsors as sponsor}
-			<div class="max-w-full">
-				<figure class="relative h-[228px] overflow-hidden rounded-t-card">
-					<a href={sponsor.href} class="text-sky-blue">
-						<img
-							class="inline size-full object-cover align-baseline"
-							src={sponsor.image}
-							alt={sponsor.name}
-						/>
-					</a>
-					{#if sponsor.founding}
-						<figcaption
-							class="absolute right-0 bottom-6 bg-[#6f9dca] pr-[5px] pl-[14px] text-[14px] leading-[23px]"
-						>
-							Founding Sponsor
-						</figcaption>
-					{/if}
-				</figure>
-				<dl class="rounded-b-card bg-white px-4 pt-[14px] pb-[13px] leading-normal text-navy">
-					<dt class="font-semibold"><a href={sponsor.href}>{sponsor.name}</a></dt>
+			<Card.Root class="border-0">
+				<Card.Image
+					href={sponsor.href}
+					src={sponsor.image}
+					alt={sponsor.name}
+					tags={sponsor.founding ? 'Founding Sponsor' : undefined}
+				/>
+				<Card.Content as="dl">
+					<Card.Title><a href={sponsor.href}>{sponsor.name}</a></Card.Title>
 					{#if sponsor.website}
-						<dd class="text-[15px] font-light text-[#6f9dca]">
+						<Card.Description class="font-light text-[#6f9dca]">
 							<a href={sponsor.website.href} target="_blank" rel="noopener">
 								{sponsor.website.label}
 							</a>
-						</dd>
+						</Card.Description>
 					{/if}
-				</dl>
-			</div>
+				</Card.Content>
+			</Card.Root>
 		{/each}
 	</div>
 </section>
 
 <style>
-	figcaption {
-		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 7px 50%);
-	}
-
 	.circuit::before,
 	.circuit::after {
 		position: absolute;

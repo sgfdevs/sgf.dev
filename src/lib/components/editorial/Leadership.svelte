@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import type { LeadershipData } from '#lib/server/pages/leadership.ts';
 
 	let { members }: { members: LeadershipData } = $props();
@@ -14,19 +16,13 @@
 	</h1>
 </header>
 
-<div
-	class="mx-auto -mt-[187px] w-full max-w-[1500px] px-[30px] lg:px-[50px] [&_a:focus-visible]:outline-none"
->
-	<ul class="mb-[105px] grid grid-cols-[repeat(auto-fit,minmax(305px,1fr))] gap-[33px]">
+<div class="mx-auto -mt-[187px] w-full max-w-[1500px] px-[30px] lg:px-[50px]">
+	<ul
+		class="mb-[105px] grid grid-cols-[repeat(auto-fill,minmax(min(305px,100%),1fr))] gap-[33px] wrap-anywhere"
+	>
 		{#each members.officers as officer}
 			<li>
-				<figure>
-					<img
-						class="inline min-h-[305px] w-full rounded-card object-cover align-baseline grayscale"
-						src={officer.image}
-						alt={officer.name}
-					/>
-				</figure>
+				<Card.Image square class="rounded-card grayscale" src={officer.image} alt={officer.name} />
 				<h2 class="text-4xl leading-10 text-[#153558]">
 					<a href={officer.href}>{officer.name}</a>
 				</h2>
@@ -58,30 +54,26 @@
 			contact you.
 		</p>
 		<p class="my-[1em]">
-			<a
+			<Button
 				href="https://forms.gle/XaC7zjUP1ue2TVAV6"
-				class="inline-flex h-10 items-center rounded-button bg-sky-blue px-6 text-sm leading-[inherit] font-semibold text-white"
 				target="_blank"
 				rel="noopener"
+				class="text-sm/[inherit]"
 			>
 				Board Member Application
-			</a>
+			</Button>
 		</p>
 	</div>
 </div>
 
 {#snippet directors(list: LeadershipData['board'] | LeadershipData['history'])}
-	<ul class="mb-[105px] grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-[33px]">
+	<ul
+		class="mb-[105px] grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-[33px] wrap-anywhere"
+	>
 		{#each list as member}
 			<li>
-				<a class="text-sky-blue" href={member.href}>
-					<figure>
-						<img
-							class="inline min-h-[200px] w-full rounded-card object-cover align-baseline grayscale"
-							src={member.image}
-							alt={member.name}
-						/>
-					</figure>
+				<a class="block text-sky-blue" href={member.href}>
+					<Card.Image square class="rounded-card grayscale" src={member.image} alt={member.name} />
 					<h4 class="leading-10 text-[#153558]">{member.name}</h4>
 					{#if 'title' in member}
 						<p class="text-base text-black"><strong>{member.title}</strong></p>
