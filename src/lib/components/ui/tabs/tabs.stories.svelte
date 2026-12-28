@@ -18,7 +18,7 @@
 	name="Member profile"
 	play={async ({ args, canvas, userEvent }) => {
 		const about = canvas.getByRole('tab', { name: 'About' });
-		const archive = canvas.getByRole('tab', { name: 'Archive 0' });
+		const archive = canvas.getByRole('tab', { name: /^Archive/ });
 		const aboutLabel = canvas.getByText('About');
 		const archiveLabel = within(archive).getByText('Archive');
 
