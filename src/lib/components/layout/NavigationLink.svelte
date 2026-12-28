@@ -19,5 +19,14 @@
 	aria-current={page.url.pathname === link.href ? 'page' : undefined}
 	class={['group wrap-anywhere', classes]}
 >
-	<span class="link-sweep">{link.label}</span>
+	{#if link.external && link.newTab}
+		<span class="inline-flex items-center gap-3">
+			<span><span class="link-sweep">{link.label}</span></span>
+			<span class="shrink-0 font-icon text-xs leading-none font-black" aria-hidden="true">
+				&#xf35d;
+			</span>
+		</span>
+	{:else}
+		<span class="link-sweep">{link.label}</span>
+	{/if}
 </a>
