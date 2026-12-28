@@ -18,7 +18,7 @@
 	<Dialog.Footer>
 		<Dialog.Close>
 			{#snippet child({ props })}
-				<Button {...props} variant="inverse">OK</Button>
+				<Button {...props}>OK</Button>
 			{/snippet}
 		</Dialog.Close>
 	</Dialog.Footer>

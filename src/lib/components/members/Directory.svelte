@@ -19,7 +19,9 @@
 <div
 	class="rounded-card bg-navy px-[calc(var(--spacing-site-edge)+46px)] py-[30px] max-[400px]:px-6"
 >
-	<header class="mb-[14px] flex flex-col justify-between gap-y-[14px] text-white sm:flex-row">
+	<header
+		class="buttons-on-navy mb-[14px] flex flex-col justify-between gap-y-[14px] text-white sm:flex-row"
+	>
 		<section>
 			<img class="inline align-baseline" src="/images/headlines/directory.svg" alt="Directory" />
 			<span class="max-sm:block">Find the Best Agencies and Professionals</span>
@@ -31,7 +33,7 @@
 				<strong class="font-bold">{directory.total}</strong> Members
 			</span>
 			{#if directory.registerUrl}
-				<Button href={directory.registerUrl} variant="outline-light">Join Us</Button>
+				<Button href={directory.registerUrl} variant="outline">Join Us</Button>
 			{/if}
 		</section>
 	</header>
@@ -46,7 +48,7 @@
 				Skills
 				{#if skills.length}
 					<span
-						class="flex size-[18px] translate-x-[6px] -translate-y-0.5 items-center justify-center rounded-full bg-sky-blue text-[12px] font-bold text-white"
+						class="flex size-[18px] translate-x-[6px] -translate-y-0.5 items-center justify-center rounded-full bg-link-blue text-[12px] font-bold text-white"
 					>
 						{skills.length}
 					</span>
@@ -57,25 +59,19 @@
 		<ul class="flex flex-wrap border-t border-divider px-6 pt-6 pb-[14px]">
 			{#each filters as filter}
 				<li class="mr-2.5 mb-2.5 flex">
-					<a
+					<Button
+						size="sm"
+						variant={filter.active ? 'solid' : 'outline'}
+						data-selected={filter.active || undefined}
 						href={filter.href}
 						aria-label={filter.active ? `Remove ${filter.name}` : undefined}
-						class={[
-							'action-pill flex min-h-[30px] items-center rounded-button border px-5 text-[14px] font-semibold max-sm:leading-5 max-sm:wrap-anywhere sm:h-[30px]',
-							filter.active
-								? [
-										'border-link-blue bg-link-blue text-white',
-										'hover:bg-white hover:text-link-blue active:bg-white active:text-link-blue',
-										'focus-visible:bg-white focus-visible:text-link-blue focus-visible:outline-offset-3 focus-visible:outline-link-blue focus-visible:transition-none'
-									]
-								: 'border-[#d8d8d8] text-black hover:border-link-blue hover:bg-link-blue hover:text-white'
-						]}
+						class="skill-link min-h-[30px] px-5 max-sm:h-auto max-sm:leading-5 max-sm:wrap-anywhere"
 					>
 						{filter.name}
 						{#if filter.active}
 							<span class="translate-x-[9px] font-icon" aria-hidden="true">&#xf00d;</span>
 						{/if}
-					</a>
+					</Button>
 				</li>
 			{/each}
 		</ul>

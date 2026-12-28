@@ -78,6 +78,8 @@
 
 @layer base {
 	body {
+		--button-paper: var(--color-white);
+		--button-outline-bg: transparent;
 		@apply bg-background text-lg text-body antialiased;
 		line-height: 1.666em;
 	}
@@ -167,25 +169,79 @@
 	}
 }
 
-@utility action-pill {
-	@apply no-underline;
-
-	@media (prefers-reduced-motion: no-preference) {
-		transition:
-			background-color 175ms ease-out,
-			border-color 175ms ease-out,
-			color 175ms ease-out;
+@layer components {
+	.buttons-on-navy {
+		--button-accent: var(--color-white);
+		--button-paper: var(--color-navy);
+		--button-outline-bg: var(--button-paper);
+		--button-focus: var(--color-white);
 	}
 
-	@media (forced-colors: active) and (hover: hover) {
-		&:is(:enabled, :any-link):not([aria-disabled='true']):hover,
-		.member-card:hover & {
-			border-style: dashed;
+	.button-accent-navy {
+		--button-accent: var(--color-navy);
+	}
+
+	.skill-link {
+		--button-accent: var(--color-link-blue);
+	}
+
+	.button-solid,
+	.button-outline {
+		border: 1px solid var(--button-fill);
+		outline-color: var(--button-focus, var(--color-navy));
+		text-decoration: none;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition:
+				background-color 175ms ease-out,
+				color 175ms ease-out;
+		}
+
+		&:is(:disabled, [aria-disabled='true']) {
+			@apply border-transparent bg-[#e0e0e0] text-white;
+		}
+
+		@media (forced-colors: active) and (hover: hover) {
+			&:is(:enabled, :any-link):hover,
+			.member-card:hover & {
+				border-style: dashed;
+			}
 		}
 	}
-}
 
-@layer components {
+	.button-solid {
+		--button-fill: var(--button-accent, var(--color-link-blue));
+		background-color: var(--button-fill);
+		color: var(--button-paper);
+	}
+
+	.button-outline {
+		--button-fill: var(--button-accent, var(--color-sky-blue));
+	}
+
+	.button-outline,
+	.button-solid[data-selected]:is(:active, :focus-visible) {
+		background-color: var(--button-outline-bg);
+		color: var(--button-accent, var(--color-navy));
+	}
+
+	.button-solid[data-selected]:focus-visible {
+		@apply outline-offset-3 outline-link-blue transition-none;
+	}
+
+	@media (hover: hover) {
+		.button-solid:is(:enabled, :any-link):hover {
+			background-color: var(--button-outline-bg);
+			color: var(--button-fill);
+		}
+
+		.button-outline:is(:enabled, :any-link):hover,
+		.member-card:hover .button-outline {
+			background-color: var(--button-fill);
+			color: var(--button-paper);
+		}
+	}
+
 	.control-link {
 		background:
 			linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat,
@@ -323,15 +379,6 @@
 			@media (width >= 600px) {
 				order: 99;
 			}
-		}
-	}
-}
-
-@utility pill-fill {
-	@media (hover: hover) {
-		&:is(:enabled, :any-link):not([aria-disabled='true']):hover,
-		.member-card:hover & {
-			@apply border-sky-blue bg-sky-blue text-black;
 		}
 	}
 }

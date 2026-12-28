@@ -6,7 +6,7 @@
 </script>
 
 <section
-	class="hero relative min-h-[353px] overflow-x-hidden rounded-[20px] px-site-edge text-white [&_a]:outline-white"
+	class="hero buttons-on-navy relative min-h-[353px] overflow-x-hidden rounded-[20px] px-site-edge text-white"
 >
 	<div class="relative px-[15px] md:px-[30px] lg:px-[50px] [@media(width>1400px)]:pl-[100px]">
 		<div class="content">

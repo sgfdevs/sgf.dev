@@ -4,16 +4,11 @@
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
 	export const buttonVariants = tv({
-		base: 'action-pill inline-flex items-center border text-[14px] font-semibold aria-disabled:pointer-events-none',
+		base: 'inline-flex items-center text-[14px] font-semibold aria-disabled:pointer-events-none',
 		variants: {
 			variant: {
-				default:
-					'border-sky-blue bg-sky-blue text-white not-disabled:hover:bg-transparent not-disabled:hover:text-inherit disabled:border-transparent disabled:bg-[#e0e0e0]',
-				outline: 'pill-fill border-sky-blue text-navy',
-				'outline-light': 'pill-fill border-sky-blue text-white outline-white',
-				inverse:
-					'border-navy bg-navy text-white not-disabled:hover:bg-transparent not-disabled:hover:text-black',
-				'outline-black': 'pill-fill border-black text-black'
+				solid: 'button-solid',
+				outline: 'button-outline'
 			},
 			size: {
 				default: 'h-10 rounded-button px-6',
@@ -23,7 +18,7 @@
 			}
 		},
 		defaultVariants: {
-			variant: 'default',
+			variant: 'solid',
 			size: 'default'
 		}
 	});
@@ -41,7 +36,7 @@
 <script lang="ts">
 	let {
 		class: className,
-		variant = 'default',
+		variant = 'solid',
 		size = 'default',
 		ref = $bindable(null),
 		href = undefined,
