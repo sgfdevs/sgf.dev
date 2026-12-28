@@ -23,10 +23,10 @@ async function listeningOrigin(stdout: Readable) {
 	throw new Error('The built SvelteKit server did not start on loopback');
 }
 
-export const test = base.extend<{}, { app: Application }>({
+export const test = base.extend<{}, { app: Application; serverOrigin: string | undefined }>({
+	serverOrigin: [undefined, { scope: 'worker', option: true }],
 	app: [
-		// oxlint-disable-next-line no-empty-pattern -- Playwright requires destructuring even without fixture dependencies.
-		async ({}, use) => {
+		async ({ serverOrigin }, use) => {
 			const unexpected: string[] = [];
 			await using cms = createServer(async (request, response) => {
 				try {
@@ -52,6 +52,7 @@ export const test = base.extend<{}, { app: Application }>({
 
 			const app = spawn(process.execPath, ['--env-file=server-defaults.env', 'build'], {
 				env: {
+					ORIGIN: serverOrigin,
 					CMS_URL: `http://${host}:${address.port}`,
 					CMS_BACKOFFICE_URL: 'https://editors.example.test/umbraco/',
 					HOST: host,

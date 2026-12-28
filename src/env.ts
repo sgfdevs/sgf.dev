@@ -23,6 +23,7 @@ function backofficeUrl(value?: string) {
 }
 
 export const variables = defineEnvVars({
+	ORIGIN: { schema: (value?: string) => value },
 	CMS_URL: { schema: cmsOrigin },
 	CMS_BACKOFFICE_URL: { schema: backofficeUrl },
 	SEARCH_INDEXING_ENABLED: { schema: (value?: string) => value?.toLowerCase() === 'true' }
