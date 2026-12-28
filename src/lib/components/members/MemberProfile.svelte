@@ -20,9 +20,11 @@
 </script>
 
 <article class="editorial isolate">
-	<header class="detail-header">
-		<div class="order-2 w-full flex-auto lg:order-none lg:w-[33%]">
-			<h1 id="member-name" class="text-[4rem] leading-none">{profile.name}</h1>
+	<header class="detail-header detail-art">
+		<div class="w-full">
+			<h1 id="member-name" class="text-[2.5rem] leading-none min-[500px]:text-[4rem]">
+				{profile.name}
+			</h1>
 			<h2>{profile.jobTitle}</h2>
 			{#if profile.website}
 				<Button href={profile.website.href} target="_blank" rel="noopener">Visit Site</Button>{' '}
@@ -31,7 +33,7 @@
 				<Button href="#" variant="outline">Hire Me</Button>
 			{/if}
 		</div>
-		<div class="w-full flex-auto min-[500px]:w-3/4 lg:w-2/5">
+		<div class="detail-media max-[500px]:w-full">
 			<figure class="relative max-w-[800px]">
 				<img
 					class="inline size-full rounded-4xl align-baseline"
@@ -91,7 +93,7 @@
 					</div>
 					<div class="w-full">
 						<h3>Social</h3>
-						<ul>
+						<ul class="wrap-anywhere">
 							{#if profile.website}
 								<li class="my-2">
 									<a href={profile.website.href} class="social-link" target="_blank" rel="noopener">

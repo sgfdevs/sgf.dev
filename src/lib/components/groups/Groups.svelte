@@ -6,7 +6,10 @@
 </script>
 
 <div
-	class="min-h-[440px] rounded-card bg-navy bg-[url('/images/circuitry/header.svg')] bg-[position:112%] bg-no-repeat pt-[90px]"
+	class={[
+		"min-h-[240px] rounded-card bg-navy bg-[url('/images/circuitry/header.svg')] bg-[position:max(112%,380px)] bg-no-repeat pt-[90px] max-[500px]:bg-[position:112%_170px]",
+		{ overlap: groups[0]?.image }
+	]}
 >
 	<h1 class="mx-auto max-w-[1200px] font-normal max-lg:px-[30px]">
 		<img src="/images/headlines/groups.svg" class="inline align-baseline" alt="Groups" />
@@ -14,15 +17,15 @@
 </div>
 
 <div
-	class="listing mx-auto -mt-[200px] mb-[50px] grid w-full max-w-[1230px] gap-[60px] md:px-[30px]"
+	class="listing mx-auto mb-[50px] grid w-full max-w-[1230px] grid-cols-1 gap-[60px] wrap-anywhere md:px-[30px]"
 >
 	{#each groups as group}
 		<section>
-			{#if group.image}
-				<div>
+			<div class="photo">
+				{#if group.image}
 					<img class="inline rounded-card align-baseline" src={group.image} alt={group.name} />
-				</div>
-			{/if}
+				{/if}
+			</div>
 			<div class="max-md:px-[30px]">
 				<h2 class="mt-[0.83em] text-[36px] leading-10 text-[#153558]">{group.name}</h2>
 				<h3 class="my-4">What we're about</h3>
@@ -62,10 +65,25 @@
 </div>
 
 <style>
-	.listing {
-		grid-template-columns: repeat(auto-fit, minmax(554px, 1fr));
-		@media (width <= 768px) {
-			grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	.overlap {
+		min-height: 440px;
+	}
+
+	.overlap + .listing {
+		margin-top: -200px;
+
+		section:first-child .photo {
+			min-height: 200px;
+		}
+	}
+
+	@media (700px <= width <= 768px) or (width >= 1228px) {
+		.listing:has(> section:nth-child(2)) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.overlap + .listing section:nth-child(2) .photo {
+			min-height: 200px;
 		}
 	}
 

@@ -351,25 +351,46 @@
 	}
 
 	.detail-header {
-		@apply flex flex-col flex-wrap items-center px-detail py-8 text-center text-black lg:flex-row lg:flex-nowrap lg:pt-16 lg:text-left;
-		background: url('/images/circuitry/circuit_graphic.svg') var(--spacing-detail) -30% no-repeat;
+		@apply relative isolate grid grid-cols-1 items-center justify-items-center px-detail py-8 text-center wrap-anywhere text-black lg:pt-16 lg:text-left;
+
+		.detail-media {
+			@apply row-start-1 w-3/4 lg:col-start-2 lg:w-full;
+		}
 
 		@media (width >= 64rem) {
-			background-position: 60% -35%;
+			grid-template-columns: 46.5% 53.5%;
+		}
+	}
+
+	.detail-art {
+		--panel-width: 300px;
+		--panel-height: 200px;
+
+		@media (width >= 767px) {
+			--panel-width: 440px;
+			--panel-height: 340px;
+		}
+
+		&::before,
+		&::after {
+			@apply absolute inset-x-0 -top-8 bottom-2 -z-10 row-start-1 row-end-2 bg-no-repeat;
+			content: '';
+			background-image: url('/images/circuitry/circuit_graphic.svg');
+			background-position: var(--spacing-detail) top;
+
+			@media (width >= 64rem) {
+				@apply -top-16 col-start-2;
+				--panel-width: max(30vw, 50vw - var(--container-site) * 0.2);
+				background-position: left -35%;
+			}
 		}
 
 		&::after {
-			@apply absolute top-[125px] right-0 -z-10 h-[200px] w-[300px] bg-navy;
-			content: '';
-
-			@media (width >= 767px) {
-				height: 340px;
-				width: 440px;
-			}
-
-			@media (width >= 64rem) {
-				width: max(30%, 50% - var(--container-site) * 0.2);
-			}
+			background-color: var(--color-navy);
+			background-image: url('/images/circuitry/circuit_graphic.svg#on-navy');
+			clip-path: inset(
+				0 0 max(0px, 100% - var(--panel-height)) max(0px, 100% - var(--panel-width))
+			);
 		}
 	}
 
