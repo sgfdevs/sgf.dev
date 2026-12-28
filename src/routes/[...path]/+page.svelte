@@ -20,6 +20,12 @@
 	let { data, form }: PageProps = $props();
 
 	const account = getAccount();
+	const profileSession = $derived.by(() => {
+		const { profile, requestToken } = account.current ?? {};
+		if (profile && requestToken) {
+			return { profile, requestToken };
+		}
+	});
 
 	const title = $derived.by(() => {
 		if (data.titleTag?.trim()) {
@@ -70,18 +76,17 @@
 		<p class="mx-auto w-full max-w-site" role="alert">Accounts are temporarily unavailable</p>
 	{:else if !import.meta.env.SSR && data.profileEditor}
 		{#await import('./account/ProfileForm.svelte') then { default: ProfileForm }}
-			{#if account.current?.profile && account.current.requestToken}
-				{#key account.current.profile}
+			{#if profileSession}
+				{#key profileSession.profile}
 					<ProfileForm
-						profile={account.current.profile}
+						{...profileSession}
 						publishedHref={data.accountLinks.profile}
-						requestToken={account.current.requestToken}
 						errors={form?.kind === 'profile' ? form.errors : undefined}
 					/>
 				{/key}
 			{/if}
 		{:catch}
-			{#if account.current?.profile && account.current.requestToken}
+			{#if profileSession}
 				<p class="mx-auto w-full max-w-site" role="alert">Accounts are temporarily unavailable</p>
 			{/if}
 		{/await}
