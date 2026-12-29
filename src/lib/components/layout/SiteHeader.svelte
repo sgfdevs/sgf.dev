@@ -23,7 +23,7 @@
 	];
 
 	const account = getAccount();
-	const session = $derived(account.current);
+	const session = $derived(account.current ?? account.previousSession);
 </script>
 
 {#snippet accountNavigation()}

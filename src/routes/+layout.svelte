@@ -20,6 +20,7 @@
 	function clearAccount() {
 		pending?.abort();
 		account.current = undefined;
+		account.previousSession = undefined;
 		account.unavailable = false;
 	}
 
@@ -48,6 +49,7 @@
 			if (controller.signal.aborted) {
 				return;
 			}
+			account.previousSession = undefined;
 			account.current = current;
 
 			if (current.name !== null) {
@@ -67,6 +69,7 @@
 			}
 		} catch {
 			if (!controller.signal.aborted) {
+				account.previousSession = undefined;
 				account.unavailable = true;
 			}
 		}
@@ -130,7 +133,16 @@
 		}
 	}
 
-	onNavigate(clearAccount);
+	onNavigate(() => {
+		const session = account.current ?? account.previousSession;
+		clearAccount();
+		if (session) {
+			account.previousSession = {
+				name: session.name,
+				requestToken: session.name === null ? null : session.requestToken
+			};
+		}
+	});
 	afterNavigate(({ from }) => visitPage(from?.url.pathname));
 </script>
 

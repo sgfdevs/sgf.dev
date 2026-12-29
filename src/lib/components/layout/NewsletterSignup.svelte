@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { onDestroy } from 'svelte';
 	import FeedbackDialog from '#lib/components/FeedbackDialog.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -10,14 +11,23 @@
 		validNewsletterEmail
 	} from '#lib/newsletter.ts';
 
-	const controller = new AbortController();
-	onDestroy(() => controller.abort());
+	let pending: AbortController | undefined;
+	onDestroy(() => pending?.abort());
 
 	let email: HTMLInputElement;
 	let honeypot: HTMLInputElement;
 	let open = $state(false);
 	let requestState = $state<'idle' | 'pending' | 'failed'>('idle');
 	let accepted = $state(false);
+
+	afterNavigate(({ type, shallow }) => {
+		if (type !== 'enter' && !shallow) {
+			pending?.abort();
+			requestState = 'idle';
+			open = false;
+			email.form?.reset();
+		}
+	});
 
 	function showResult(success: boolean) {
 		accepted = success;
@@ -37,6 +47,8 @@
 			return;
 		}
 
+		const controller = new AbortController();
+		pending = controller;
 		requestState = 'pending';
 		const response = await fetch(event.currentTarget.action, {
 			method: 'POST',
