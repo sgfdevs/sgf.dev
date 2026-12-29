@@ -146,6 +146,7 @@ const otherMember = {
 	image: ''
 };
 const requestToken = crypto.randomUUID();
+const caseyToken = crypto.randomUUID();
 
 export async function cmsReply(request: IncomingMessage) {
 	if (request.method === 'POST' && request.url === '/api/redirects/resolve') {
@@ -184,6 +185,16 @@ export async function cmsReply(request: IncomingMessage) {
 		return;
 	}
 
+	const casey = request.headers.cookie === '.AspNetCore.Identity.Application=casey';
+	const robin = request.headers.cookie === '.AspNetCore.Identity.Application=editor';
+	const memberToken = casey ? caseyToken : requestToken;
+	if (request.method === 'POST' && request.url === '/api/account/logout') {
+		if ((casey || robin) && request.headers['requestverificationtoken'] === memberToken) {
+			return new Response(null, { status: 204 });
+		}
+		return new Response(null, { status: 400 });
+	}
+
 	if (request.method === 'POST' && request.url === '/api/account/forgot-password') {
 		const body = await json(request).catch(() => null);
 		if (
@@ -206,20 +217,16 @@ export async function cmsReply(request: IncomingMessage) {
 		return new Response(null, { status: 503 });
 	}
 
-	if (
-		request.url === '/api/account/session' &&
-		request.headers.cookie === '.AspNetCore.Identity.Application=casey'
-	) {
-		return Response.json({ name: otherMember.name, requestToken: crypto.randomUUID() });
-	}
-
-	if (request.headers.cookie === '.AspNetCore.Identity.Application=editor') {
+	if (casey || robin) {
 		if (request.url === '/api/account/session') {
-			return Response.json({ name: leader.name, requestToken });
+			return Response.json({
+				name: casey ? otherMember.name : leader.name,
+				requestToken: memberToken
+			});
 		}
 		if (request.url === '/api/account/profile') {
 			return Response.json({
-				email: 'robin@example.test',
+				email: casey ? 'casey@example.test' : 'robin@example.test',
 				skillOptions: [],
 				skills: [],
 				groupOptions: [],

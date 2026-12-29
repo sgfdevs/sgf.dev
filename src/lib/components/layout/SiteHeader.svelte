@@ -24,6 +24,7 @@
 
 	const account = getAccount();
 	const session = $derived(account.current ?? account.previousSession);
+	const logoutToken = $derived(account.current?.requestToken);
 </script>
 
 {#snippet accountNavigation()}
@@ -40,8 +41,14 @@
 					{/if}
 					<li>
 						<form method="post" action="?/logout">
-							<input type="hidden" name="__RequestVerificationToken" value={session.requestToken} />
-							<button type="submit" class={[navItem, 'uppercase lg:leading-[normal]']}>
+							{#if logoutToken}
+								<input type="hidden" name="__RequestVerificationToken" value={logoutToken} />
+							{/if}
+							<button
+								type="submit"
+								disabled={!logoutToken}
+								class={[navItem, 'uppercase lg:leading-[normal]']}
+							>
 								<span class="link-sweep">Logout</span>
 							</button>
 						</form>

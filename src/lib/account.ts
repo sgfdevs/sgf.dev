@@ -6,7 +6,7 @@ type Account = Awaited<ReturnType<typeof readAccount>>;
 
 export type AccountState = {
 	current?: Account & { profile?: AccountProfileOutput };
-	previousSession?: Pick<Account, 'name' | 'requestToken'>;
+	previousSession?: Pick<Account, 'name'>;
 	unavailable: boolean;
 	clear: () => void;
 };

@@ -16,9 +16,16 @@ test.beforeEach(async ({ app, context }) => {
 	]);
 });
 
-test('a successful login clears the previous member before the new session arrives', async ({
+test('switching members clears the previous session and blocks stale logout in another tab', async ({
+	context,
 	page
 }) => {
+	const firstTab = await context.newPage();
+	await firstTab.goto('/handbook/');
+	const account = firstTab.getByRole('navigation', { name: 'Account' });
+	const logout = account.getByRole('button', { name: 'Logout' });
+	await expect(logout).toBeEnabled();
+
 	await page.goto('/sign-in/?lang=en');
 	const header = page.getByRole('banner');
 	await expect(header.getByRole('link', { name: 'Robin Reed' })).toBeVisible();
@@ -37,6 +44,22 @@ test('a successful login clears the previous member before the new session arriv
 
 	resume();
 	await expect(header.getByRole('link', { name: 'Casey Lane' })).toBeVisible();
+
+	const resumeFirstTab = await pauseAccountRequests(firstTab);
+	await Promise.all([
+		firstTab.waitForRequest('/api/account?profile'),
+		account.getByRole('link', { name: 'Robin Reed' }).click()
+	]);
+	await expect(logout).toBeVisible();
+	await expect(logout).toBeDisabled();
+	await expect(account.locator('input[name="__RequestVerificationToken"]')).toHaveCount(0);
+
+	resumeFirstTab();
+	await expect(account.getByRole('link', { name: 'Casey Lane' })).toBeVisible();
+	await expect(logout).toBeEnabled();
+	await logout.click();
+	await expect(firstTab).toHaveURL('/?lang=en');
+	await expect(account.getByRole('link', { name: 'Login' })).toBeVisible();
 });
 
 test('account and footer controls stay mounted while navigation checks the session', async ({

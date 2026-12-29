@@ -137,10 +137,7 @@
 		const session = account.current ?? account.previousSession;
 		clearAccount();
 		if (session) {
-			account.previousSession = {
-				name: session.name,
-				requestToken: session.name === null ? null : session.requestToken
-			};
+			account.previousSession = { name: session.name };
 		}
 	});
 	afterNavigate(({ from }) => visitPage(from?.url.pathname));
