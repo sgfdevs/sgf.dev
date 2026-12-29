@@ -54,7 +54,7 @@
 		</div>
 	</header>
 
-	<section class="mx-detail">
+	<section class="detail-links mx-detail">
 		<Tabs.Root bind:value={tab} orientation={stacked.current ? 'vertical' : 'horizontal'}>
 			<Tabs.List aria-labelledby="member-name" class="max-[600px]:contents">
 				<Tabs.Trigger id="tab-1" value="about">About</Tabs.Trigger>
@@ -146,16 +146,3 @@
 		</Tabs.Root>
 	</section>
 </article>
-
-<style>
-	section :global(a:not([data-slot='badge'])) {
-		color: var(--color-navy);
-		font-weight: 500;
-		&:visited {
-			color: inherit;
-		}
-		&:hover {
-			color: var(--color-sky-on-light);
-		}
-	}
-</style>

@@ -437,6 +437,14 @@
 		}
 	}
 
+	.detail-links a:not([data-slot='badge']) {
+		@apply font-medium text-navy visited:text-inherit;
+
+		&:hover {
+			@apply text-sky-on-light;
+		}
+	}
+
 	.tab-count {
 		font-weight: normal;
 		word-spacing: 0.2rem;
@@ -444,22 +452,11 @@
 
 	.detail-tabs {
 		> label {
-			position: relative;
-			color: #6e6d7a;
-			font-weight: bold;
+			@apply relative font-bold text-[#6e6d7a] max-[600px]:w-full;
 			padding: 20px 30px;
-
-			@media (width < 600px) {
-				width: 100%;
-			}
 		}
 		> label > input {
-			position: absolute;
-			inset: 0;
-			width: 100%;
-			height: 100%;
-			opacity: 0;
-			pointer-events: none;
+			@apply pointer-events-none absolute inset-0 size-full opacity-0;
 		}
 		> label:has(> input:enabled) {
 			@apply cursor-pointer;
@@ -475,13 +472,8 @@
 			}
 		}
 		> .panel {
-			display: none;
-			width: 100%;
-			padding: 2rem 0;
+			@apply hidden w-full px-0 py-8 min-[600px]:order-99;
 			border-top: 2px solid #f3f3f3;
-			@media (width >= 600px) {
-				order: 99;
-			}
 		}
 	}
 }
