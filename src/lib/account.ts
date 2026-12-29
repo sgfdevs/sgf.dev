@@ -8,6 +8,7 @@ export type AccountState = {
 	current?: Account & { profile?: AccountProfileOutput };
 	previousSession?: Pick<Account, 'name' | 'requestToken'>;
 	unavailable: boolean;
+	clear: () => void;
 };
 
 export const [getAccount, setAccount] = createContext<AccountState>();

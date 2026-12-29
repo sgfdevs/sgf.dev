@@ -11,7 +11,7 @@
 
 	let { data, children }: LayoutProps = $props();
 
-	const account = $state<AccountState>({ unavailable: false });
+	const account = $state<AccountState>({ unavailable: false, clear: clearAccount });
 	setAccount(account);
 
 	let pending: AbortController | undefined;

@@ -10,16 +10,39 @@ async function pauseAccountRequests(page: Page) {
 	return release.resolve;
 }
 
-test.beforeEach(async ({ app, context, page }) => {
+test.beforeEach(async ({ app, context }) => {
 	await context.addCookies([
 		{ name: '.AspNetCore.Identity.Application', value: 'editor', url: app.origin }
 	]);
-	await page.goto('/handbook/');
+});
+
+test('a successful login clears the previous member before the new session arrives', async ({
+	page
+}) => {
+	await page.goto('/sign-in/?lang=en');
+	const header = page.getByRole('banner');
+	await expect(header.getByRole('link', { name: 'Robin Reed' })).toBeVisible();
+	await page.getByLabel('Username').fill('casey');
+	await page.getByLabel('Password', { exact: true }).fill('fictional');
+
+	const resume = await pauseAccountRequests(page);
+	await Promise.all([
+		page.waitForRequest('/api/account'),
+		page.getByRole('button', { name: 'Login' }).click()
+	]);
+	await expect(page).toHaveURL('/?lang=en');
+	await expect(header).not.toContainText('Robin Reed');
+	await expect(header.locator('form')).toHaveCount(0);
+	await expect(header.getByRole('link', { name: 'Login' })).toBeHidden();
+
+	resume();
+	await expect(header.getByRole('link', { name: 'Casey Lane' })).toBeVisible();
 });
 
 test('account and footer controls stay mounted while navigation checks the session', async ({
 	page
 }) => {
+	await page.goto('/handbook/');
 	const account = page.getByRole('navigation', { name: 'Account' });
 	const profile = account.getByRole('link', { name: 'Robin Reed' });
 	const logout = account.getByRole('button', { name: 'Logout' });
@@ -48,6 +71,7 @@ test('a refresh clears the private profile immediately and a failure clears the 
 	context,
 	page
 }) => {
+	await page.goto('/handbook/');
 	const profile = page.getByRole('link', { name: 'Robin Reed' });
 	const city = page.getByRole('textbox', { name: 'City' });
 	await profile.click();

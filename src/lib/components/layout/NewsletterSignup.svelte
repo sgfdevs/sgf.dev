@@ -17,6 +17,7 @@
 	let email: HTMLInputElement;
 	let honeypot: HTMLInputElement;
 	let open = $state(false);
+	let closedByNavigation = false;
 	let requestState = $state<'idle' | 'pending' | 'failed'>('idle');
 	let accepted = $state(false);
 
@@ -24,12 +25,20 @@
 		if (type !== 'enter' && !shallow) {
 			pending?.abort();
 			requestState = 'idle';
+			closedByNavigation = open;
 			open = false;
 			email.form?.reset();
 		}
 	});
 
+	function onCloseAutoFocus(event: Event) {
+		if (closedByNavigation) {
+			event.preventDefault();
+		}
+	}
+
 	function showResult(success: boolean) {
+		closedByNavigation = false;
 		accepted = success;
 		open = true;
 	}
@@ -131,7 +140,11 @@
 </form>
 
 <Dialog.Root bind:open>
-	<FeedbackDialog title={accepted ? 'Check your email' : 'Whoops'} error={!accepted}>
+	<FeedbackDialog
+		title={accepted ? 'Check your email' : 'Whoops'}
+		error={!accepted}
+		{onCloseAutoFocus}
+	>
 		{accepted ? confirmation : signupError}
 	</FeedbackDialog>
 </Dialog.Root>

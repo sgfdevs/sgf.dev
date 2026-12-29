@@ -102,6 +102,7 @@ const memberProfile = {
 	route: { path: '/community/people/', queryString: '?lang=en', startItem }
 };
 const pages = [
+	home,
 	...accountPages,
 	groups,
 	group,
@@ -169,6 +170,20 @@ export async function cmsReply(request: IncomingMessage) {
 		return;
 	}
 
+	if (request.method === 'POST' && request.url === '/api/account/login') {
+		const body = await json(request);
+		if (
+			request.headers['requestverificationtoken'] === requestToken &&
+			isDeepStrictEqual(body, { username: otherMember.username, password: 'fictional' })
+		) {
+			return new Response(null, {
+				status: 204,
+				headers: { 'set-cookie': '.AspNetCore.Identity.Application=casey; Path=/; HttpOnly' }
+			});
+		}
+		return;
+	}
+
 	if (request.method === 'POST' && request.url === '/api/account/forgot-password') {
 		const body = await json(request).catch(() => null);
 		if (
@@ -189,6 +204,13 @@ export async function cmsReply(request: IncomingMessage) {
 		request.headers.cookie === '.AspNetCore.Identity.Application=fictional'
 	) {
 		return new Response(null, { status: 503 });
+	}
+
+	if (
+		request.url === '/api/account/session' &&
+		request.headers.cookie === '.AspNetCore.Identity.Application=casey'
+	) {
+		return Response.json({ name: otherMember.name, requestToken: crypto.randomUUID() });
 	}
 
 	if (request.headers.cookie === '.AspNetCore.Identity.Application=editor') {
@@ -231,6 +253,10 @@ export async function cmsReply(request: IncomingMessage) {
 		});
 	}
 
+	if (request.url === '/api/directory/featured') {
+		return Response.json({ members: [], total: 0 });
+	}
+
 	if (request.url === '/api/directory/filters/skills') {
 		return Response.json([{ id: 7, name: 'Go' }]);
 	}
@@ -266,7 +292,8 @@ export async function cmsReply(request: IncomingMessage) {
 		if (
 			scope === `descendants:${home.id}` &&
 			(filter === 'contentType:memberProfile' ||
-				filter === 'contentType:event,directory,memberProfile')
+				filter === 'contentType:event,directory,memberProfile' ||
+				filter === 'contentType:event,memberProfile,companies,company,directory')
 		) {
 			return Response.json({ items: [memberProfile], total: 1 });
 		}

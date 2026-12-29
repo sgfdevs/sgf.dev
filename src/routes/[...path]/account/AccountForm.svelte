@@ -133,6 +133,9 @@
 			}
 
 			try {
+				if (result.type === 'redirect' && (kind === 'login' || kind === 'register')) {
+					context.clear();
+				}
 				await update({ navigate: false });
 				if (result.type === 'failure' && !navigating.to) {
 					for (const input of formElement.querySelectorAll<HTMLInputElement>(
