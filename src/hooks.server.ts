@@ -1,7 +1,7 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { pageCache, type PageCache } from '#lib/server/page-cache.ts';
 
-function cloudflarePolicy(contentType: string, url: URL) {
+function pageCachePolicy(contentType: string, url: URL) {
 	if (url.search) {
 		if (contentType !== 'directory') {
 			return;
@@ -57,7 +57,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	headers.set('cache-control', 'max-age=0');
-	const policy = cloudflarePolicy(page.contentType, url);
-	headers.set('cloudflare-cdn-cache-control', policy ?? 'no-store');
+	const policy = pageCachePolicy(page.contentType, url);
+	headers.set('cdn-cache-control', policy ?? 'no-store');
 	return response;
 };
