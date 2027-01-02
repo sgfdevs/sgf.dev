@@ -1,6 +1,5 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { pageCache, type PageCache } from '#lib/server/page-cache.ts';
-import { hasPrivateQuery } from '#lib/server/private-query.ts';
 
 const publicPageTypes = new Set([
 	'home',
@@ -46,7 +45,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const cacheable =
 		canShare &&
 		publicPageTypes.has(page.contentType) &&
-		!hasPrivateQuery(url) &&
 		!url.searchParams.keys().some((key) => /preview/i.test(key));
 	if (canShare) {
 		headers.set('cache-control', 'max-age=0');

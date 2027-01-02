@@ -4,7 +4,6 @@ import { handleContentError } from '#lib/server/api/content.ts';
 import { RedirectResponse } from '#lib/server/api/generated/members.schemas.ts';
 import { mediaUrl } from '#lib/server/media.ts';
 import { validLink } from '#lib/server/navigation.ts';
-import { hasPrivateQuery } from '#lib/server/private-query.ts';
 import type { LayoutServerData } from '../$types';
 import { isAccountPage } from './account/account.server.ts';
 import type { PageServerLoadEvent } from './$types';
@@ -32,11 +31,7 @@ export async function resolveShortcut(
 	}
 
 	setHeaders({ 'cache-control': 'private, no-store' });
-	if (
-		isAccountPage(accountLinks, 'resetPassword', path) ||
-		!validShortcutPath(url.pathname) ||
-		hasPrivateQuery(url)
-	) {
+	if (isAccountPage(accountLinks, 'resetPassword', path) || !validShortcutPath(url.pathname)) {
 		error(404);
 	}
 
