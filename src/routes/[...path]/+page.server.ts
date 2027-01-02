@@ -1,4 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
+import { pageCache } from '#lib/server/page-cache.ts';
 import { loadMemberProfile } from '#lib/server/pages/profile.ts';
 import { logout, submitAccount } from './account/actions.server.ts';
 import { saveProfile } from './account/profile.server.ts';
@@ -37,5 +38,10 @@ export const load = (async (event) => {
 		redirect(308, path + url.search);
 	}
 
-	return loadPage();
+	const data = await loadPage();
+	const cache = pageCache.getStore();
+	if (cache) {
+		cache.contentType = data.contentType;
+	}
+	return data;
 }) satisfies PageServerLoad;

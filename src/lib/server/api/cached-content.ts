@@ -1,6 +1,7 @@
 import { error, isHttpError } from '@sveltejs/kit';
 import { ZodError } from 'zod';
 import { cached } from '../cache.ts';
+import { allowsSharedCache, checkPageDependency } from '../page-cache.ts';
 import { contentClient } from './client.ts';
 
 type ContentResult = Pick<Response, 'status' | 'headers'> & { data: unknown; cacheable?: boolean };
@@ -12,12 +13,7 @@ function contentCachePolicy(result: ContentResult | InvalidResult) {
 	if (status >= 500 || status === 408 || status === 429) {
 		return 'retry';
 	}
-	if (status !== 200 || headers.has('set-cookie')) {
-		return 'discard';
-	}
-
-	const control = headers.get('cache-control')?.toLowerCase() ?? '';
-	if (['private', 'no-store', 'no-cache'].some((directive) => control.includes(directive))) {
+	if (status !== 200 || !allowsSharedCache(headers)) {
 		return 'discard';
 	}
 	if ('cause' in result) {
@@ -48,6 +44,7 @@ export function cachedContent<Args extends unknown[], T extends ContentResult>(
 	const cachedRead = cached(read, { policy: contentCachePolicy });
 	return async (...args: Args): Promise<T> => {
 		const result = await cachedRead(...args);
+		checkPageDependency(result.headers);
 		if ('cause' in result) {
 			if (result.cause instanceof SyntaxError || result.cause instanceof ZodError) {
 				error(502, 'Invalid CMS response');

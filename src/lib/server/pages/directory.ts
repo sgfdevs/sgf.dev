@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { checkPageDependency } from '../page-cache.ts';
 import { cachedContent } from '#lib/server/api/cached-content.ts';
 import { members } from '#lib/server/api/client.ts';
 import { getCollection, handleContentError } from '#lib/server/api/content.ts';
@@ -69,6 +70,7 @@ export type FeaturedMembersData = Awaited<ReturnType<typeof featuredMembers>>;
 
 export async function featuredMembers(home: IApiContentModelOutput[]) {
 	const result = await members.getApiDirectoryFeatured().catch(handleContentError);
+	checkPageDependency(result.headers);
 	if (result.status !== 200) {
 		error(503, 'Content is temporarily unavailable');
 	}
