@@ -3,6 +3,9 @@ import { pageCache, type PageCache } from '#lib/server/page-cache.ts';
 
 const publicPageTypes = new Set([
 	'home',
+	'login',
+	'register',
+	'forgottenPassword',
 	'groups',
 	'group',
 	'leadership',
