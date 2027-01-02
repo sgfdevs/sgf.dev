@@ -1,11 +1,12 @@
 import { error, redirect } from '@sveltejs/kit';
+import { pageCache } from '#lib/server/page-cache.ts';
 import { loadMemberProfile } from '#lib/server/pages/profile.ts';
 import { logout, submitAccount } from './account/actions.server.ts';
 import { saveProfile } from './account/profile.server.ts';
 import { selectPageLoader } from './page-loader.server.ts';
 import { resolvePage } from './resolve-page.server.ts';
 import { resolveShortcut } from './shortcut.server.ts';
-import type { Actions, PageServerLoad } from './$types';
+import type { Actions, PageServerLoad, PageServerLoadEvent } from './$types';
 
 export const trailingSlash = 'ignore';
 
@@ -18,7 +19,7 @@ export const actions = {
 	logout
 } satisfies Actions;
 
-export const load = (async (event) => {
+async function loadPageData(event: PageServerLoadEvent) {
 	const { url } = event;
 	const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
 	if (path.includes('//')) {
@@ -38,4 +39,13 @@ export const load = (async (event) => {
 	}
 
 	return loadPage();
+}
+
+export const load = (async (event) => {
+	const data = await loadPageData(event);
+	const cache = pageCache.getStore();
+	if (cache) {
+		cache.contentType = data.contentType;
+	}
+	return data;
 }) satisfies PageServerLoad;

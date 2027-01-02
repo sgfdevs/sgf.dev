@@ -1,15 +1,16 @@
 import { CMS_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
+import { checkPageDependency } from '../page-cache.ts';
 import { getUmbracoDeliveryAPI } from './generated/delivery.ts';
 import { getDefaultAPI } from './generated/members.ts';
 
-function cmsFetch(onResponse?: (response: Response) => void): typeof fetch {
+function cmsFetch(onResponse: (response: Response) => void): typeof fetch {
 	return async (path, options) => {
 		const timeout = AbortSignal.timeout(10_000);
 		const signal = options?.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
 
 		const response = await fetch(`${CMS_URL}${path}`, { ...options, signal, redirect: 'manual' });
-		onResponse?.(response);
+		onResponse(response);
 
 		if (!response.ok) {
 			await response.body?.cancel();
@@ -33,4 +34,4 @@ export function contentClient(onResponse: (response: Response) => void) {
 	return { delivery: getUmbracoDeliveryAPI(request), members: getDefaultAPI(request) };
 }
 
-export const members = getDefaultAPI(cmsFetch());
+export const members = getDefaultAPI(cmsFetch((response) => checkPageDependency(response.headers)));
