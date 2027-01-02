@@ -39,14 +39,17 @@ function memberCard(member: DirectoryResultOutput, profile: IApiContentModelOutp
 	};
 }
 
-function directoryCards(data: DirectoryResponseOutput, routes: IApiContentModelOutput[]) {
+function validateTotal(data: DirectoryResponseOutput) {
 	const total = Number(data.total);
 	if (!Number.isSafeInteger(total) || total < 0 || data.total === '-0') {
 		error(502, 'Invalid CMS response');
 	}
+}
+
+function directoryCards(data: DirectoryResponseOutput, routes: IApiContentModelOutput[]) {
 	const profile = routes.find((item) => item.contentType === 'memberProfile');
 	return {
-		total,
+		total: Number(data.total),
 		members: data.members.map((member) => memberCard(member, profile))
 	};
 }
@@ -69,11 +72,20 @@ export async function featuredMembers(home: IApiContentModelOutput[]) {
 	if (result.status !== 200) {
 		error(503, 'Content is temporarily unavailable');
 	}
+	validateTotal(result.data);
 	return {
 		...directoryCards(result.data, home),
 		directoryUrl: publishedUrl(home.filter((item) => item.contentType === 'directory'))
 	};
 }
+
+const searchDirectory = cachedContent(async (client, skills: string[]) => {
+	const result = await client.members.getApiDirectorySearch({ skills });
+	if (result.status === 200) {
+		validateTotal(result.data);
+	}
+	return result;
+});
 
 export type DirectoryData = Awaited<ReturnType<typeof loadDirectory>>;
 
@@ -89,7 +101,7 @@ export async function loadDirectory(homeId: string, url: URL) {
 			filter: ['contentType:register,memberProfile'],
 			fields: 'route'
 		}),
-		members.getApiDirectorySearch({ skills }).catch(handleContentError)
+		searchDirectory(skills).catch(handleContentError)
 	]);
 	if (results.status !== 200) {
 		error(503, 'Content is temporarily unavailable');
