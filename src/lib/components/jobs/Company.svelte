@@ -36,7 +36,7 @@
 		</div>
 	</div>
 	{#if company.embed || company.featuredImage}
-		<div class="image detail-media">
+		<div class="image detail-media detail-links">
 			{#if company.embed}
 				{@html company.embed}
 			{:else if company.featuredImage}
@@ -46,7 +46,7 @@
 	{/if}
 </header>
 
-<section class="detail-tabs mx-detail flex flex-wrap justify-center lg:justify-start">
+<section class="detail-tabs detail-links mx-detail flex flex-wrap justify-center lg:justify-start">
 	<label for="tab-1" class="group">
 		<input name="tabs" type="radio" id="tab-1" checked />
 		<span class="link-sweep">About</span>
@@ -150,16 +150,5 @@
 		}
 		line-height: 1;
 		margin: 2rem auto;
-	}
-	.image :global(a),
-	section :global(a:not([data-slot='badge'])) {
-		color: var(--color-navy);
-		font-weight: 500;
-		&:visited {
-			color: inherit;
-		}
-		&:hover {
-			color: var(--color-sky-on-light);
-		}
 	}
 </style>

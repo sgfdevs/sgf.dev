@@ -74,7 +74,7 @@
 				{/if}
 				<div class="w-full">
 					<h3 class="my-[1em] text-[1.17em]">Social</h3>
-					<ul class="flex w-full flex-wrap justify-between wrap-anywhere">
+					<ul class="detail-links flex w-full flex-wrap justify-between wrap-anywhere">
 						{#each group.socials as social}
 							<li class="my-2 w-full min-[375px]:w-2/5">
 								<a href={social.href} class="social-link" data-sveltekit-reload>
@@ -96,7 +96,7 @@
 			</div>
 
 			<div class="flex w-full flex-wrap lg:w-[66%] lg:flex-col lg:pr-8">
-				<div class="bio editorial w-full" {@attach markdownLinks(group.about)}>
+				<div class="detail-links editorial w-full" {@attach markdownLinks(group.about)}>
 					<h3 class="my-[1em] text-[1.17em]">Biography</h3>
 					{@html group.about}
 				</div>
@@ -167,17 +167,3 @@
 		{/if}
 	</section>
 </div>
-
-<style>
-	.bio :global(a),
-	li a {
-		color: var(--color-navy);
-		font-weight: 500;
-		&:visited {
-			color: inherit;
-		}
-		&:hover {
-			color: var(--color-sky-on-light);
-		}
-	}
-</style>
