@@ -33,7 +33,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 		event.route.id !== '/[...path]' ||
 		event.isDataRequest ||
 		request.method !== 'GET' ||
-		request.headers.has('cookie') ||
 		request.headers.has('authorization') ||
 		request.headers.has('preview')
 	) {
