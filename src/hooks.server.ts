@@ -18,7 +18,6 @@ function cloudflarePolicy(contentType: string, url: URL) {
 		case 'groups':
 		case 'group':
 		case 'leadership':
-			return 'public, max-age=15, must-revalidate';
 		case 'directory':
 		case 'company':
 		case 'job':
