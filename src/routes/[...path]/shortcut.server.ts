@@ -8,22 +8,6 @@ import type { LayoutServerData } from '../$types';
 import { isAccountPage } from './account/account.server.ts';
 import type { PageServerLoadEvent } from './$types';
 
-function hasPrivateQuery(url: URL) {
-	for (const key of url.searchParams.keys()) {
-		const name = key.replace(/[^a-z0-9]/gi, '').toLowerCase();
-		if (
-			/(token|signature|credentials?|password|secret|accesskey|apikey)$/.test(name) ||
-			/^(auth|authorization|authcode|code|key|sig|passwd|pwd)$/.test(name) ||
-			/^(session|sessionid|sid|nonce|csrf)$/.test(name) ||
-			/^(member|memberid|user|userid|username|email|phone)$/.test(name) ||
-			/^(name|firstname|lastname|fullname)$/.test(name)
-		) {
-			return true;
-		}
-	}
-	return false;
-}
-
 function validShortcutPath(path: string) {
 	if (/%2f/i.test(path)) {
 		return false;
@@ -47,11 +31,7 @@ export async function resolveShortcut(
 	}
 
 	setHeaders({ 'cache-control': 'private, no-store' });
-	if (
-		isAccountPage(accountLinks, 'resetPassword', path) ||
-		!validShortcutPath(url.pathname) ||
-		hasPrivateQuery(url)
-	) {
+	if (isAccountPage(accountLinks, 'resetPassword', path) || !validShortcutPath(url.pathname)) {
 		error(404);
 	}
 

@@ -54,7 +54,7 @@ test('keeps encoded paths and Umbraco APIs out of backoffice redirects', async (
 test('forwards raw /cms subpaths and queries to Skybrud without credentials', async ({
 	request
 }) => {
-	const temporary = await request.get('/cms/caf%C3%A9?ref=a%2Fb&ref=c%20d', {
+	const temporary = await request.get('/cms/caf%C3%A9?ref=a%2Fb&ref=c%20d&code=club', {
 		headers: { cookie: 'visitor=fictional', authorization: 'Bearer fictional' },
 		maxRedirects: 0
 	});
@@ -66,24 +66,6 @@ test('forwards raw /cms subpaths and queries to Skybrud without credentials', as
 	expect(permanent.status()).toBe(301);
 	expect(permanent.headers()['location']).toBe('/handbook/');
 	expect(permanent.headers()['cache-control']).toBe('private, no-store');
-});
-
-test('skips shortcut lookup for private queries', async ({ request }) => {
-	const keys = [
-		'token',
-		'requestToken',
-		'imageToken',
-		'oauth_token',
-		'verificationToken',
-		'X-Amz-Signature',
-		'X-Amz-Credential'
-	];
-	for (const key of keys) {
-		const response = await request.get(`/cms/caf%C3%A9?ref=a&${key}=fictional`, {
-			maxRedirects: 0
-		});
-		expect(response.status(), key).toBe(404);
-	}
 });
 
 test('distinguishes missing content from an unavailable CMS', async ({ request }) => {
