@@ -6,11 +6,17 @@
 	let {
 		title,
 		error = false,
+		onCloseAutoFocus,
 		children
-	}: { title: string; error?: boolean; children: Snippet } = $props();
+	}: {
+		title: string;
+		error?: boolean;
+		onCloseAutoFocus?: (event: Event) => void;
+		children: Snippet;
+	} = $props();
 </script>
 
-<Dialog.Content>
+<Dialog.Content {onCloseAutoFocus}>
 	<Dialog.Header>
 		<Dialog.Title class={error ? 'text-destructive' : undefined}>{title}</Dialog.Title>
 		<Dialog.Description>{@render children()}</Dialog.Description>

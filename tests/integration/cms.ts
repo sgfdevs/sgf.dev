@@ -102,6 +102,7 @@ const memberProfile = {
 	route: { path: '/community/people/', queryString: '?lang=en', startItem }
 };
 const pages = [
+	home,
 	...accountPages,
 	groups,
 	group,
@@ -145,6 +146,7 @@ const otherMember = {
 	image: ''
 };
 const requestToken = crypto.randomUUID();
+const caseyToken = crypto.randomUUID();
 
 export async function cmsReply(request: IncomingMessage) {
 	if (request.method === 'POST' && request.url === '/api/redirects/resolve') {
@@ -169,6 +171,30 @@ export async function cmsReply(request: IncomingMessage) {
 		return;
 	}
 
+	if (request.method === 'POST' && request.url === '/api/account/login') {
+		const body = await json(request);
+		if (
+			request.headers['requestverificationtoken'] === requestToken &&
+			isDeepStrictEqual(body, { username: otherMember.username, password: 'fictional' })
+		) {
+			return new Response(null, {
+				status: 204,
+				headers: { 'set-cookie': '.AspNetCore.Identity.Application=casey; Path=/; HttpOnly' }
+			});
+		}
+		return;
+	}
+
+	const casey = request.headers.cookie === '.AspNetCore.Identity.Application=casey';
+	const robin = request.headers.cookie === '.AspNetCore.Identity.Application=editor';
+	const memberToken = casey ? caseyToken : requestToken;
+	if (request.method === 'POST' && request.url === '/api/account/logout') {
+		if ((casey || robin) && request.headers['requestverificationtoken'] === memberToken) {
+			return new Response(null, { status: 204 });
+		}
+		return new Response(null, { status: 400 });
+	}
+
 	if (request.method === 'POST' && request.url === '/api/account/forgot-password') {
 		const body = await json(request).catch(() => null);
 		if (
@@ -191,13 +217,16 @@ export async function cmsReply(request: IncomingMessage) {
 		return new Response(null, { status: 503 });
 	}
 
-	if (request.headers.cookie === '.AspNetCore.Identity.Application=editor') {
+	if (casey || robin) {
 		if (request.url === '/api/account/session') {
-			return Response.json({ name: leader.name, requestToken });
+			return Response.json({
+				name: casey ? otherMember.name : leader.name,
+				requestToken: memberToken
+			});
 		}
 		if (request.url === '/api/account/profile') {
 			return Response.json({
-				email: 'robin@example.test',
+				email: casey ? 'casey@example.test' : 'robin@example.test',
 				skillOptions: [],
 				skills: [],
 				groupOptions: [],
@@ -229,6 +258,10 @@ export async function cmsReply(request: IncomingMessage) {
 			aboutText: '<a href="local/?day=today#agenda"><img src="/media/badge.svg" alt=""></a>',
 			skills: []
 		});
+	}
+
+	if (request.url === '/api/directory/featured') {
+		return Response.json({ members: [], total: 0 });
 	}
 
 	if (request.url === '/api/directory/filters/skills') {
@@ -266,7 +299,8 @@ export async function cmsReply(request: IncomingMessage) {
 		if (
 			scope === `descendants:${home.id}` &&
 			(filter === 'contentType:memberProfile' ||
-				filter === 'contentType:event,directory,memberProfile')
+				filter === 'contentType:event,directory,memberProfile' ||
+				filter === 'contentType:event,memberProfile,companies,company,directory')
 		) {
 			return Response.json({ items: [memberProfile], total: 1 });
 		}

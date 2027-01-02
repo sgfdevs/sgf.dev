@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { onDestroy } from 'svelte';
 	import FeedbackDialog from '#lib/components/FeedbackDialog.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -10,16 +11,34 @@
 		validNewsletterEmail
 	} from '#lib/newsletter.ts';
 
-	const controller = new AbortController();
-	onDestroy(() => controller.abort());
+	let pending: AbortController | undefined;
+	onDestroy(() => pending?.abort());
 
 	let email: HTMLInputElement;
 	let honeypot: HTMLInputElement;
 	let open = $state(false);
+	let closedByNavigation = false;
 	let requestState = $state<'idle' | 'pending' | 'failed'>('idle');
 	let accepted = $state(false);
 
+	afterNavigate(({ type, shallow }) => {
+		if (type !== 'enter' && !shallow) {
+			pending?.abort();
+			requestState = 'idle';
+			closedByNavigation = open;
+			open = false;
+			email.form?.reset();
+		}
+	});
+
+	function onCloseAutoFocus(event: Event) {
+		if (closedByNavigation) {
+			event.preventDefault();
+		}
+	}
+
 	function showResult(success: boolean) {
+		closedByNavigation = false;
 		accepted = success;
 		open = true;
 	}
@@ -37,6 +56,8 @@
 			return;
 		}
 
+		const controller = new AbortController();
+		pending = controller;
 		requestState = 'pending';
 		const response = await fetch(event.currentTarget.action, {
 			method: 'POST',
@@ -119,7 +140,11 @@
 </form>
 
 <Dialog.Root bind:open>
-	<FeedbackDialog title={accepted ? 'Check your email' : 'Whoops'} error={!accepted}>
+	<FeedbackDialog
+		title={accepted ? 'Check your email' : 'Whoops'}
+		error={!accepted}
+		{onCloseAutoFocus}
+	>
 		{accepted ? confirmation : signupError}
 	</FeedbackDialog>
 </Dialog.Root>
