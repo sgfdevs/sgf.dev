@@ -1,32 +1,30 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { pageCache, type PageCache } from '#lib/server/page-cache.ts';
 
-function pageCachePolicy(contentType: string, url: URL) {
-	if (url.search) {
-		if (contentType !== 'directory') {
-			return;
-		}
-		for (const [name, value] of url.searchParams) {
-			if (name !== 'skills' || !/^\d+(,\d+)*$/.test(value)) {
-				return;
-			}
-		}
-	}
+const publicPageTypes = new Set([
+	'home',
+	'groups',
+	'group',
+	'leadership',
+	'directory',
+	'company',
+	'job',
+	'jobs',
+	'page',
+	'about',
+	'memberProfile'
+]);
 
-	switch (contentType) {
-		case 'home':
-		case 'groups':
-		case 'group':
-		case 'leadership':
-		case 'directory':
-		case 'company':
-		case 'job':
-		case 'jobs':
-		case 'page':
-		case 'about':
-		case 'memberProfile':
-			return 'public, max-age=60, stale-while-revalidate=60';
+function isCacheablePage(contentType: string, url: URL) {
+	if (url.search && contentType !== 'directory') {
+		return false;
 	}
+	for (const [name, value] of url.searchParams) {
+		if (name !== 'skills' || !/^\d+(,\d+)*$/.test(value)) {
+			return false;
+		}
+	}
+	return publicPageTypes.has(contentType);
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -47,17 +45,20 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const { headers } = response;
 	if (
 		!page.contentType ||
-		page.privateData ||
 		response.status !== 200 ||
-		!headers.get('content-type')?.startsWith('text/html') ||
-		headers.has('set-cookie') ||
-		headers.has('cache-control')
+		!headers.get('content-type')?.startsWith('text/html')
 	) {
 		return response;
 	}
 
-	headers.set('cache-control', 'max-age=0');
-	const policy = pageCachePolicy(page.contentType, url);
-	headers.set('cdn-cache-control', policy ?? 'no-store');
+	const canShare = !page.privateData && !headers.has('set-cookie') && !headers.has('cache-control');
+	const cacheable = canShare && isCacheablePage(page.contentType, url);
+	if (canShare) {
+		headers.set('cache-control', 'max-age=0');
+	}
+	headers.set(
+		'cdn-cache-control',
+		cacheable ? 'public, max-age=60, stale-while-revalidate=60' : 'no-store'
+	);
 	return response;
 };
