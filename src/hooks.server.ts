@@ -1,5 +1,6 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { pageCache, type PageCache } from '#lib/server/page-cache.ts';
+import { hasPrivateQuery } from '#lib/server/private-query.ts';
 
 const publicPageTypes = new Set([
 	'home',
@@ -17,18 +18,6 @@ const publicPageTypes = new Set([
 	'about',
 	'memberProfile'
 ]);
-
-function isCacheablePage(contentType: string, url: URL) {
-	if (url.search && contentType !== 'directory') {
-		return false;
-	}
-	for (const [name, value] of url.searchParams) {
-		if (name !== 'skills' || !/^\d+(,\d+)*$/.test(value)) {
-			return false;
-		}
-	}
-	return publicPageTypes.has(contentType);
-}
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const { request, url } = event;
@@ -54,7 +43,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	const canShare = !page.privateData && !headers.has('set-cookie') && !headers.has('cache-control');
-	const cacheable = canShare && isCacheablePage(page.contentType, url);
+	const cacheable =
+		canShare &&
+		publicPageTypes.has(page.contentType) &&
+		!hasPrivateQuery(url) &&
+		!url.searchParams.keys().some((key) => /preview/i.test(key));
 	if (canShare) {
 		headers.set('cache-control', 'max-age=0');
 	}
